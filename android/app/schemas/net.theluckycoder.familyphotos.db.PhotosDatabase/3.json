@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 3,
-    "identityHash": "796d540b22b33e0f5315768392ba9956",
+    "identityHash": "b21f4dac09bae66b9a73f3693e3a5f89",
     "entities": [
       {
         "tableName": "local_photo",
@@ -52,17 +52,17 @@
           }
         ],
         "primaryKey": {
+          "autoGenerate": false,
           "columnNames": [
             "id"
-          ],
-          "autoGenerate": false
+          ]
         },
         "indices": [],
         "foreignKeys": []
       },
       {
         "tableName": "network_photo",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `ownerUserId` INTEGER NOT NULL, `name` TEXT NOT NULL, `timeCreated` INTEGER NOT NULL, `folder` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, `ownerUserId` INTEGER NOT NULL, `name` TEXT NOT NULL, `timeCreated` INTEGER NOT NULL, `folder` TEXT, `caption` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -93,13 +93,19 @@
             "columnName": "folder",
             "affinity": "TEXT",
             "notNull": false
+          },
+          {
+            "fieldPath": "caption",
+            "columnName": "caption",
+            "affinity": "TEXT",
+            "notNull": false
           }
         ],
         "primaryKey": {
+          "autoGenerate": false,
           "columnNames": [
             "id"
-          ],
-          "autoGenerate": false
+          ]
         },
         "indices": [],
         "foreignKeys": []
@@ -108,7 +114,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '796d540b22b33e0f5315768392ba9956')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b21f4dac09bae66b9a73f3693e3a5f89')"
     ]
   }
 }
