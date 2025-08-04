@@ -191,7 +191,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a6bf9fe67bb8ed66fb1dcb0ea920eda8')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '885d2292fba406cb81233e9877cecf61')"
     ]
   }
 }
