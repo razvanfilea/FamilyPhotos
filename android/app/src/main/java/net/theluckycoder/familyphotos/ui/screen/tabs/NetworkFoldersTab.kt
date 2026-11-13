@@ -1,6 +1,11 @@
 package net.theluckycoder.familyphotos.ui.screen.tabs
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,7 +19,7 @@ import net.theluckycoder.familyphotos.ui.composables.PhotoTypeChips
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
 
 @Composable
-fun NetworkFoldersTab(foldersTabViewModel: FoldersTabViewModel) {
+fun NetworkFoldersTab(foldersTabViewModel: FoldersTabViewModel, contentPadding: PaddingValues) {
     val backStack = LocalNavBackStack.current
     val folders by foldersTabViewModel.networkFolders.collectAsState()
     val currentUser by foldersTabViewModel.currentUser.collectAsState(null)
@@ -27,6 +32,9 @@ fun NetworkFoldersTab(foldersTabViewModel: FoldersTabViewModel) {
             backStack.add(FolderNav(FolderNav.Source.Network(folder.id, folder.name, folder.count)))
         },
         sortOrder = sortOrder,
+        contentPadding = TopAppBarDefaults.windowInsets
+            .add(WindowInsets(bottom = contentPadding.calculateBottomPadding()))
+            .asPaddingValues(),
         onSortOrderChange = settingsDataStore::setNetworkFolderSortOrder,
         currentUserId = currentUser?.userId,
         extraHeader = {

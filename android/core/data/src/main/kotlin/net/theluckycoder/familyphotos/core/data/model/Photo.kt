@@ -121,7 +121,7 @@ val NetworkPhoto.isPublic
     get() = this.userId == null
 
 // https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/MIME_types/Common_types
-private val VIDEO_EXTENSIONS = setOf(
+internal val VIDEO_EXTENSIONS = setOf(
     "3gp", "3g2", "h261", "h263", "h264", "jpgv", "jpgm", "jpm",
     "mj2", "mjp2", "ts", "mp4", "mp4v", "mpg4", "m1v", "m2v",
     "mpa", "mpe", "mpeg", "mpg", "ogv", "mov", "qt", "fvt",

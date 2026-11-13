@@ -5,7 +5,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
-import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import coil3.ImageLoader
@@ -39,10 +38,3 @@ val LocalSharedTransitionScope =
 val LocalOpeningPhotoId = staticCompositionLocalOf<MutableState<Long?>> {
     error("No LocalOpeningPhotoId found!")
 }
-
-
-/**
- * Extra bottom padding that scrolling content of the top-level tabs must add so its last items
- * aren't hidden behind the floating toolbar. Zero when the navigation is a rail.
- */
-val LocalFloatingToolbarPadding = compositionLocalOf { 0.dp }

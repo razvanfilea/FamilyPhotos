@@ -31,12 +31,6 @@ import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.SlideshowViewModel
 
-/**
- * How many photos on each side of the current one "Go to photo" opens in the viewer:
- * all of a big folder wouldn't fit in the saved state.
- */
-private const val GO_TO_PHOTO_RANGE = 100
-
 @Composable
 fun SlideshowScreen(
     key: SlideshowNav,
@@ -85,9 +79,7 @@ fun SlideshowScreen(
         // With the photos around it. Back returns to the slideshow.
         onGoToPhoto = { photo ->
             val index = slides.indexOfFirst { it.id == photo.id }.coerceAtLeast(0)
-            val from = (index - GO_TO_PHOTO_RANGE).coerceAtLeast(0)
-            val to = (index + GO_TO_PHOTO_RANGE + 1).coerceAtMost(slides.size)
-            backStack.add(PhotoViewerListNav(slides.subList(from, to).toList(), index - from))
+            backStack.add(PhotoViewerListNav.around(slides, index))
         },
         mainViewModel = mainViewModel,
         photoViewerViewModel = photoViewerViewModel,

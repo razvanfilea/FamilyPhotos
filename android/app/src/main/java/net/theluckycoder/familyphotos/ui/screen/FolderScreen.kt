@@ -2,6 +2,7 @@ package net.theluckycoder.familyphotos.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,6 +33,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -66,7 +69,6 @@ import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
 import net.theluckycoder.familyphotos.utils.MediaAccess
 import net.theluckycoder.familyphotos.utils.rememberMediaAccessState
 
-@Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun FolderScreen(
     source: FolderNav.Source,
@@ -76,13 +78,16 @@ fun FolderScreen(
 ) {
     var showLocalPhotoPicker by remember { mutableStateOf(false) }
     val selectedPhotoIds = remember { mutableStateSetOf<Long>() }
+    val density = LocalDensity.current
+    var fabHeight by remember { mutableStateOf(0.dp) }
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
             if (source is FolderNav.Source.Network) {
                 UploadButton(
-                    onClick = { showLocalPhotoPicker = true }
+                    onClick = { showLocalPhotoPicker = true },
+                    modifier = Modifier.onSizeChanged { fabHeight = with(density) { it.height.toDp() } },
                 )
             }
         }
@@ -121,6 +126,10 @@ fun FolderScreen(
                 timelineLayout = timelineLayout,
                 selectedPhotoIds = selectedPhotoIds,
                 modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    bottom = contentPadding.calculateBottomPadding() +
+                        if (fabHeight > 0.dp) fabHeight + 16.dp else 0.dp
+                ),
                 openPhoto = { index, _ ->
                     val viewerSource = when (source) {
                         FolderNav.Source.Favorites -> PhotoViewerFlowNav.Source.Favorites
@@ -220,9 +229,10 @@ fun FolderScreen(
 }
 
 @Composable
-private fun UploadButton(onClick: () -> Unit) {
+private fun UploadButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     FloatingActionButton(
-        onClick = onClick
+        onClick = onClick,
+        modifier = modifier,
     ) {
         Icon(
             painterResource(R.drawable.ic_cloud_upload_outline),

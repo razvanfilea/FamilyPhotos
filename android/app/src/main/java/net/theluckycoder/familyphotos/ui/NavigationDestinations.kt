@@ -62,7 +62,18 @@ data class PhotoViewerFlowNav(
 data class PhotoViewerListNav(
     val photos: List<Photo>,
     val initialPhotoIndex: Int = 0,
-) : NavKey
+) : NavKey {
+    companion object {
+        // All the photos of a big list wouldn't fit in the saved state
+        private const val RANGE = 100
+
+        fun around(photos: List<Photo>, index: Int): PhotoViewerListNav {
+            val from = (index - RANGE).coerceAtLeast(0)
+            val to = (index + RANGE + 1).coerceAtMost(photos.size)
+            return PhotoViewerListNav(photos.subList(from, to).toList(), index - from)
+        }
+    }
+}
 
 /**
  * The story of today's memory from [yearsAgo] years ago, among the memories of [photoType]: the

@@ -38,6 +38,10 @@ data class TimelineLayout(
             return TimelineLayout(summaries, headerIndices, currentIndex)
         }
 
+        /** All the photos without month headers, for lists not sorted by date. */
+        fun flat(photoCount: Int): TimelineLayout =
+            if (photoCount <= 0) EMPTY else TimelineLayout(emptyList(), intArrayOf(), photoCount)
+
         fun provisional(photoCount: Int): TimelineLayout {
             if (photoCount <= 0) return EMPTY
             val fakeSummary =
@@ -92,7 +96,7 @@ data class TimelineLayout(
         result
     }
 
-    val totalPhotoCount: Int = monthSummaries.sumOf { it.photoCount }
+    val totalPhotoCount: Int get() = totalGridItemCount - monthSummaries.size
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

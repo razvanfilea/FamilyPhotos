@@ -82,6 +82,7 @@ fun TimelineTab(
     photos: LazyPagingItems<NetworkPhotoThumbnail>,
     mainViewModel: MainViewModel,
     timelineViewModel: TimelineViewModel,
+    contentPadding: PaddingValues,
     onSelectionModeChange: (Boolean) -> Unit = {},
 ) {
     val settingsDataStore = LocalSettingsDataStore.current
@@ -105,6 +106,7 @@ fun TimelineTab(
             photos = photos,
             timelineLayout = timelineLayout,
             selectedPhotoIds = selectedPhotoIds,
+            contentPadding = contentPadding,
             openPhoto = { index, _ ->
                 backStack.add(PhotoViewerFlowNav(index, PhotoViewerFlowNav.Source.Timeline))
             },

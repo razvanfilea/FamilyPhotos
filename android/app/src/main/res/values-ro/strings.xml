@@ -8,7 +8,6 @@
     <string name="title_account">Cont</string>
     <string name="title_settings">Setări</string>
     <string name="title_search">Căutare</string>
-    <string name="search_hint">Caută în poze</string>
     <string name="title_duplicates">Dubluri</string>
     <string name="title_favorites">Favorite</string>
     <string name="title_trash">Coș de gunoi</string>
@@ -333,4 +332,10 @@
     <string name="update_downloading">Se descarcă actualizarea…</string>
     <string name="update_download_failed">Descărcarea a eșuat, atinge pentru a reîncerca</string>
     <string name="update_no_installer">Programul de instalare nu a putut fi deschis</string>
+
+    <string name="search_hint">Caută dosare, date și nume de fișiere</string>
+    <string name="search_filter_videos">Videoclipuri</string>
+    <string name="search_filter_recently_added">Adăugate recent</string>
+    <string name="search_years">Ani</string>
+    <string name="search_no_results">Nu s-au găsit fotografii</string>
 </resources>

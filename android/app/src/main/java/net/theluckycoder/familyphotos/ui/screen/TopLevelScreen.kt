@@ -6,7 +6,11 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -26,7 +30,6 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.rememberFloatingToolbarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,7 +47,6 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.window.core.layout.WindowSizeClass
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
-import net.theluckycoder.familyphotos.ui.LocalFloatingToolbarPadding
 import net.theluckycoder.familyphotos.ui.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.SearchNav
 import net.theluckycoder.familyphotos.ui.TopLevelTab
@@ -117,6 +119,9 @@ fun TopLevelScreen(
         } else {
             0.dp
         }
+        val contentPadding = PaddingValues(
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + toolbarPadding
+        )
 
         Box(
             modifier = if (useFloatingToolbar) {
@@ -125,23 +130,22 @@ fun TopLevelScreen(
                 modifier
             }
         ) {
-            CompositionLocalProvider(LocalFloatingToolbarPadding provides toolbarPadding) {
-                PullToRefreshBox(
-                    isRefreshing = isRefreshing,
-                    onRefresh = mainViewModel::refreshPhotos,
-                    modifier = modifier
-                ) {
-                    when (selectedTabState.value) {
-                        TopLevelTab.Timeline -> TimelineTab(
-                            timelinePagingItems,
-                            mainViewModel,
-                            timelineViewModel,
-                            onSelectionModeChange = { isSelecting = it },
-                        )
+            PullToRefreshBox(
+                isRefreshing = isRefreshing,
+                onRefresh = mainViewModel::refreshPhotos,
+                modifier = modifier
+            ) {
+                when (selectedTabState.value) {
+                    TopLevelTab.Timeline -> TimelineTab(
+                        timelinePagingItems,
+                        mainViewModel,
+                        timelineViewModel,
+                        contentPadding = contentPadding,
+                        onSelectionModeChange = { isSelecting = it },
+                    )
 
-                        TopLevelTab.NetworkFolders -> NetworkFoldersTab(foldersTabViewModel)
-                        TopLevelTab.Device -> DeviceTab(foldersTabViewModel)
-                    }
+                    TopLevelTab.NetworkFolders -> NetworkFoldersTab(foldersTabViewModel, contentPadding)
+                    TopLevelTab.Device -> DeviceTab(foldersTabViewModel, contentPadding)
                 }
             }
 

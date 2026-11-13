@@ -3,7 +3,11 @@ package net.theluckycoder.familyphotos.ui.screen.tabs
 import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -14,6 +18,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -37,7 +42,7 @@ import net.theluckycoder.familyphotos.utils.rememberMediaAccessState
 import java.util.UUID
 
 @Composable
-fun DeviceTab(foldersTabViewModel: FoldersTabViewModel) {
+fun DeviceTab(foldersTabViewModel: FoldersTabViewModel, contentPadding: PaddingValues) {
     val backStack = LocalNavBackStack.current
     val folders by foldersTabViewModel.localFolders.collectAsState()
     val backupFolders by foldersTabViewModel.backupFolders.collectAsState()
@@ -50,6 +55,9 @@ fun DeviceTab(foldersTabViewModel: FoldersTabViewModel) {
             backStack.add(FolderNav(FolderNav.Source.Local(folder.name, folder.count)))
         },
         sortOrder = sortOrder,
+        contentPadding = TopAppBarDefaults.windowInsets
+            .add(WindowInsets(bottom = contentPadding.calculateBottomPadding()))
+            .asPaddingValues(),
         onSortOrderChange = settingsDataStore::setLocalFolderSortOrder,
         isBackupEnabled = { folder -> folder.name in backupFolders },
         extraHeader = {

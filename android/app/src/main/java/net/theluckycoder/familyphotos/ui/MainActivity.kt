@@ -528,7 +528,7 @@ private fun Content(
                 }
 
                 is SearchNav -> navEntry(key) {
-                    SearchScreen()
+                    SearchScreen(mainViewModel)
                 }
 
                 else -> navEntry(key) {

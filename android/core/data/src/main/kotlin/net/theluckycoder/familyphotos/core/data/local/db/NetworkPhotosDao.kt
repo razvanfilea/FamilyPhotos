@@ -29,6 +29,32 @@ internal const val PHOTO_TYPE_FILTER = """CASE
     ELSE 1
 END"""
 
+private const val MONTH_SUMMARY_COLUMNS = "MAX(timeCreated) AS timeCreated, id AS coverPhotoId, COUNT(*) AS photoCount"
+
+private const val GROUP_BY_MONTH = """GROUP BY strftime('%Y-%m', datetime(timeCreated, 'unixepoch', 'localtime'))
+    ORDER BY timeCreated DESC"""
+
+private const val SEARCH_WHERE = """p.trashedOn IS NULL
+    AND (:text IS NULL
+        OR p.name GLOB :text
+        OR p.folderId IN (SELECT id FROM network_folder WHERE name GLOB :text))
+    AND (:year IS NULL
+        OR CAST(strftime('%Y', p.timeCreated, 'unixepoch', 'localtime') AS INTEGER) = :year
+        OR p.name GLOB :yearText
+        OR p.folderId IN (SELECT id FROM network_folder WHERE name GLOB :yearText))
+    AND (:month IS NULL
+        OR CAST(strftime('%m', p.timeCreated, 'unixepoch', 'localtime') AS INTEGER) = :month
+        OR p.name GLOB :monthText
+        OR p.folderId IN (SELECT id FROM network_folder WHERE name GLOB :monthText))
+    AND (:videosOnly = 0
+        -- RTRIM strips the name back to its last dot, leaving the extension
+        OR LOWER(SUBSTR(p.name, LENGTH(RTRIM(p.name, REPLACE(p.name, '.', ''))) + 1)) IN (:videoExtensions))
+    AND (:favoritesOnly = 0 OR EXISTS(SELECT 1 FROM favorite_network_photo f WHERE f.photoId = p.id))
+    AND $PHOTO_TYPE_FILTER"""
+
+private const val SEARCH_ORDER = """ORDER BY CASE WHEN :recentlyAdded THEN p.id ELSE p.timeCreated END DESC
+    LIMIT :limit"""
+
 @Dao
 internal interface NetworkPhotosDao {
 
@@ -85,31 +111,117 @@ internal interface NetworkPhotosDao {
 
     @Query(
         """
-        SELECT MAX(timeCreated) as timeCreated,
-               id as coverPhotoId,
-               COUNT(*) as photoCount
+        SELECT $MONTH_SUMMARY_COLUMNS
         FROM network_photo
         WHERE trashedOn IS NULL
         AND $PHOTO_TYPE_FILTER
-        GROUP BY strftime('%Y-%m', datetime(timeCreated, 'unixepoch', 'localtime'))
-        ORDER BY timeCreated DESC
+        $GROUP_BY_MONTH
         """
     )
     fun getMonthSummaries(photoType: PhotoType, currentUserId: String): Flow<List<MonthSummary>>
 
     @Query(
         """
-        SELECT MAX(timeCreated) as timeCreated,
-               id as coverPhotoId,
-               COUNT(*) as photoCount
+        SELECT $MONTH_SUMMARY_COLUMNS
         FROM network_photo
         WHERE folderId = :folderId
         AND trashedOn IS NULL
-        GROUP BY strftime('%Y-%m', datetime(timeCreated, 'unixepoch', 'localtime'))
-        ORDER BY timeCreated DESC
+        $GROUP_BY_MONTH
         """
     )
     fun getMonthSummariesForFolder(folderId: Long): Flow<List<MonthSummary>>
+
+    @Query(
+        """SELECT p.id, p.timeCreated, p.thumbHash, p.name FROM network_photo p
+        WHERE $SEARCH_WHERE
+        $SEARCH_ORDER"""
+    )
+    fun searchPhotosPaged(
+        text: String?,
+        year: Int?,
+        yearText: String?,
+        month: Int?,
+        monthText: String?,
+        videosOnly: Boolean,
+        favoritesOnly: Boolean,
+        photoType: PhotoType,
+        currentUserId: String,
+        videoExtensions: Set<String>,
+        recentlyAdded: Boolean,
+        limit: Int,
+    ): PagingSource<Int, NetworkPhotoThumbnail>
+
+    @Query(
+        """SELECT COUNT(*) FROM (SELECT p.id FROM network_photo p
+        WHERE $SEARCH_WHERE
+        $SEARCH_ORDER)"""
+    )
+    fun searchCount(
+        text: String?,
+        year: Int?,
+        yearText: String?,
+        month: Int?,
+        monthText: String?,
+        videosOnly: Boolean,
+        favoritesOnly: Boolean,
+        photoType: PhotoType,
+        currentUserId: String,
+        videoExtensions: Set<String>,
+        recentlyAdded: Boolean,
+        limit: Int,
+    ): Flow<Int>
+
+    @Query(
+        """SELECT $MONTH_SUMMARY_COLUMNS
+        FROM network_photo p
+        WHERE $SEARCH_WHERE
+        $GROUP_BY_MONTH"""
+    )
+    fun searchMonthSummaries(
+        text: String?,
+        year: Int?,
+        yearText: String?,
+        month: Int?,
+        monthText: String?,
+        videosOnly: Boolean,
+        favoritesOnly: Boolean,
+        photoType: PhotoType,
+        currentUserId: String,
+        videoExtensions: Set<String>,
+    ): Flow<List<MonthSummary>>
+
+    /** The folders whose name has all the words of the query, and that have photos in its results. */
+    @Query(
+        """SELECT DISTINCT folderId FROM (SELECT p.folderId FROM network_photo p
+        WHERE $SEARCH_WHERE
+        $SEARCH_ORDER)
+        WHERE folderId IN (SELECT id FROM network_folder
+            WHERE (:text IS NULL OR name GLOB :text)
+            AND (:year IS NULL OR name GLOB :yearText)
+            AND (:month IS NULL OR name GLOB :monthText))"""
+    )
+    fun searchFolderIds(
+        text: String?,
+        year: Int?,
+        yearText: String?,
+        month: Int?,
+        monthText: String?,
+        videosOnly: Boolean,
+        favoritesOnly: Boolean,
+        photoType: PhotoType,
+        currentUserId: String,
+        videoExtensions: Set<String>,
+        recentlyAdded: Boolean,
+        limit: Int,
+    ): Flow<List<Long>>
+
+    @Query(
+        """SELECT DISTINCT CAST(strftime('%Y', timeCreated, 'unixepoch', 'localtime') AS INTEGER) AS year
+        FROM network_photo
+        WHERE trashedOn IS NULL
+        ORDER BY year DESC"""
+    )
+    fun getYears(): Flow<List<Int>>
 
     @Query("SELECT * FROM network_photo WHERE trashedOn IS NOT NULL ORDER BY trashedOn ASC")
     fun getTrashedPhotos(): Flow<List<NetworkPhoto>>

@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -66,7 +67,6 @@ import net.theluckycoder.familyphotos.core.data.model.TimelineLayout
 import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.ui.LocalOpeningPhotoId
-import net.theluckycoder.familyphotos.ui.LocalFloatingToolbarPadding
 import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.ui.LocalSharedTransitionScope
 import net.theluckycoder.familyphotos.utils.buildDateString
@@ -98,6 +98,7 @@ fun <T : Photo> PhotosList(
     timelineLayout: TimelineLayout = TimelineLayout.EMPTY,
     selectedPhotoIds: SnapshotStateSet<Long> = remember { mutableStateSetOf() },
     headerContent: @Composable ColumnScope.() -> Unit = {},
+    contentPadding: PaddingValues = WindowInsets.navigationBars.asPaddingValues(),
     openPhoto: (index: Int, photoId: Long) -> Unit,
 ) = Box(Modifier.fillMaxSize()) {
     val coroutineScope = rememberCoroutineScope()
@@ -157,10 +158,7 @@ fun <T : Photo> PhotosList(
             .then(modifier)
             .testTag("photos_list"),
         columns = GridCells.Fixed(columnCount),
-        contentPadding = PaddingValues(
-            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
-                LocalFloatingToolbarPadding.current
-        ),
+        contentPadding = contentPadding,
         cacheWindow = remember(columnCount) {
             object : LazyLayoutCacheWindow by PHOTOS_CACHE_WINDOW {}
         },
@@ -202,7 +200,8 @@ fun <T : Photo> PhotosList(
                         photos = photos,
                         timelineLayout = layout,
                         gridIndex = gridIndex,
-                        onShowMonthPicker = { showMonthOverlay = true })
+                        onShowMonthPicker = { showMonthOverlay = true }
+                    )
                 } else {
                     val pagingIndex = layout.pagingIndexOf(gridIndex)
                     val photo =
@@ -265,13 +264,14 @@ fun <T : Photo> PhotosList(
             timelineLayout = layout,
             onScrollToGridIndex = { gridIndex ->
                 scrollToGridIndex(gridState, gridIndex)
-            }
+            },
+            bottomPadding = contentPadding.calculateBottomPadding() + 8.dp,
         )
     }
 }
 
 @Composable
-private fun <T : Photo> MonthSeparatorHeader(
+private fun <T : Photo> LazyGridItemScope.MonthSeparatorHeader(
     summary: MonthSummary,
     selectedPhotoIds: SnapshotStateSet<Long>,
     photos: LazyPagingItems<T>,
@@ -304,7 +304,8 @@ private fun <T : Photo> MonthSeparatorHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .animateItem(),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(

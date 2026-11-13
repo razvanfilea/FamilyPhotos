@@ -49,6 +49,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -69,7 +70,8 @@ fun BoxScope.MonthScrollIndicator(
     gridState: LazyGridState,
     timelineLayout: TimelineLayout,
     onScrollToGridIndex: (gridIndex: Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    bottomPadding: Dp = 32.dp,
 ) {
     if (timelineLayout.monthSummaries.size <= 5 || timelineLayout.totalItemCount < 500) return
 
@@ -160,7 +162,7 @@ fun BoxScope.MonthScrollIndicator(
         exit = slideOutHorizontally { it } + fadeOut(),
         modifier = modifier
             .align(Alignment.TopEnd)
-            .padding(top = 128.dp, bottom = 32.dp)
+            .padding(top = 128.dp, bottom = bottomPadding)
     ) {
         Box(
             modifier = Modifier
