@@ -22,23 +22,25 @@ class RefreshPhotosUseCase @Inject constructor(
     // Callers (screens, workers) can overlap; two syncs at once would consume the same event delta
     private val mutex = Mutex()
 
-    suspend operator fun invoke(refreshDeviceAlbums: Boolean = true): Result =
-        mutex.withLock { refresh(refreshDeviceAlbums) }
+    suspend operator fun invoke(refreshDeviceAlbums: Boolean = true, fullResync: Boolean = false): Result =
+        mutex.withLock { refresh(refreshDeviceAlbums, fullResync) }
 
-    private suspend fun refresh(refreshDeviceAlbums: Boolean): Result = coroutineScope {
+    private suspend fun refresh(refreshDeviceAlbums: Boolean, fullResync: Boolean): Result = coroutineScope {
         val localPhotosJob = async(Dispatchers.IO) {
             if (refreshDeviceAlbums) foldersRepository.updatePhoneAlbums()
         }
 
-        try {
-            serverRepository.syncFolders()
+        val foldersSynced = try {
+            serverRepository.syncFolders(fullLists = fullResync)
         } catch (e: Exception) {
             Log.e("RefreshPhotosUseCase", "Failed to sync folders: ${e.message}", e)
             localPhotosJob.await()
             return@coroutineScope Result.Error(e)
         }
 
-        var response = try {
+        var response = if (fullResync) {
+            ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED
+        } else try {
             serverRepository.downloadPartialPhotos()
         } catch (e: Exception) {
             Log.e("RefreshPhotosUseCase", "Failed to download partial photos: ${e.message}", e)
@@ -64,7 +66,11 @@ class RefreshPhotosUseCase @Inject constructor(
 
         localPhotosJob.await()
 
-        Result.Success
+        if (fullResync && !(foldersSynced && response == ServerRepository.DownloadResponse.SUCCESSFUL)) {
+            Result.Error()
+        } else {
+            Result.Success
+        }
     }
 
     sealed class Result {

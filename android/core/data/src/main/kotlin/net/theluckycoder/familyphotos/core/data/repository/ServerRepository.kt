@@ -186,7 +186,7 @@ class ServerRepository @Inject internal constructor(
         DownloadResponse.UNSUCCESSFUL
     }
 
-    suspend fun syncFolders(): Boolean = syncFoldersWithChanges() != null
+    suspend fun syncFolders(fullLists: Boolean = false): Boolean = syncFoldersWithChanges(fullLists) != null
 
     /**
      * Syncs the shared folders and reports what changed for the user (for notifications).
@@ -195,16 +195,19 @@ class ServerRepository @Inject internal constructor(
      *
      * @return null if the sync failed
      */
-    suspend fun syncFoldersWithChanges(): List<SharedFolderChange>? {
+    suspend fun syncFoldersWithChanges(fullLists: Boolean = false): List<SharedFolderChange>? {
         // `user` is still null right after a cold start, which is when background workers run
         val currentUserId = userDataStore.getUser()?.userId ?: return null
 
-        return syncMutex.withLock { syncFoldersLocked(currentUserId) }
+        return syncMutex.withLock { syncFoldersLocked(currentUserId, fullLists) }
     }
 
-    private suspend fun syncFoldersLocked(currentUserId: String): List<SharedFolderChange>? {
+    private suspend fun syncFoldersLocked(
+        currentUserId: String,
+        fullLists: Boolean = false,
+    ): List<SharedFolderChange>? {
         val localCursors = networkFoldersDao.getSharedFolderCursors(currentUserId)
-        val requestBody = localCursors.associate { it.id to it.latestEventId }
+        val requestBody = localCursors.associate { it.id to if (fullLists) 0L else it.latestEventId }
         val isFirstSync = sharedActivityStore.isFirstSync(currentUserId)
 
         val response = syncService.get().syncFolders(requestBody)

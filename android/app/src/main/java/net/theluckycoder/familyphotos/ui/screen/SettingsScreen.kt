@@ -77,6 +77,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_storage))
             CacheSizeItem(settingsViewModel)
             ClearCacheItem(settingsViewModel)
+            ResyncItem(settingsViewModel)
 
             // About
             SectionHeader(stringResource(R.string.settings_about))
@@ -198,6 +199,26 @@ private fun ClearCacheItem(viewModel: SettingsViewModel) {
         supportingContent = { Text(stringResource(R.string.settings_cache_usage, usageText)) },
         onClick = { viewModel.clearCache() },
     ) { Text(stringResource(R.string.settings_clear_cache)) }
+}
+
+@Composable
+private fun ResyncItem(viewModel: SettingsViewModel) {
+    val state by viewModel.resyncState.collectAsStateWithLifecycle()
+    val summary = when (state) {
+        SettingsViewModel.ResyncState.Idle -> R.string.settings_resync_summary
+        SettingsViewModel.ResyncState.Running -> R.string.settings_resync_running
+        SettingsViewModel.ResyncState.Done -> R.string.settings_resync_done
+        SettingsViewModel.ResyncState.Failed -> R.string.settings_resync_failed
+    }
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_restore), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(summary)) },
+        onClick = { viewModel.resync() },
+        enabled = state != SettingsViewModel.ResyncState.Running,
+    ) { Text(stringResource(R.string.settings_resync)) }
 }
 
 @Composable

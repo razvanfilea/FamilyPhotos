@@ -137,6 +137,11 @@
     <string name="settings_cache_size_summary">Spațiu maxim pe disc pentru pozele din cache</string>
     <string name="settings_clear_cache">Șterge cache-ul</string>
     <string name="settings_cache_usage">Se utilizează %s</string>
+    <string name="settings_resync">Resincronizează toate pozele</string>
+    <string name="settings_resync_summary">Descarcă din nou listele de poze, dacă pozele apar unde nu trebuie</string>
+    <string name="settings_resync_running">Se sincronizează…</string>
+    <string name="settings_resync_done">Pozele au fost sincronizate</string>
+    <string name="settings_resync_failed">Nu s-a putut sincroniza, încearcă mai târziu</string>
     <string name="settings_about">Despre</string>
     <string name="settings_app_version">Versiune aplicație</string>
     <string name="settings_server_address">Server</string>

@@ -20,6 +20,7 @@ import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStor
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
+import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.MemoriesNotifier
 import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
 import net.theluckycoder.familyphotos.workers.cancelMemoriesWorker
@@ -39,7 +40,10 @@ class SettingsViewModel @Inject constructor(
     private val sharedActivityStore: SharedActivityStore,
     private val sharedFolderNotifier: SharedFolderNotifier,
     private val memoriesNotifier: MemoriesNotifier,
+    private val refreshPhotosUseCase: RefreshPhotosUseCase,
 ) : ViewModel() {
+
+    enum class ResyncState { Idle, Running, Done, Failed }
 
     val backupOverMobileData: StateFlow<Boolean> = settingsDataStore.backupOverMobileData
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
@@ -59,6 +63,9 @@ class SettingsViewModel @Inject constructor(
 
     private val _cacheUsageBytes = MutableStateFlow(0L)
     val cacheUsageBytes: StateFlow<Long> = _cacheUsageBytes.asStateFlow()
+
+    private val _resyncState = MutableStateFlow(ResyncState.Idle)
+    val resyncState: StateFlow<ResyncState> = _resyncState.asStateFlow()
 
     val appVersion: String = BuildConfig.VERSION_NAME
     val serverAddress: StateFlow<String> = userDataStore.serverAddress
@@ -108,6 +115,15 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             application.cacheDir.resolve("image_cache").deleteRecursively()
             refreshCacheUsage()
+        }
+    }
+
+    fun resync() {
+        if (_resyncState.value == ResyncState.Running) return
+        _resyncState.value = ResyncState.Running
+        viewModelScope.launch {
+            val result = refreshPhotosUseCase(refreshDeviceAlbums = false, fullResync = true)
+            _resyncState.value = if (result is RefreshPhotosUseCase.Result.Success) ResyncState.Done else ResyncState.Failed
         }
     }
 
