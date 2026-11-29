@@ -75,6 +75,7 @@ import kotlin.time.Duration.Companion.milliseconds
 private val PORTRAIT_ZOOM_LEVELS = intArrayOf(3, 4, 5, 7)
 private val LANDSCAPE_ZOOM_LEVELS = intArrayOf(5, 8, 10, 13)
 private val MAX_ZOOM_LEVEL_INDEX = PORTRAIT_ZOOM_LEVELS.size - 1
+private val PHOTOS_CACHE_WINDOW = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f)
 
 @Composable
 private fun getZoomColumnCount(zoomIndex: Int): Int {
@@ -158,9 +159,9 @@ fun <T : Photo> PhotosList(
         contentPadding = PaddingValues(
             bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
         ),
-        // Compose a screen of thumbnails ahead so Coil starts loading them before they scroll in,
-        // and keep half a screen behind so scrolling back doesn't reload them
-        cacheWindow = remember { LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f) },
+        cacheWindow = remember(columnCount) {
+            object : LazyLayoutCacheWindow by PHOTOS_CACHE_WINDOW {}
+        },
     ) {
         items(count = layout.totalItemCount, key = { gridIndex ->
             if (gridIndex == 0) "top_header"

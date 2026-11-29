@@ -23,6 +23,13 @@ private const val FOLDER_PHOTOS_QUERY = """SELECT id, timeCreated, thumbHash, na
     AND trashedOn IS NULL
     ORDER BY network_photo.timeCreated DESC"""
 
+internal const val PHOTO_TYPE_FILTER = """CASE
+    WHEN :photoType = 1 THEN (userId = :currentUserId)
+    WHEN :photoType = 2 THEN (userId IS NULL)
+    WHEN :photoType = 3 THEN (userId <> :currentUserId)
+    ELSE 1
+END"""
+
 @Dao
 internal interface NetworkPhotosDao {
 
@@ -34,12 +41,7 @@ internal interface NetworkPhotosDao {
 
     @Query(
         """SELECT id, timeCreated, thumbHash, name FROM network_photo
-            WHERE CASE
-                WHEN :photoType = 1 THEN (userId = :currentUserId)
-                WHEN :photoType = 2 THEN (userId IS NULL)
-                WHEN :photoType = 3 THEN (userId <> :currentUserId)
-                ELSE 1
-            END
+            WHERE $PHOTO_TYPE_FILTER
             AND trashedOn IS NULL
             ORDER BY network_photo.timeCreated DESC"""
     )
@@ -66,12 +68,7 @@ internal interface NetworkPhotosDao {
         """SELECT p.id, p.timeCreated, p.thumbHash, p.name, p.fileSize,
               EXISTS(SELECT 1 FROM favorite_network_photo f WHERE f.photoId = p.id) AS isFavorite
         FROM network_photo p
-        WHERE CASE
-            WHEN :photoType = 1 THEN (p.userId = :currentUserId)
-            WHEN :photoType = 2 THEN (p.userId IS NULL)
-            WHEN :photoType = 3 THEN (p.userId <> :currentUserId)
-            ELSE 1
-        END
+        WHERE $PHOTO_TYPE_FILTER
         AND p.trashedOn IS NULL
         AND p.timeCreated BETWEEN :minTime AND :maxTime
         AND MIN(
@@ -94,12 +91,7 @@ internal interface NetworkPhotosDao {
                COUNT(*) as photoCount
         FROM network_photo
         WHERE trashedOn IS NULL
-        AND CASE
-            WHEN :photoType = 1 THEN (userId = :currentUserId)
-            WHEN :photoType = 2 THEN (userId IS NULL)
-            WHEN :photoType = 3 THEN (userId <> :currentUserId)
-            ELSE 1
-        END
+        AND $PHOTO_TYPE_FILTER
         GROUP BY strftime('%Y-%m', datetime(timeCreated, 'unixepoch', 'localtime'))
         ORDER BY timeCreated DESC
         """
