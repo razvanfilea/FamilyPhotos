@@ -13,7 +13,9 @@ import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.db.MemoryCandidate
 import net.theluckycoder.familyphotos.core.data.model.db.PhotoStatistics
+import net.theluckycoder.familyphotos.core.data.model.network.FolderSyncDto
 import net.theluckycoder.familyphotos.core.data.model.network.PhotoEventLog
+import net.theluckycoder.familyphotos.core.data.model.network.toEntity
 
 /** Shared by the folder grid and the folder slideshow, which must show the same photos in the same order. */
 private const val FOLDER_PHOTOS_QUERY = """SELECT id, timeCreated, thumbHash, name FROM network_photo
@@ -171,14 +173,20 @@ internal interface NetworkPhotosDao {
     @Query("UPDATE server_state SET eventLogId = :eventLogId WHERE id = 0")
     suspend fun updateEventLogId(eventLogId: Long)
 
+    @Query("DELETE FROM network_photo WHERE id = :photoId AND (userId = :userId OR userId IS NULL)")
+    suspend fun deleteOwnOrPublic(photoId: Long, userId: String)
+
+    @Query("DELETE FROM network_photo WHERE id = :photoId AND folderId = :folderId")
+    suspend fun deleteFromFolder(photoId: Long, folderId: Long)
+
     @Transaction
-    suspend fun updatePartialSync(events: Collection<PhotoEventLog>, eventLogId: Long) {
-        for (event in events) {
+    suspend fun updatePartialSync(events: Collection<PhotoEventLog>, eventLogId: Long, userId: String) {
+        for (event in events.associateBy { it.photoId }.values) {
             val photo = event.decodePhoto()
             if (photo != null) {
                 insert(photo)
             } else {
-                delete(event.photoId)
+                deleteOwnOrPublic(event.photoId, userId)
             }
         }
 
@@ -202,12 +210,6 @@ internal interface NetworkPhotosDao {
     @Query("DELETE FROM network_photo WHERE folderId = :folderId")
     suspend fun deletePhotosByFolderId(folderId: Long)
 
-    @Transaction
-    suspend fun replaceSharedFolderPhotos(folderId: Long, photos: List<NetworkPhoto>) {
-        deletePhotosByFolderId(folderId)
-        insert(photos)
-    }
-
     @Query("SELECT id FROM network_photo WHERE folderId = :folderId")
     suspend fun getPhotoIdsInFolder(folderId: Long): List<Long>
 
@@ -215,14 +217,19 @@ internal interface NetworkPhotosDao {
     suspend fun getExistingPhotoIds(photoIds: List<Long>): List<Long>
 
     @Transaction
-    suspend fun applySharedFolderEvents(events: List<PhotoEventLog>) {
-        for (event in events) {
-            val photo = event.decodePhoto()
-            if (photo != null) {
-                insert(photo)
-            } else {
-                delete(event.photoId)
+    suspend fun applySharedFolderSync(folders: List<FolderSyncDto>) {
+        val latestEvents = folders.associate { folder ->
+            folder.id to folder.events.orEmpty().associateBy { it.photoId }.values.map { it.photoId to it.decodePhoto() }
+        }
+        for (folder in folders) {
+            if (folder.photos != null) deletePhotosByFolderId(folder.id)
+            for ((photoId, photo) in latestEvents.getValue(folder.id)) {
+                if (photo == null) deleteFromFolder(photoId, folder.id)
             }
+        }
+        for (folder in folders) {
+            folder.photos?.let { photos -> insert(photos.map { it.toEntity() }) }
+            insert(latestEvents.getValue(folder.id).mapNotNull { it.second })
         }
     }
 }

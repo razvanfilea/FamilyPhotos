@@ -95,7 +95,7 @@ class ServerRepository @Inject internal constructor(
                 } else {
                     emptyList()
                 }
-                networkPhotosDao.updatePartialSync(partialPhotos.events, partialPhotos.eventLogId)
+                networkPhotosDao.updatePartialSync(partialPhotos.events, partialPhotos.eventLogId, currentUserId)
                 if (changes.isNotEmpty()) sharedActivityStore.recordSync(currentUserId, changes)
             }
 
@@ -250,15 +250,7 @@ class ServerRepository @Inject internal constructor(
                 networkPhotosDao.deletePhotosByFolderId(folderId)
             }
 
-            for (folder in responseFolders) {
-                when {
-                    folder.photos != null -> networkPhotosDao.replaceSharedFolderPhotos(
-                        folder.id,
-                        folder.photos.map { it.toEntity() })
-
-                    folder.events != null -> networkPhotosDao.applySharedFolderEvents(folder.events)
-                }
-            }
+            networkPhotosDao.applySharedFolderSync(responseFolders)
 
             val existingCursors = localCursors.associate { it.id to it.latestEventId }
             val folderEntities = responseFolders.map { folder ->
