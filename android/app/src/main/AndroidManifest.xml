@@ -113,6 +113,10 @@
         </receiver>
 
         <receiver
+            android:name=".receivers.CancelUploadReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".receivers.TimeChangedReceiver"
             android:exported="false">
             <intent-filter>

@@ -126,11 +126,16 @@ class MainActivity : ComponentActivity() {
 
         /** [PhotoType.index] of the memory to open, with [EXTRA_OPEN_MEMORY_YEARS_AGO]. */
         const val EXTRA_OPEN_MEMORY_PHOTO_TYPE = "open_memory_photo_type"
+
+        /** Opens the Device tab, which shows the backup's progress */
+        const val EXTRA_OPEN_BACKUP_STATUS = "open_backup_status"
     }
 
     private val folderToOpen = mutableStateOf<FolderNav.Source.Network?>(null)
 
     private val memoryToOpen = mutableStateOf<MemoryNav?>(null)
+
+    private val openBackupStatus = mutableStateOf(false)
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -159,6 +164,11 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_OPEN_MEMORY_YEARS_AGO)
             intent.removeExtra(EXTRA_OPEN_MEMORY_PHOTO_TYPE)
             memoryToOpen.value = MemoryNav(yearsAgo, photoType)
+        }
+
+        if (intent.getBooleanExtra(EXTRA_OPEN_BACKUP_STATUS, false)) {
+            intent.removeExtra(EXTRA_OPEN_BACKUP_STATUS)
+            openBackupStatus.value = true
         }
     }
 
@@ -232,6 +242,14 @@ class MainActivity : ComponentActivity() {
                     memoryToOpen.value = null
                     // The story closes itself if the memory is gone meanwhile
                     if (backStack.lastOrNull() != requestedMemory) backStack.add(requestedMemory)
+                }
+
+                val backupStatusRequested = openBackupStatus.value
+                LaunchedEffect(backupStatusRequested) {
+                    if (!backupStatusRequested) return@LaunchedEffect
+                    openBackupStatus.value = false
+                    while (backStack.size > 1) backStack.removeLastOrNull()
+                    mainViewModel.selectedTabState.value = TopLevelTab.Device
                 }
 
                 val benchmarkModifier = if (isBenchmark) {

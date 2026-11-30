@@ -4,7 +4,9 @@ import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.util.Log
@@ -14,7 +16,6 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ForegroundInfo
-import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -31,6 +32,8 @@ import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.canPostNotifications
+import net.theluckycoder.familyphotos.receivers.CancelUploadReceiver
+import net.theluckycoder.familyphotos.ui.MainActivity
 
 @HiltWorker
 class BackupAndUploadWorker @AssistedInject constructor(
@@ -44,8 +47,15 @@ class BackupAndUploadWorker @AssistedInject constructor(
 
     private val notificationId = id.hashCode()
 
-    @Volatile
+    // Guarded by manualNotificationLock: progress updates come from OkHttp's thread,
+    // which can still report after doWork has cleared the notification
+    private val manualNotificationLock = Any()
     private var postedManually = false
+    private var finished = false
+
+    /** Whether the last [setForegroundSafe] failed, so progress updates must be posted manually too */
+    @Volatile
+    private var foregroundDenied = false
 
     override suspend fun doWork(): Result {
         if (!workerMutex.tryLock()) {
@@ -161,8 +171,11 @@ class BackupAndUploadWorker @AssistedInject constructor(
         } finally {
             // WorkManager only removes the notification of its own foreground service,
             // so the one posted by notifyManually would otherwise stay forever
-            if (postedManually) {
-                NotificationManagerCompat.from(applicationContext).cancel(notificationId)
+            synchronized(manualNotificationLock) {
+                finished = true
+                if (postedManually) {
+                    NotificationManagerCompat.from(applicationContext).cancel(notificationId)
+                }
             }
             workerMutex.unlock()
         }
@@ -234,8 +247,7 @@ class BackupAndUploadWorker @AssistedInject constructor(
         val title = ctx.getString(R.string.notification_backup_title)
         val cancel = ctx.getString(R.string.action_cancel)
 
-        val cancelIntent = WorkManager.getInstance(ctx)
-            .createCancelPendingIntent(id)
+        val cancelIntent = CancelUploadReceiver.pendingIntent(ctx, id, notificationId)
         val icon = Icon.createWithResource(ctx, R.drawable.ic_close)
 
         val cancelAction = Notification.Action.Builder(icon, cancel, cancelIntent).build()
@@ -246,8 +258,8 @@ class BackupAndUploadWorker @AssistedInject constructor(
             .setContentText(text)
             .setOnlyAlertOnce(true)
             .setSmallIcon(android.R.drawable.stat_sys_upload)
-            .setOngoing(true)
             .setProgress(100, progress, false)
+            .setContentIntent(openBackupStatusIntent())
             .addAction(cancelAction)
             .build()
 
@@ -278,6 +290,8 @@ class BackupAndUploadWorker @AssistedInject constructor(
             .setContentText(message)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message))
             .setSmallIcon(R.drawable.ic_error_outline)
+            .setContentIntent(openBackupStatusIntent())
+            .setAutoCancel(true)
             .build()
 
         if (ctx.canPostNotifications()) {
@@ -315,6 +329,8 @@ class BackupAndUploadWorker @AssistedInject constructor(
             .setContentText(content)
             .setStyle(NotificationCompat.BigTextStyle().bigText(content))
             .setSmallIcon(R.drawable.ic_cloud_done_filled)
+            .setContentIntent(openBackupStatusIntent())
+            .setAutoCancel(true)
             .build()
 
         if (ctx.canPostNotifications()) {
@@ -322,16 +338,32 @@ class BackupAndUploadWorker @AssistedInject constructor(
         }
     }
 
+    private fun openBackupStatusIntent(): PendingIntent {
+        val ctx = applicationContext
+        val intent = Intent(ctx, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_OPEN_BACKUP_STATUS, true)
+        return PendingIntent.getActivity(
+            ctx, OPEN_BACKUP_STATUS_REQUEST_CODE, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
     private suspend fun setForegroundSafe(foregroundInfo: ForegroundInfo) {
         try {
             setForeground(foregroundInfo)
+            foregroundDenied = false
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            foregroundDenied = true
             notifyManually(foregroundInfo)
         }
     }
 
     private fun setForegroundAsyncSafe(foregroundInfo: ForegroundInfo) {
+        // setForegroundAsync reports a denial through its future, not by throwing
+        if (foregroundDenied) {
+            notifyManually(foregroundInfo)
+            return
+        }
         try {
             setForegroundAsync(foregroundInfo)
         } catch (e: Exception) {
@@ -342,9 +374,16 @@ class BackupAndUploadWorker @AssistedInject constructor(
     @SuppressLint("MissingPermission") // checked through canPostNotifications, which lint can't follow
     private fun notifyManually(foregroundInfo: ForegroundInfo) {
         val ctx = applicationContext
-        if (ctx.canPostNotifications()) {
+        if (!ctx.canPostNotifications()) return
+        // If the process dies, the finally in doWork never clears it: let it expire on its own,
+        // since each progress update reposts it while the upload is alive
+        val notification = Notification.Builder.recoverBuilder(ctx, foregroundInfo.notification)
+            .setTimeoutAfter(MANUAL_NOTIFICATION_TIMEOUT_MILLIS)
+            .build()
+        synchronized(manualNotificationLock) {
+            if (finished) return
             postedManually = true
-            NotificationManagerCompat.from(ctx).notify(notificationId, foregroundInfo.notification)
+            NotificationManagerCompat.from(ctx).notify(notificationId, notification)
         }
     }
 
@@ -357,6 +396,8 @@ class BackupAndUploadWorker @AssistedInject constructor(
     companion object {
         private val workerMutex = Mutex()
         private const val NOTIFICATION_FAIL_ID = -100
+        private const val OPEN_BACKUP_STATUS_REQUEST_CODE = 0
+        private const val MANUAL_NOTIFICATION_TIMEOUT_MILLIS = 10L * 60 * 1000
         private const val NOTIFICATION_CHANNEL = "backup"
         const val TAG = "backup_upload"
         const val UNIQUE_WORK_NAME_AUTOMATIC = "backup_upload_work"
