@@ -8,6 +8,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,13 +67,17 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.onFocusEvent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.colorResource
@@ -83,6 +90,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.flow.drop
@@ -106,7 +114,6 @@ fun LoginScreen(
 ) {
     var serverAddress by remember(initialServerAddress) { mutableStateOf(initialServerAddress) }
     var userName by remember { mutableStateOf("") }
-    // Not rememberTextFieldState(): that would put the password in the saved instance state
     val password = remember { TextFieldState() }
 
     var passwordVisible by remember { mutableStateOf(false) }
@@ -234,16 +241,14 @@ private fun PhoneLayout(form: LoginFormState, actions: LoginActions) = BoxWithCo
     modifier = Modifier.fillMaxSize()
 ) {
     val bandHeight = maxHeight * 0.32f
-    // How far the brand block reaches up into the mosaic
     val overlap = 44.dp
 
-    // The mosaic scrolls away with the content, which frees space when the keyboard is open
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .imePadding()
             .verticalScroll(rememberScrollState())
             .navigationBarsPadding()
-            .imePadding()
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             PhotoMosaic(
@@ -303,7 +308,6 @@ private fun WideLayout(form: LoginFormState, actions: LoginActions) = Row(
             .imePadding(),
         contentAlignment = Alignment.Center
     ) {
-        // Centred when it fits, scrolls when it doesn't (landscape phones, keyboard open)
         Column(
             modifier = Modifier
                 .widthIn(max = 400.dp)
@@ -409,10 +413,6 @@ private fun LoginForm(form: LoginFormState, actions: LoginActions) = Column(
 
 private enum class MosaicFade { Bottom, End }
 
-/**
- * Abstract backdrop of rounded "photo tiles" in muted theme tones, fading into the background.
- * Drawn on a Canvas: no bitmaps, so it costs nothing to load and follows the theme.
- */
 @Composable
 private fun PhotoMosaic(fade: MosaicFade, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
@@ -426,14 +426,12 @@ private fun PhotoMosaic(fade: MosaicFade, modifier: Modifier = Modifier) {
         val corner = CornerRadius(14.dp.toPx())
         val step = tileWidth + gap
 
-        // A sway of a few dp; drawn with margins so the edges never show
         val phase = drift?.value ?: 0f
         val sway = if (drift != null) Offset(sin(phase) * 14.dp.toPx(), cos(phase) * 10.dp.toPx()) else Offset.Zero
 
         translate(sway.x, sway.y) {
             val columns = ceil(size.width / step).toInt() + 2
             for (column in -1 until columns) {
-                // Seeded per column, so the pattern is the same on every frame and recomposition
                 val random = Random(column * 7919 + 13)
                 var y = -random.nextInt(0, 80).dp.toPx()
                 while (y < size.height + 40.dp.toPx()) {
@@ -463,7 +461,6 @@ private fun PhotoMosaic(fade: MosaicFade, modifier: Modifier = Modifier) {
     }
 }
 
-/** Slow phase for the mosaic sway; null when animations are off (system setting or previews). */
 @Composable
 private fun rememberDrift(): State<Float>? {
     val context = LocalContext.current
@@ -518,7 +515,26 @@ private fun LoginButton(
 private val FieldShape = RoundedCornerShape(12.dp)
 private val FieldMinHeight: Dp = 56.dp
 
-/** Filled fields without the underline: the tinted container is the only outline they need. */
+@Composable
+private fun Modifier.bringIntoViewWhenFocused(): Modifier {
+    val requester = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val imeBottom = WindowInsets.ime.getBottom(density)
+
+    LaunchedEffect(focused, imeBottom) {
+        if (focused && imeBottom > 0) {
+            val gap = with(density) { 16.dp.toPx() }
+            requester.bringIntoView(Rect(0f, 0f, size.width.toFloat(), size.height + gap))
+        }
+    }
+
+    return bringIntoViewRequester(requester)
+        .onSizeChanged { size = it }
+        .onFocusEvent { focused = it.hasFocus }
+}
+
 @Composable
 private fun loginFieldColors() = TextFieldDefaults.colors(
     focusedIndicatorColor = Color.Transparent,
@@ -576,7 +592,6 @@ private fun ServerAddressInput(
                 }
             }
         },
-        // No slot at all without a status, or the field would reserve a line of empty space
         supportingText = if (!isCheckingConnection && connectionStatus == null) null else ({
             if (isCheckingConnection) {
                 Text(
@@ -618,7 +633,8 @@ private fun ServerAddressInput(
         ),
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = FieldMinHeight),
+            .heightIn(min = FieldMinHeight)
+            .bringIntoViewWhenFocused(),
         shape = FieldShape,
         colors = loginFieldColors()
     )
@@ -661,6 +677,7 @@ private fun UsernameInput(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = FieldMinHeight)
+            .bringIntoViewWhenFocused()
             .semantics {
                 contentType = ContentType.Username
             },
@@ -695,7 +712,6 @@ private fun PasswordInput(
                 )
             }
         },
-        // System follows the "Show passwords" setting when hidden
         textObfuscationMode = if (passwordVisible) TextObfuscationMode.Visible else TextObfuscationMode.System,
         enabled = !isLoading && !isCheckingConnection,
         keyboardOptions = KeyboardOptions(
@@ -706,6 +722,7 @@ private fun PasswordInput(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = FieldMinHeight)
+            .bringIntoViewWhenFocused()
             .semantics {
                 contentType = ContentType.Password
             },

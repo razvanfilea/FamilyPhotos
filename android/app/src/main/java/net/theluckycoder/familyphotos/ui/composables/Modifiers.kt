@@ -11,13 +11,7 @@ import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -34,9 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toIntRect
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.core.data.model.Photo
 import net.theluckycoder.familyphotos.core.data.model.TimelineLayout
 import net.theluckycoder.familyphotos.ui.LocalSharedTransitionScope
@@ -90,32 +87,14 @@ fun <T : Photo> Modifier.photoGridDrag(
     getItems: () -> List<T?>,
     timelineLayout: TimelineLayout,
 ): Modifier {
-    val autoScrollSpeed = remember { mutableFloatStateOf(0f) }
-    val scrollGestureActive = remember { mutableStateOf(false) }
     val currentGetItems = rememberUpdatedState(getItems)
     val currentLayout = rememberUpdatedState(timelineLayout)
-
-    // Only run auto-scroll loop when drag gesture is active
-    LaunchedEffect(lazyGridState) {
-        snapshotFlow { scrollGestureActive.value }.collectLatest { active ->
-            if (!active) return@collectLatest
-            while (isActive) {
-                val speed = autoScrollSpeed.floatValue
-                if (speed != 0f) {
-                    lazyGridState.scrollBy(speed)
-                }
-                delay(10)
-            }
-        }
-    }
 
     return photoGridDrag(
         lazyGridState = lazyGridState,
         haptics = LocalHapticFeedback.current,
         selectedIds = selectedIds,
-        autoScrollSpeed = autoScrollSpeed,
         autoScrollThreshold = with(LocalDensity.current) { 40.dp.toPx() },
-        scrollGestureActive = scrollGestureActive,
         getItems = { currentGetItems.value() },
         getLayout = { currentLayout.value }
     )
@@ -128,12 +107,13 @@ private fun <T : Photo> Modifier.photoGridDrag(
     lazyGridState: LazyGridState,
     haptics: HapticFeedback,
     selectedIds: SnapshotStateSet<Long>,
-    autoScrollSpeed: MutableState<Float>,
     autoScrollThreshold: Float,
-    scrollGestureActive: MutableState<Boolean>,
     getItems: () -> List<T?>,
     getLayout: () -> TimelineLayout,
 ) = pointerInput(Unit) {
+    // Parent of the auto-scroll job, cancelled with this pointer input
+    val gestureScope = CoroutineScope(currentCoroutineContext())
+
     fun LazyGridState.hitKeyAt(rawOffset: Offset): Long? {
         val key = layoutInfo.visibleItemsInfo
             .find { info ->
@@ -163,6 +143,9 @@ private fun <T : Photo> Modifier.photoGridDrag(
     var initialMediaIndex: Int? = null
     var currentMediaIndex: Int? = null
     var idToIndexMap: Map<Long, Int> = emptyMap()
+    var autoScrollSpeed = 0f
+    var lastDragPosition = Offset.Zero
+    var autoScrollJob: Job? = null
 
     fun buildIdToIndexMap(): Map<Long, Int> {
         val items = getItems()
@@ -187,7 +170,6 @@ private fun <T : Photo> Modifier.photoGridDrag(
     }
 
     fun onDragStart(raw: Offset) {
-        scrollGestureActive.value = true
         idToIndexMap = buildIdToIndexMap()
         lazyGridState.hitKeyAt(raw)?.let { key ->
             val idx = resolveIndex(key) ?: return@let
@@ -201,23 +183,15 @@ private fun <T : Photo> Modifier.photoGridDrag(
     }
 
     fun onDragStop() {
-        scrollGestureActive.value = false
+        autoScrollJob?.cancel()
+        autoScrollJob = null
         initialMediaIndex = null
         currentMediaIndex = null
         idToIndexMap = emptyMap()
-        autoScrollSpeed.value = 0f
+        autoScrollSpeed = 0f
     }
 
-    fun onDrag(raw: Offset) {
-        if (initialMediaIndex == null) return
-        val distB = lazyGridState.layoutInfo.viewportSize.height - raw.y
-        val distT = raw.y
-        autoScrollSpeed.value = when {
-            distB < autoScrollThreshold -> autoScrollThreshold - distB
-            distT < autoScrollThreshold -> -(autoScrollThreshold - distT)
-            else -> 0f
-        }
-
+    fun updateSelectionAt(raw: Offset) {
         lazyGridState.hitKeyAt(raw)?.let { key ->
             val newIdx = resolveIndex(key) ?: return@let
             if (newIdx != currentMediaIndex) {
@@ -232,6 +206,29 @@ private fun <T : Photo> Modifier.photoGridDrag(
                 selectedIds.removeAll(oldIds)
                 selectedIds.addAll(newIds)
                 currentMediaIndex = newIdx
+            }
+        }
+    }
+
+    fun onDrag(raw: Offset) {
+        if (initialMediaIndex == null) return
+        lastDragPosition = raw
+        val distB = lazyGridState.layoutInfo.viewportSize.height - raw.y
+        val distT = raw.y
+        autoScrollSpeed = when {
+            distB < autoScrollThreshold -> autoScrollThreshold - distB
+            distT < autoScrollThreshold -> -(autoScrollThreshold - distT)
+            else -> 0f
+        }
+        updateSelectionAt(raw)
+
+        if (autoScrollSpeed != 0f && autoScrollJob?.isActive != true) {
+            autoScrollJob = gestureScope.launch {
+                while (isActive && autoScrollSpeed != 0f) {
+                    lazyGridState.scrollBy(autoScrollSpeed)
+                    updateSelectionAt(lastDragPosition)
+                    delay(10)
+                }
             }
         }
     }

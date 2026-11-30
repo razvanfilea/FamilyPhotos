@@ -133,7 +133,7 @@ fun <T : Photo> PhotosList(
     val photoDragModifier = Modifier.photoGridDrag(
         lazyGridState = gridState,
         selectedIds = selectedPhotoIds,
-        getItems = { photos.itemSnapshotList.items },
+        getItems = { photos.itemSnapshotList },
         timelineLayout = layout,
     )
 

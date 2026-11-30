@@ -6,18 +6,39 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationManagerCompat
 import androidx.work.WorkManager
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
+import net.theluckycoder.familyphotos.workers.cancelBackupRun
 import java.util.UUID
+import javax.inject.Inject
 
 /**
  * The upload notification's Cancel action. Also removes the notification itself: if the worker's
  * process died, nothing else would.
  */
+@AndroidEntryPoint
 class CancelUploadReceiver : BroadcastReceiver() {
+
+    @Inject
+    lateinit var settingsStore: SettingsDataStore
 
     override fun onReceive(context: Context, intent: Intent) {
         val workId = intent.getStringExtra(EXTRA_WORK_ID)?.let(UUID::fromString) ?: return
-        WorkManager.getInstance(context).cancelWorkById(workId)
         NotificationManagerCompat.from(context).cancel(intent.getIntExtra(EXTRA_NOTIFICATION_ID, 0))
+
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                WorkManager.getInstance(context)
+                    .cancelBackupRun(workId, settingsStore.backupOverMobileData.first())
+            } finally {
+                pendingResult.finish()
+            }
+        }
     }
 
     companion object {

@@ -152,16 +152,27 @@
 
     <!-- Backup -->
     <string name="backup_title">Backup</string>
-    <string name="backup_now">Backup Now</string>
-    <string name="backup_clear_queue">Clear Queue</string>
-    <plurals name="backup_photos_pending">
-        <item quantity="one">%d photo pending backup</item>
-        <item quantity="other">%d photos pending backup</item>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_retry">Retry</string>
+    <string name="backup_off">Backup is off</string>
+    <string name="backup_off_summary">Turn on Backup in a folder to upload its photos automatically</string>
+    <string name="backup_all_done">Everything is backed up</string>
+    <string name="backup_uploading">Uploading %1$d of %2$d</string>
+    <plurals name="backup_photos_waiting">
+        <item quantity="one">%d photo waiting to upload</item>
+        <item quantity="other">%d photos waiting to upload</item>
     </plurals>
-    <plurals name="backup_folders_selected">
-        <item quantity="one">%d folder selected</item>
-        <item quantity="other">%d folders selected</item>
+    <plurals name="backup_photos_failed">
+        <item quantity="one">%d photo failed to upload</item>
+        <item quantity="other">%d photos failed to upload</item>
     </plurals>
+    <string name="backup_next_at">Next backup around %s</string>
+    <string name="backup_next_at_wifi">Next backup around %s, on Wi-Fi</string>
+    <string name="backup_next_soon">Next backup soon</string>
+    <string name="backup_next_soon_wifi">Next backup soon, on Wi-Fi</string>
+    <!-- %s is a relative time, like "5 minutes ago" -->
+    <string name="backup_last">Last backup: %s</string>
+    <string name="backup_last_just_now">Last backup: just now</string>
 
     <!-- Sharing -->
     <string name="sharing_manage">Manage access</string>
@@ -251,14 +262,14 @@
         <item quantity="one">%1$d new photo in “%2$s”</item>
         <item quantity="other">%1$d new photos in “%2$s”</item>
     </plurals>
-    <string name="notification_backup_title">Backup up files</string>
+    <string name="notification_backup_title">Backing up files</string>
     <string name="notification_backup_starting">Starting backup</string>
     <string name="notification_backup_progress">Uploaded %1$d/%2$d photos</string>
     <string name="notification_backup_finished">Finished uploading photos</string>
     <string name="notification_backup_finished_desc">%1$d photos uploaded successfully and %2$d failed</string>
     <string name="notification_backup_finished_desc_only_success">%d photos uploaded</string>
     <string name="notification_backup_finished_desc_only_failure">%d photos failed to upload</string>
-    <string name="notification_backup_fail">Failed to backup up files</string>
+    <string name="notification_backup_fail">Failed to back up files</string>
     <string name="notification_backup_fail_cancelled">Upload was cancelled</string>
     <string name="notification_backup_fail_internet">Missing internet connection</string>
     <string name="notification_backup_fail_io">Error in the files</string>

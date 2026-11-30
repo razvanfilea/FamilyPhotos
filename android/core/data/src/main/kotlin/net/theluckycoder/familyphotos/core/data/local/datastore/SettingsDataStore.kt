@@ -87,6 +87,14 @@ class SettingsDataStore @Inject constructor(
         settingsDataStore.edit { it[BACKUP_OVER_MOBILE_DATA] = value }
     }
 
+    /** When the last backup run that uploaded something finished, in epoch millis */
+    val lastBackupTime: Flow<Long?> =
+        settingsDataStore.data.map { it[LAST_BACKUP_TIME] }.distinctUntilChanged()
+
+    suspend fun setLastBackupTime(value: Long) {
+        settingsDataStore.edit { it[LAST_BACKUP_TIME] = value }
+    }
+
     val notifySharedFolders: Flow<Boolean> =
         settingsDataStore.data.map { it[NOTIFY_SHARED_FOLDERS] != false }.distinctUntilChanged()
 
@@ -156,6 +164,7 @@ class SettingsDataStore @Inject constructor(
         val PHOTOS_ZOOM_LEVEL = intPreferencesKey("photos_zoom_level")
         val BACKUP_OVER_MOBILE_DATA = booleanPreferencesKey("backup_over_mobile_data")
         val LAST_MEMORIES_DAY = longPreferencesKey("last_memories_day")
+        val LAST_BACKUP_TIME = longPreferencesKey("last_backup_time")
         val NOTIFIED_MEMORY_IDS = stringPreferencesKey("notified_memory_ids")
         val NOTIFY_MEMORIES = booleanPreferencesKey("notify_memories")
         val NOTIFY_SHARED_FOLDERS = booleanPreferencesKey("notify_shared_folders")

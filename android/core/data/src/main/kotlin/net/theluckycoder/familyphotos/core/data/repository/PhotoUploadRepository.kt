@@ -124,6 +124,12 @@ class PhotoUploadRepository @Inject internal constructor(
     fun getPendingCountFlow(): Flow<Int> =
         uploadQueueDao.getPendingCountFlow()
 
+    fun getWaitingCountFlow(): Flow<Int> =
+        uploadQueueDao.getWaitingCountFlow()
+
+    fun getFailedCountFlow(): Flow<Int> =
+        uploadQueueDao.getFailedCountFlow()
+
     // Upload Operations
 
     suspend fun uploadFile(

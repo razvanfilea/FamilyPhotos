@@ -152,17 +152,27 @@
     <!-- Backup -->
     <string name="backup_title">Backup</string>
     <string name="backup_now">Backup acum</string>
-    <string name="backup_clear_queue">Golește coada</string>
-    <plurals name="backup_photos_pending">
-        <item quantity="one">%d poză în așteptare</item>
-        <item quantity="few">%d poze în așteptare</item>
-        <item quantity="other">%d de poze în așteptare</item>
+    <string name="backup_retry">Reîncearcă</string>
+    <string name="backup_off">Backup-ul este oprit</string>
+    <string name="backup_off_summary">Pornește Backup într-un folder ca să-i încarci pozele automat</string>
+    <string name="backup_all_done">Toate pozele sunt încărcate</string>
+    <string name="backup_uploading">Se încarcă %1$d din %2$d</string>
+    <plurals name="backup_photos_waiting">
+        <item quantity="one">%d poză așteaptă să fie încărcată</item>
+        <item quantity="few">%d poze așteaptă să fie încărcate</item>
+        <item quantity="other">%d de poze așteaptă să fie încărcate</item>
     </plurals>
-    <plurals name="backup_folders_selected">
-        <item quantity="one">%d folder selectat</item>
-        <item quantity="few">%d foldere selectate</item>
-        <item quantity="other">%d de foldere selectate</item>
+    <plurals name="backup_photos_failed">
+        <item quantity="one">%d poză nu a putut fi încărcată</item>
+        <item quantity="few">%d poze nu au putut fi încărcate</item>
+        <item quantity="other">%d de poze nu au putut fi încărcate</item>
     </plurals>
+    <string name="backup_next_at">Următorul backup în jurul orei %s</string>
+    <string name="backup_next_at_wifi">Următorul backup în jurul orei %s, pe Wi-Fi</string>
+    <string name="backup_next_soon">Următorul backup în curând</string>
+    <string name="backup_next_soon_wifi">Următorul backup în curând, pe Wi-Fi</string>
+    <string name="backup_last">Ultimul backup: %s</string>
+    <string name="backup_last_just_now">Ultimul backup: chiar acum</string>
 
     <!-- Sharing -->
     <string name="sharing_manage">Administrează accesul</string>

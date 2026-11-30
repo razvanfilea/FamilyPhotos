@@ -64,6 +64,29 @@ internal interface UploadQueueDao {
     @Query("SELECT COUNT(*) FROM upload_queue WHERE retryCount < maxRetries")
     fun getPendingCountFlow(): Flow<Int>
 
+    /**
+     * What the next backup will upload: the photos of backup folders that aren't on the server yet,
+     * except failed ones, and the other queued uploads (manual, shared). Queued photos of backup
+     * folders are already in the first count.
+     */
+    @Query(
+        """
+        SELECT
+            (SELECT COUNT(*) FROM local_photo lp
+             WHERE lp.folder IN (SELECT name FROM backup_local_folders) AND lp.networkPhotoId = 0
+             AND NOT EXISTS (SELECT 1 FROM upload_queue q WHERE q.localPhotoId = lp.id AND q.retryCount >= q.maxRetries))
+          + (SELECT COUNT(*) FROM upload_queue q
+             WHERE q.retryCount < q.maxRetries
+             AND (q.localPhotoId IS NULL OR q.localPhotoId IN (
+                 SELECT id FROM local_photo
+                 WHERE networkPhotoId = 0 AND folder NOT IN (SELECT name FROM backup_local_folders))))
+        """
+    )
+    fun getWaitingCountFlow(): Flow<Int>
+
+    @Query("SELECT COUNT(*) FROM upload_queue WHERE retryCount >= maxRetries")
+    fun getFailedCountFlow(): Flow<Int>
+
     @Query("SELECT * FROM upload_queue ORDER BY createdAt ASC")
     fun getAllFlow(): Flow<List<UploadQueueEntry>>
 }

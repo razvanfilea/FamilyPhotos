@@ -114,8 +114,6 @@ class FoldersRepository @Inject internal constructor(
             .flatMap { networkFoldersDao.getFolderNames(it) }
             .associate { it.id to it.name }
 
-    fun getPendingBackupCount(): Flow<Int> = localPhotosDao.getPendingBackupCount()
-
     @OptIn(ExperimentalTime::class, FlowPreview::class)
     fun observeMediaStoreChanges(): Flow<Unit> = callbackFlow {
         Log.d(TAG, "Registering MediaStore ContentObserver")

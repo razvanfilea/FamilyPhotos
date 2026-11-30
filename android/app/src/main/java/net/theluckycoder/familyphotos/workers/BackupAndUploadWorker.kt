@@ -23,6 +23,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import net.theluckycoder.familyphotos.R
+import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.UploadSource
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
@@ -43,6 +44,7 @@ class BackupAndUploadWorker @AssistedInject constructor(
     private val photosRepository: PhotosRepository,
     private val photoUploadRepository: PhotoUploadRepository,
     private val refreshPhotosUseCase: RefreshPhotosUseCase,
+    private val settingsStore: SettingsDataStore,
 ) : CoroutineWorker(context, workerParams) {
 
     private val notificationId = id.hashCode()
@@ -155,6 +157,7 @@ class BackupAndUploadWorker @AssistedInject constructor(
                 }
             }
 
+            if (successCount > 0) settingsStore.setLastBackupTime(System.currentTimeMillis())
             createSuccessNotification(successCount, failCount)
             return Result.success()
         } catch (e: CancellationException) {

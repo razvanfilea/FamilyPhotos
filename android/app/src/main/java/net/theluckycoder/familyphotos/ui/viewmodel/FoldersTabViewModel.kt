@@ -2,6 +2,7 @@ package net.theluckycoder.familyphotos.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -22,7 +24,9 @@ import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.workers.BackupAndUploadWorker
+import net.theluckycoder.familyphotos.workers.cancelBackupRun
 import net.theluckycoder.familyphotos.workers.enqueueBackupAndUploadWorker
+import java.util.UUID
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -31,15 +35,23 @@ class FoldersTabViewModel @Inject constructor(
     private val foldersRepository: FoldersRepository,
     private val photoUploadRepository: PhotoUploadRepository,
     userDataStore: UserDataStore,
-    settingsStore: SettingsDataStore,
+    private val settingsStore: SettingsDataStore,
     private val workManager: WorkManager,
 ) : ViewModel() {
 
-    data class BackupProgress(
-        val current: Int,
-        val total: Int,
-        val currentPhotoPercent: Int = 0
-    )
+    data class BackupStatus(
+        val folders: List<String>,
+        val waitingCount: Int,
+        val failedCount: Int,
+        val lastBackupTime: Long?,
+        val running: Running?,
+        /** Null while running, or if no backup is scheduled */
+        val nextRun: NextRun?,
+    ) {
+        data class Running(val workId: UUID, val done: Int, val total: Int, val currentPhotoPercent: Int)
+
+        data class NextRun(val timeMillis: Long, val wifiOnly: Boolean)
+    }
 
     val activeFolderViewModel = MutableStateFlow<FolderScreenViewModel?>(null)
 
@@ -73,31 +85,37 @@ class FoldersTabViewModel @Inject constructor(
         .map { it.toSet() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptySet())
 
-    val pendingBackupCount: StateFlow<Int> = combine(
-        foldersRepository.getPendingBackupCount(),
-        photoUploadRepository.getPendingCountFlow()
-    ) { folderPending, queuePending ->
-        maxOf(folderPending, queuePending)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), 0)
-
-    val backupProgress: StateFlow<BackupProgress?> =
-        workManager.getWorkInfosByTagFlow(BackupAndUploadWorker.TAG)
-            .map { workInfos ->
-                workInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }?.let { info ->
-                    BackupProgress(
-                        current = info.progress.getInt(
-                            BackupAndUploadWorker.KEY_PROGRESS_CURRENT,
-                            0
-                        ),
-                        total = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_TOTAL, 0),
-                        currentPhotoPercent = info.progress.getInt(
-                            BackupAndUploadWorker.KEY_PROGRESS_PHOTO_PERCENT,
-                            0
-                        )
+    private val backupWork = workManager.getWorkInfosByTagFlow(BackupAndUploadWorker.TAG)
+        .map { workInfos ->
+            val running = workInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }?.let { info ->
+                BackupStatus.Running(
+                    workId = info.id,
+                    done = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_CURRENT, 0),
+                    total = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_TOTAL, 0),
+                    currentPhotoPercent = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_PHOTO_PERCENT, 0),
+                )
+            }
+            val nextRun = workInfos.filter { it.state == WorkInfo.State.ENQUEUED }
+                .minByOrNull { it.nextScheduleTimeMillis }
+                ?.let {
+                    BackupStatus.NextRun(
+                        timeMillis = it.nextScheduleTimeMillis,
+                        wifiOnly = it.constraints.requiredNetworkType == NetworkType.UNMETERED,
                     )
                 }
-            }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
+            running to nextRun
+        }
+
+    /** Null until loaded */
+    val backupStatus: StateFlow<BackupStatus?> = combine(
+        backupFolders,
+        photoUploadRepository.getWaitingCountFlow(),
+        photoUploadRepository.getFailedCountFlow(),
+        settingsStore.lastBackupTime,
+        backupWork,
+    ) { folders, waitingCount, failedCount, lastBackupTime, (running, nextRun) ->
+        BackupStatus(folders.sorted(), waitingCount, failedCount, lastBackupTime, running, nextRun)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 
     fun refreshLocalPhotos() {
         viewModelScope.launch(Dispatchers.IO) {
@@ -114,9 +132,9 @@ class FoldersTabViewModel @Inject constructor(
         }
     }
 
-    fun clearQueue() {
+    fun cancelBackup(workId: UUID) {
         viewModelScope.launch(Dispatchers.IO) {
-            photoUploadRepository.clearQueue()
+            workManager.cancelBackupRun(workId, settingsStore.backupOverMobileData.first())
         }
     }
 }

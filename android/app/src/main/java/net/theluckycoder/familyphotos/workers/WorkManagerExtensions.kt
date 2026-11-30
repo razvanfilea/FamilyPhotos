@@ -9,10 +9,12 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import kotlinx.coroutines.flow.first
 import net.theluckycoder.familyphotos.widget.MemoriesWidget
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 fun WorkManager.enqueueBackupAndUploadWorker(
@@ -40,9 +42,13 @@ fun WorkManager.enqueueBackupAndUploadWorker(
     )
 }
 
+private const val BACKUP_PERIOD_HOURS = 4L
+
+/** With [skipFirstPeriod], the first run is a period from now instead of right away. */
 fun WorkManager.enqueuePeriodBackupWorker(
     useMobileData: Boolean,
     policy: ExistingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP,
+    skipFirstPeriod: Boolean = false,
 ) {
     val networkType = if (useMobileData) NetworkType.NOT_ROAMING else NetworkType.UNMETERED
 
@@ -51,8 +57,9 @@ fun WorkManager.enqueuePeriodBackupWorker(
         .setRequiresBatteryNotLow(true)
         .build()
 
-    val periodicWork = PeriodicWorkRequestBuilder<BackupAndUploadWorker>(4, TimeUnit.HOURS)
+    val periodicWork = PeriodicWorkRequestBuilder<BackupAndUploadWorker>(BACKUP_PERIOD_HOURS, TimeUnit.HOURS)
         .setConstraints(constraints)
+        .apply { if (skipFirstPeriod) setInitialDelay(BACKUP_PERIOD_HOURS, TimeUnit.HOURS) }
         .addTag(BackupAndUploadWorker.TAG)
         .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
         .build()
@@ -62,6 +69,19 @@ fun WorkManager.enqueuePeriodBackupWorker(
         policy,
         periodicWork
     )
+}
+
+/**
+ * Stops the backup run [workId]. Cancelling the periodic work would also end automatic backups
+ * until the app starts again, so it's enqueued again for its next period instead.
+ */
+suspend fun WorkManager.cancelBackupRun(workId: UUID, useMobileData: Boolean) {
+    val isPeriodic = getWorkInfoByIdFlow(workId).first()?.periodicityInfo != null
+    if (isPeriodic) {
+        enqueuePeriodBackupWorker(useMobileData, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, skipFirstPeriod = true)
+    } else {
+        cancelWorkById(workId)
+    }
 }
 
 fun WorkManager.enqueueSharedActivityWorker(

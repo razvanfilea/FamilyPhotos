@@ -1,5 +1,6 @@
 package net.theluckycoder.familyphotos.ui.screen.tabs
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,17 +19,20 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.ui.FolderNav
 import net.theluckycoder.familyphotos.ui.LocalNavBackStack
+import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.ui.composables.FoldersGridList
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
-
-import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel.BackupStatus
+import java.util.UUID
 
 @Composable
 fun DeviceTab(foldersTabViewModel: FoldersTabViewModel) {
@@ -47,30 +51,64 @@ fun DeviceTab(foldersTabViewModel: FoldersTabViewModel) {
         onSortOrderChange = settingsDataStore::setLocalFolderSortOrder,
         isBackupEnabled = { folder -> folder.name in backupFolders },
         extraHeader = {
-            val pendingBackupCount by foldersTabViewModel.pendingBackupCount.collectAsState()
-            val backupProgress by foldersTabViewModel.backupProgress.collectAsState()
+            val backupStatus by foldersTabViewModel.backupStatus.collectAsState()
 
-            BackupStatusCard(
-                backupFolderCount = backupFolders.size,
-                pendingPhotoCount = pendingBackupCount,
-                backupProgress = backupProgress,
-                onBackupNow = { foldersTabViewModel.triggerBackup() },
-                onClearQueue = { foldersTabViewModel.clearQueue() },
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+            backupStatus?.let { status ->
+                BackupStatusCard(
+                    status = status,
+                    onBackupNow = foldersTabViewModel::triggerBackup,
+                    onCancel = foldersTabViewModel::cancelBackup,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
         }
     )
 }
 
 @Composable
 private fun BackupStatusCard(
-    backupFolderCount: Int,
-    pendingPhotoCount: Int,
-    backupProgress: FoldersTabViewModel.BackupProgress?,
+    status: BackupStatus,
     onBackupNow: () -> Unit,
-    onClearQueue: () -> Unit,
+    onCancel: (workId: UUID) -> Unit,
     modifier: Modifier = Modifier
 ) = Card(modifier = modifier.fillMaxWidth()) {
+    val running = status.running
+    val isOff = status.folders.isEmpty() && running == null && status.waitingCount == 0 && status.failedCount == 0
+
+    val icon = when {
+        isOff -> R.drawable.ic_cloud_off_outline
+        running != null -> R.drawable.ic_cloud_upload_outline
+        status.failedCount > 0 -> R.drawable.ic_error_outline
+        status.waitingCount > 0 -> R.drawable.ic_cloud_upload_outline
+        else -> R.drawable.ic_cloud_done_filled
+    }
+    val title = when {
+        isOff -> stringResource(R.string.backup_off)
+        running != null -> stringResource(
+            R.string.backup_uploading,
+            (running.done + 1).coerceAtMost(running.total),
+            running.total
+        )
+        status.failedCount > 0 ->
+            pluralStringResource(R.plurals.backup_photos_failed, status.failedCount, status.failedCount)
+        status.waitingCount > 0 ->
+            pluralStringResource(R.plurals.backup_photos_waiting, status.waitingCount, status.waitingCount)
+        else -> stringResource(R.string.backup_all_done)
+    }
+    val details = buildList {
+        if (isOff) {
+            add(stringResource(R.string.backup_off_summary))
+            return@buildList
+        }
+        if (running == null && (status.waitingCount > 0 || status.failedCount > 0)) {
+            status.nextRun?.let { add(nextRunText(it)) }
+        }
+        if (running == null) {
+            status.lastBackupTime?.let { add(lastBackupText(it)) }
+        }
+        if (status.folders.isNotEmpty()) add(status.folders.joinToString())
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -82,76 +120,76 @@ private fun BackupStatusCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                painter = painterResource(if (pendingPhotoCount == 0) R.drawable.ic_cloud_done_filled else R.drawable.ic_cloud_upload_outline),
+                painter = painterResource(icon),
                 contentDescription = null,
                 modifier = Modifier.size(32.dp),
-                tint = MaterialTheme.colorScheme.primary
+                tint = if (icon == R.drawable.ic_error_outline) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
             Column {
                 Text(
-                    text = stringResource(R.string.backup_title),
+                    text = title,
                     style = MaterialTheme.typography.titleMedium
                 )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.backup_folders_selected,
-                        backupFolderCount,
-                        backupFolderCount
-                    ),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.backup_photos_pending,
-                        pendingPhotoCount,
-                        pendingPhotoCount
-                    ),
-                    style = MaterialTheme.typography.bodySmall
-                )
+                details.forEach {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
 
-        if (backupProgress != null && backupProgress.total > 0) {
-            val progressValue = backupProgress.currentPhotoPercent.toFloat() / 100f
+        if (running != null && running.total > 0) {
+            val progress = (running.done + running.currentPhotoPercent / 100f) / running.total
             LinearProgressIndicator(
-                progress = { progressValue },
+                progress = { progress.coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth()
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${backupProgress.current} / ${backupProgress.total}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                OutlinedButton(
-                    onClick = onClearQueue
-                ) {
-                    Text(stringResource(R.string.backup_clear_queue))
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                OutlinedButton(
-                    onClick = onClearQueue,
-                    enabled = pendingPhotoCount > 0
-                ) {
-                    Text(stringResource(R.string.backup_clear_queue))
-                }
+        }
 
-                Button(
-                    onClick = onBackupNow,
-                    enabled = pendingPhotoCount > 0
-                ) {
-                    Text(stringResource(R.string.backup_now))
+        val action = when {
+            isOff -> null
+            running != null -> R.string.action_cancel
+            status.failedCount > 0 -> R.string.backup_retry
+            status.waitingCount > 0 -> R.string.backup_now
+            else -> null
+        }
+        if (action != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                if (running != null) {
+                    OutlinedButton(onClick = { onCancel(running.workId) }) {
+                        Text(stringResource(action))
+                    }
+                } else {
+                    Button(onClick = onBackupNow) {
+                        Text(stringResource(action))
+                    }
                 }
             }
         }
     }
+}
+
+@Composable
+private fun nextRunText(nextRun: BackupStatus.NextRun): String {
+    // Overdue: it's waiting for its constraints, or for the system to get to it
+    if (nextRun.timeMillis <= System.currentTimeMillis()) {
+        return stringResource(if (nextRun.wifiOnly) R.string.backup_next_soon_wifi else R.string.backup_next_soon)
+    }
+    val time = DateUtils.formatDateTime(LocalContext.current, nextRun.timeMillis, DateUtils.FORMAT_SHOW_TIME)
+    return stringResource(if (nextRun.wifiOnly) R.string.backup_next_at_wifi else R.string.backup_next_at, time)
+}
+
+@Composable
+private fun lastBackupText(timeMillis: Long): String {
+    val now = System.currentTimeMillis()
+    if (now - timeMillis < DateUtils.MINUTE_IN_MILLIS) return stringResource(R.string.backup_last_just_now)
+    val relative = DateUtils.getRelativeTimeSpanString(timeMillis, now, DateUtils.MINUTE_IN_MILLIS)
+    return stringResource(R.string.backup_last, relative)
 }
