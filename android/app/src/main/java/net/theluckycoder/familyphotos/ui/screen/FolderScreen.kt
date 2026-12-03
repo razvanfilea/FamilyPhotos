@@ -63,6 +63,8 @@ import net.theluckycoder.familyphotos.ui.dialog.FolderSharingBottomSheet
 import net.theluckycoder.familyphotos.ui.viewmodel.FolderScreenViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
+import net.theluckycoder.familyphotos.utils.MediaAccess
+import net.theluckycoder.familyphotos.utils.rememberMediaAccessState
 
 @Suppress("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
@@ -145,10 +147,18 @@ fun FolderScreen(
                         val backupEnabled by folderScreenViewModel.isLocalFolderBackupUp(source.name)
                             .collectAsState(false)
 
+                        val mediaAccess = rememberMediaAccessState(
+                            onFullAccessGranted = { folderScreenViewModel.backupLocalFolder(source.name, true) }
+                        )
+
                         LocalFolderBackupCard(
                             backupEnabled = backupEnabled,
                             onToggleBackup = { enabled ->
-                                folderScreenViewModel.backupLocalFolder(source.name, enabled)
+                                if (enabled && mediaAccess.access != MediaAccess.Full) {
+                                    mediaAccess.requestFullAccess()
+                                } else {
+                                    folderScreenViewModel.backupLocalFolder(source.name, enabled)
+                                }
                             }
                         )
                     }

@@ -3,19 +3,17 @@ package net.theluckycoder.familyphotos.ui
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.net.toUri
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.EaseOutQuart
@@ -43,11 +41,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
@@ -60,9 +58,7 @@ import coil3.ImageLoader
 import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.BuildConfig
@@ -74,8 +70,8 @@ import net.theluckycoder.familyphotos.ui.composables.TypedSnackbar
 import net.theluckycoder.familyphotos.ui.screen.DuplicatesScreen
 import net.theluckycoder.familyphotos.ui.screen.FolderScreen
 import net.theluckycoder.familyphotos.ui.screen.LargeFilesScreen
-import net.theluckycoder.familyphotos.ui.screen.MemoryStoryScreen
 import net.theluckycoder.familyphotos.ui.screen.LoginScreen
+import net.theluckycoder.familyphotos.ui.screen.MemoryStoryScreen
 import net.theluckycoder.familyphotos.ui.screen.MovePhotosScreen
 import net.theluckycoder.familyphotos.ui.screen.SettingsScreen
 import net.theluckycoder.familyphotos.ui.screen.SlideshowScreen
@@ -86,6 +82,9 @@ import net.theluckycoder.familyphotos.ui.theme.AppTheme
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.TimelineViewModel
+import net.theluckycoder.familyphotos.utils.MEDIA_PERMISSIONS
+import net.theluckycoder.familyphotos.utils.MediaAccess
+import net.theluckycoder.familyphotos.utils.mediaAccess
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -286,31 +285,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requestPermissions() {
-        val readImagePermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            arrayOf(
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_VIDEO,
-                Manifest.permission.ACCESS_MEDIA_LOCATION,
-                Manifest.permission.POST_NOTIFICATIONS
-            )
-        else
-            arrayOf(
-                Manifest.permission.READ_EXTERNAL_STORAGE,
-                Manifest.permission.ACCESS_MEDIA_LOCATION
-            )
+        if (mediaAccess() != MediaAccess.None) return
 
-        if (ContextCompat.checkSelfPermission(
-                this,
-                readImagePermission.first()
-            ) == PackageManager.PERMISSION_DENIED
-        ) {
-            permissionLauncher.launch(readImagePermission)
-        }
+        val otherPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+        else
+            arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION)
+
+        permissionLauncher.launch(MEDIA_PERMISSIONS + otherPermissions)
     }
 
     private fun listenToTrashRequests() = lifecycleScope.launch(Dispatchers.Main) {
         mainViewModel.localPhotosToDelete.collect { photos ->
-            ensureActive()
+            this@launch.ensureActive()
 
             val uriList = photos.map { it.uri }
             val pendingIntent = MediaStore.createTrashRequest(
@@ -383,7 +370,6 @@ private fun <T : NavKey> navEntry(
     content = { @Suppress("UNCHECKED_CAST") content(it as T) }
 )
 
-@OptIn(ExperimentalCoroutinesApi::class)
 @Composable
 private fun Content(
     backStack: NavBackStack<NavKey>,

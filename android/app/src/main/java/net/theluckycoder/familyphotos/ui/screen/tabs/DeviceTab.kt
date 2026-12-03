@@ -32,6 +32,8 @@ import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.ui.composables.FoldersGridList
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel.BackupStatus
+import net.theluckycoder.familyphotos.utils.MediaAccess
+import net.theluckycoder.familyphotos.utils.rememberMediaAccessState
 import java.util.UUID
 
 @Composable
@@ -52,10 +54,15 @@ fun DeviceTab(foldersTabViewModel: FoldersTabViewModel) {
         isBackupEnabled = { folder -> folder.name in backupFolders },
         extraHeader = {
             val backupStatus by foldersTabViewModel.backupStatus.collectAsState()
+            val mediaAccess = rememberMediaAccessState(
+                onFullAccessGranted = foldersTabViewModel::refreshLocalPhotos
+            )
 
             backupStatus?.let { status ->
                 BackupStatusCard(
                     status = status,
+                    hasFullMediaAccess = mediaAccess.access == MediaAccess.Full,
+                    onRequestMediaAccess = mediaAccess::requestFullAccess,
                     onBackupNow = foldersTabViewModel::triggerBackup,
                     onCancel = foldersTabViewModel::cancelBackup,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
@@ -68,14 +75,18 @@ fun DeviceTab(foldersTabViewModel: FoldersTabViewModel) {
 @Composable
 private fun BackupStatusCard(
     status: BackupStatus,
+    hasFullMediaAccess: Boolean,
+    onRequestMediaAccess: () -> Unit,
     onBackupNow: () -> Unit,
     onCancel: (workId: UUID) -> Unit,
     modifier: Modifier = Modifier
 ) = Card(modifier = modifier.fillMaxWidth()) {
     val running = status.running
+    val needsAccess = !hasFullMediaAccess && running == null
     val isOff = status.folders.isEmpty() && running == null && status.waitingCount == 0 && status.failedCount == 0
 
     val icon = when {
+        needsAccess -> R.drawable.ic_error_outline
         isOff -> R.drawable.ic_cloud_off_outline
         running != null -> R.drawable.ic_cloud_upload_outline
         status.failedCount > 0 -> R.drawable.ic_error_outline
@@ -83,6 +94,7 @@ private fun BackupStatusCard(
         else -> R.drawable.ic_cloud_done_filled
     }
     val title = when {
+        needsAccess -> stringResource(R.string.backup_needs_access)
         isOff -> stringResource(R.string.backup_off)
         running != null -> stringResource(
             R.string.backup_uploading,
@@ -96,6 +108,10 @@ private fun BackupStatusCard(
         else -> stringResource(R.string.backup_all_done)
     }
     val details = buildList {
+        if (needsAccess) {
+            add(stringResource(R.string.backup_needs_access_summary))
+            return@buildList
+        }
         if (isOff) {
             add(stringResource(R.string.backup_off_summary))
             return@buildList
@@ -151,6 +167,7 @@ private fun BackupStatusCard(
         }
 
         val action = when {
+            needsAccess -> R.string.backup_allow_access
             isOff -> null
             running != null -> R.string.action_cancel
             status.failedCount > 0 -> R.string.backup_retry
@@ -167,7 +184,7 @@ private fun BackupStatusCard(
                         Text(stringResource(action))
                     }
                 } else {
-                    Button(onClick = onBackupNow) {
+                    Button(onClick = if (needsAccess) onRequestMediaAccess else onBackupNow) {
                         Text(stringResource(action))
                     }
                 }

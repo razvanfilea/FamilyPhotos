@@ -150,6 +150,9 @@
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_sign_out_confirm">Are you sure you want to sign out?</string>
 
+    <!-- Video player -->
+    <string name="video_retry">Retry</string>
+
     <!-- Backup -->
     <string name="backup_title">Backup</string>
     <string name="backup_now">Back up now</string>
@@ -173,6 +176,9 @@
     <!-- %s is a relative time, like "5 minutes ago" -->
     <string name="backup_last">Last backup: %s</string>
     <string name="backup_last_just_now">Last backup: just now</string>
+    <string name="backup_needs_access">Backup needs access to all photos</string>
+    <string name="backup_needs_access_summary">Without it, the photos on this device can\'t be backed up</string>
+    <string name="backup_allow_access">Allow access</string>
 
     <!-- Sharing -->
     <string name="sharing_manage">Manage access</string>

@@ -35,6 +35,8 @@ import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.canPostNotifications
 import net.theluckycoder.familyphotos.receivers.CancelUploadReceiver
 import net.theluckycoder.familyphotos.ui.MainActivity
+import net.theluckycoder.familyphotos.utils.MediaAccess
+import net.theluckycoder.familyphotos.utils.mediaAccess
 
 @HiltWorker
 class BackupAndUploadWorker @AssistedInject constructor(
@@ -74,7 +76,11 @@ class BackupAndUploadWorker @AssistedInject constructor(
             // Step 1: Scan folders if not skipped
             val skipScan = inputData.getBoolean(KEY_SKIP_FOLDER_SCAN, false)
             if (!skipScan) {
-                scanFoldersAndQueue()
+                if (applicationContext.mediaAccess() == MediaAccess.Full) {
+                    scanFoldersAndQueue()
+                } else {
+                    Log.w(TAG, "No full media access, skipping the folder scan")
+                }
             }
 
             // Step 2: Process upload queue

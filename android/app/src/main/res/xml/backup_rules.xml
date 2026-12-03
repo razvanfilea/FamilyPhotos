@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <include domain="file" path="datastore/settings_prefs.preferences_pb" requireFlags="clientSideEncryption" />
+    <include domain="file" path="datastore/user_prefs.preferences_pb" requireFlags="clientSideEncryption" />
+</full-backup-content>
