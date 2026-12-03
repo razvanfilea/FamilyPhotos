@@ -23,11 +23,6 @@ enum class TopLevelTab(
         R.string.section_folders
     ),
     Device(R.drawable.tab_device_outline, R.drawable.tab_device_filled, R.string.section_device),
-    Utility(
-        R.drawable.tab_utilities_outline,
-        R.drawable.tab_utilities_filled,
-        R.string.section_utilities
-    ),
 }
 
 @Serializable
@@ -114,6 +109,9 @@ object DuplicatesNav : NavKey
 
 @Serializable
 object LargeFilesNav : NavKey
+
+@Serializable
+object AccountNav : NavKey
 
 @Serializable
 object SettingsNav : NavKey

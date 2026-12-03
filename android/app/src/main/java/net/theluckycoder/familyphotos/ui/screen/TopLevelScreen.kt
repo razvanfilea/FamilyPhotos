@@ -23,7 +23,6 @@ import net.theluckycoder.familyphotos.ui.TopLevelTab
 import net.theluckycoder.familyphotos.ui.screen.tabs.DeviceTab
 import net.theluckycoder.familyphotos.ui.screen.tabs.NetworkFoldersTab
 import net.theluckycoder.familyphotos.ui.screen.tabs.TimelineTab
-import net.theluckycoder.familyphotos.ui.screen.tabs.UtilitiesTab
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.TimelineViewModel
@@ -86,7 +85,6 @@ fun TopLevelScreen(
 
                 TopLevelTab.NetworkFolders -> NetworkFoldersTab(foldersTabViewModel)
                 TopLevelTab.Device -> DeviceTab(foldersTabViewModel)
-                TopLevelTab.Utility -> UtilitiesTab()
             }
         }
     }

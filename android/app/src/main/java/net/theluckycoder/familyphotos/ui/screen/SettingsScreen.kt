@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -16,13 +15,10 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -40,7 +36,6 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel = viewModel(),
 ) {
     val backStack = LocalNavBackStack.current
-    var showSignOutDialog by remember { mutableStateOf(false) }
     val serverAddress by settingsViewModel.serverAddress.collectAsStateWithLifecycle()
 
     Scaffold(
@@ -83,21 +78,7 @@ fun SettingsScreen(
             SectionHeader(stringResource(R.string.settings_about))
             AppVersionItem(settingsViewModel.appVersion)
             ServerAddressItem(serverAddress)
-
-            // Account
-            SectionHeader(stringResource(R.string.settings_account))
-            SignOutItem(onClick = { showSignOutDialog = true })
         }
-    }
-
-    if (showSignOutDialog) {
-        SignOutConfirmationDialog(
-            onConfirm = {
-                settingsViewModel.signOut()
-                showSignOutDialog = false
-            },
-            onDismiss = { showSignOutDialog = false }
-        )
     }
 }
 
@@ -236,41 +217,4 @@ private fun ServerAddressItem(address: String) {
     ListItem(
         supportingContent = { Text(address) }
     ) { Text(stringResource(R.string.settings_server_address)) }
-}
-
-@Composable
-private fun SignOutItem(onClick: () -> Unit) {
-    ListItem(
-        onClick = onClick,
-    ) {
-        Text(
-            text = stringResource(R.string.settings_sign_out),
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
-}
-
-@Composable
-private fun SignOutConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.settings_sign_out)) },
-        text = { Text(stringResource(R.string.settings_sign_out_confirm)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(
-                    text = stringResource(R.string.settings_sign_out),
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        }
-    )
 }

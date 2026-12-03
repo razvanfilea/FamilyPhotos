@@ -14,10 +14,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
+import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
+import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
+import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
+import net.theluckycoder.familyphotos.notifications.MemoriesNotifier
+import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
 import net.theluckycoder.familyphotos.ui.SnackbarManager
 import net.theluckycoder.familyphotos.ui.UiMessageType
 import java.io.IOException
@@ -29,7 +34,13 @@ class UtilitiesViewModel @Inject constructor(
     private val serverRepository: ServerRepository,
     private val foldersRepository: FoldersRepository,
     private val snackbarManager: SnackbarManager,
+    userDataStore: UserDataStore,
+    private val loginRepository: LoginRepository,
+    private val sharedFolderNotifier: SharedFolderNotifier,
+    private val memoriesNotifier: MemoriesNotifier,
 ) : ViewModel() {
+
+    val currentUser: StateFlow<UserDto?> = userDataStore.user
 
     val storageStatistics = serverRepository.storageStatistics
 
@@ -42,6 +53,14 @@ class UtilitiesViewModel @Inject constructor(
     init {
         viewModelScope.launch(Dispatchers.IO) {
             _refreshFailed.value = !serverRepository.refreshStorageStatistics()
+        }
+    }
+
+    fun signOut() {
+        viewModelScope.launch(Dispatchers.IO) {
+            loginRepository.logout()
+            sharedFolderNotifier.cancelAll()
+            memoriesNotifier.cancel()
         }
     }
 
@@ -87,7 +106,6 @@ class UtilitiesViewModel @Inject constructor(
         snackbarManager.showPluralMessage(R.plurals.status_photos_trashed, count)
     }
 
-    /** Takes the groups that contain any of the [photoIds] off the list. */
     fun removeDuplicateGroups(photoIds: Set<Long>) {
         _duplicates.update { state ->
             if (state !is DuplicatesState.Loaded) state

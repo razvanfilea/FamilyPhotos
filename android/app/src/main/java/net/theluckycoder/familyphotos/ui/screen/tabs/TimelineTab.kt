@@ -1,5 +1,6 @@
 package net.theluckycoder.familyphotos.ui.screen.tabs
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,46 +22,56 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.compose.LazyPagingItems
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
+import net.theluckycoder.familyphotos.core.data.model.network.UserDto
+import net.theluckycoder.familyphotos.ui.AccountNav
 import net.theluckycoder.familyphotos.ui.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
-import net.theluckycoder.familyphotos.ui.PhotoViewerFlowNav
 import net.theluckycoder.familyphotos.ui.MemoryNav
-import net.theluckycoder.familyphotos.ui.viewmodel.TimelineMemories
+import net.theluckycoder.familyphotos.ui.PhotoViewerFlowNav
 import net.theluckycoder.familyphotos.ui.composables.CoilPhoto
 import net.theluckycoder.familyphotos.ui.composables.PhotoTypeChips
-import net.theluckycoder.familyphotos.ui.composables.memoryDateText
-import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.mutableStateSetOf
-import androidx.compose.runtime.remember
 import net.theluckycoder.familyphotos.ui.composables.PhotoUtilitiesActions
 import net.theluckycoder.familyphotos.ui.composables.PhotosList
 import net.theluckycoder.familyphotos.ui.composables.PhotosSelectionBar
+import net.theluckycoder.familyphotos.ui.composables.UserAvatar
+import net.theluckycoder.familyphotos.ui.composables.memoryDateText
 import net.theluckycoder.familyphotos.ui.composables.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
+import net.theluckycoder.familyphotos.ui.viewmodel.TimelineMemories
 import net.theluckycoder.familyphotos.ui.viewmodel.TimelineViewModel
 
 @Composable
@@ -78,6 +89,7 @@ fun TimelineTab(
     val isRefreshing by mainViewModel.isRefreshing.collectAsState()
     val isUpdateAvailable by mainViewModel.isUpdateAvailable.collectAsState()
     val selectedPhotoIds = remember { mutableStateSetOf<Long>() }
+    val hasNoSelection by remember { computedStateOf { selectedPhotoIds.isEmpty() } }
 
     Box(modifier = Modifier.fillMaxSize()) {
         PhotosList(
@@ -89,12 +101,21 @@ fun TimelineTab(
                 backStack.add(PhotoViewerFlowNav(index, PhotoViewerFlowNav.Source.Timeline))
             },
             headerContent = {
+                val user by mainViewModel.currentUser.collectAsState()
+                TimelineTopBar(
+                    user = user,
+                    visible = hasNoSelection,
+                    onAvatarClick = {
+                        if (backStack.lastOrNull() !is AccountNav) backStack.add(AccountNav)
+                    },
+                )
+
                 PhotoTypeChips(
                     selectedPhotoType = selectedPhotoType,
                     onChangePhotoType = settingsDataStore::setSelectedPhotoType,
                     modifier = Modifier
-                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                        .padding(8.dp),
+                        .padding(horizontal = 8.dp)
+                        .padding(bottom = 8.dp),
                 )
 
                 val memories by timelineViewModel.memories.collectAsState()
@@ -125,6 +146,43 @@ fun TimelineTab(
             )
         }
     }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun TimelineTopBar(
+    user: UserDto?,
+    visible: Boolean,
+    onAvatarClick: () -> Unit,
+) {
+    val alpha by animateFloatAsState(if (visible) 1f else 0f, label = "topBarAlpha")
+    val hidden = if (visible) Modifier else Modifier.clearAndSetSemantics {}
+    TopAppBar(
+        title = {
+            Text(
+                text = stringResource(R.string.app_name),
+                modifier = Modifier
+                    .graphicsLayer { this.alpha = alpha }
+                    .then(hidden),
+            )
+        },
+        actions = {
+            if (user != null) {
+                val description = stringResource(R.string.title_account)
+                IconButton(
+                    onClick = onAvatarClick,
+                    enabled = visible,
+                    modifier = Modifier
+                        .graphicsLayer { this.alpha = alpha }
+                        .semantics { contentDescription = description }
+                        .then(hidden),
+                ) {
+                    UserAvatar(user)
+                }
+            }
+        },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+    )
 }
 
 @Composable

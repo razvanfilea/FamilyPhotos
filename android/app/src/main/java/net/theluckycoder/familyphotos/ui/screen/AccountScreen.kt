@@ -1,4 +1,4 @@
-package net.theluckycoder.familyphotos.ui.screen.tabs
+package net.theluckycoder.familyphotos.ui.screen
 
 import android.content.Intent
 import android.text.format.DateUtils
@@ -6,36 +6,46 @@ import android.text.format.Formatter
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Card
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -50,95 +60,169 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import net.theluckycoder.camera.CameraActivity
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
+import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.repository.ServerRepository.CachedStorageStatistics
+import net.theluckycoder.familyphotos.ui.AccountNav
 import net.theluckycoder.familyphotos.ui.DuplicatesNav
 import net.theluckycoder.familyphotos.ui.FolderNav
 import net.theluckycoder.familyphotos.ui.LargeFilesNav
 import net.theluckycoder.familyphotos.ui.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.SettingsNav
+import net.theluckycoder.familyphotos.ui.TopLevelNav
 import net.theluckycoder.familyphotos.ui.TrashNav
+import net.theluckycoder.familyphotos.ui.composables.UserAvatar
 import net.theluckycoder.familyphotos.ui.viewmodel.UtilitiesViewModel
 import java.text.NumberFormat
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun UtilitiesTab(
+fun AccountScreen(
     viewModel: UtilitiesViewModel = viewModel(),
-) = Column(
-    modifier = Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)
 ) {
     val backStack = LocalNavBackStack.current
+    val ctx = LocalContext.current
+    val user by viewModel.currentUser.collectAsState()
     val storageStatistics by viewModel.storageStatistics.collectAsState()
     val refreshFailed by viewModel.refreshFailed.collectAsState()
+    var showSignOutDialog by rememberSaveable { mutableStateOf(false) }
 
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (storageStatistics != null || !refreshFailed) {
-            item(span = { GridItemSpan(maxCurrentLineSpan) }) {
-                StorageCard(storageStatistics, refreshFailed)
+    Surface(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .verticalScroll(rememberScrollState())
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(bottom = 16.dp),
+        ) {
+            CenterAlignedTopAppBar(
+                title = { Text(stringResource(R.string.app_name)) },
+                navigationIcon = {
+                    IconButton(onClick = {
+                        if (backStack.lastOrNull() is AccountNav) backStack.removeLastOrNull()
+                    }) {
+                        Icon(
+                            painterResource(R.drawable.ic_close),
+                            contentDescription = stringResource(R.string.action_close),
+                        )
+                    }
+                },
+                windowInsets = WindowInsets(0),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+            )
+
+            user?.let {
+                ProfileHeader(it)
+                HorizontalDivider()
             }
-        }
 
-        item {
-            val ctx = LocalContext.current
-            UtilityButton(
+            if (storageStatistics != null || !refreshFailed) {
+                StorageSection(storageStatistics, refreshFailed)
+                HorizontalDivider()
+            }
+
+            Spacer(Modifier.height(8.dp))
+            AccountAction(
+                iconId = R.drawable.ic_star_outline,
+                text = stringResource(R.string.title_favorites),
+                iconTint = Color(0xFFFFB300), // Amber
+                onClick = { backStack.add(FolderNav(FolderNav.Source.Favorites)) },
+            )
+            AccountAction(
                 iconId = R.drawable.ic_exif_camera,
                 text = stringResource(R.string.camera_name),
                 iconTint = Color(0xFF26A69A), // Teal
-                onClick = {
-                    val intent = Intent(ctx, CameraActivity::class.java)
-                    ctx.startActivity(intent)
-                },
+                onClick = { ctx.startActivity(Intent(ctx, CameraActivity::class.java)) },
             )
-        }
-
-        item {
-            UtilityButton(
-                iconId = R.drawable.ic_settings_outline,
-                text = stringResource(R.string.title_settings),
-                onClick = { backStack.add(SettingsNav) },
-                iconTint = Color(0xFF78909C), // Blue Grey
-            )
-        }
-
-        item {
-            UtilityButton(
-                iconId = R.drawable.ic_star_outline,
-                text = stringResource(R.string.title_favorites),
-                onClick = { backStack.add(FolderNav(FolderNav.Source.Favorites)) },
-                iconTint = Color(0xFFFFB300), // Amber
-            )
-        }
-
-        item {
-            UtilityButton(
+            AccountAction(
                 iconId = R.drawable.ic_duplicates_outlined,
                 text = stringResource(R.string.title_duplicates),
-                onClick = { backStack.add(DuplicatesNav) },
                 iconTint = Color(0xFFFF7043), // Deep Orange
+                onClick = { backStack.add(DuplicatesNav) },
             )
-        }
-
-        item {
-            UtilityButton(
+            AccountAction(
                 iconId = R.drawable.ic_large_photos,
                 text = stringResource(R.string.title_large_files),
-                onClick = { backStack.add(LargeFilesNav) },
                 iconTint = Color(0xFF42A5F5), // Blue
+                onClick = { backStack.add(LargeFilesNav) },
             )
-        }
-
-        item {
-            UtilityButton(
+            AccountAction(
                 iconId = R.drawable.ic_action_delete,
                 text = stringResource(R.string.title_trash),
-                onClick = { backStack.add(TrashNav) },
                 iconTint = Color(0xFFEF5350), // Red
+                onClick = { backStack.add(TrashNav) },
+            )
+
+            HorizontalDivider(Modifier.padding(vertical = 8.dp))
+
+            AccountAction(
+                iconId = R.drawable.ic_settings_outline,
+                text = stringResource(R.string.title_settings),
+                iconTint = Color(0xFF78909C), // Blue Grey
+                onClick = { backStack.add(SettingsNav) },
+            )
+            AccountAction(
+                iconId = R.drawable.ic_logout,
+                text = stringResource(R.string.settings_sign_out),
+                iconTint = MaterialTheme.colorScheme.error,
+                onClick = { showSignOutDialog = true },
             )
         }
+    }
+
+    if (showSignOutDialog) {
+        SignOutConfirmationDialog(
+            onConfirm = {
+                showSignOutDialog = false
+                viewModel.signOut()
+                backStack.retainAll { it is TopLevelNav }
+            },
+            onDismiss = { showSignOutDialog = false },
+        )
+    }
+}
+
+@Composable
+private fun SignOutConfirmationDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) = AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(R.string.settings_sign_out)) },
+    text = { Text(stringResource(R.string.settings_sign_out_confirm)) },
+    confirmButton = {
+        TextButton(onClick = onConfirm) {
+            Text(
+                text = stringResource(R.string.settings_sign_out),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    },
+    dismissButton = {
+        TextButton(onClick = onDismiss) {
+            Text(stringResource(R.string.action_cancel))
+        }
+    },
+)
+
+@Composable
+private fun ProfileHeader(user: UserDto) = Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 24.dp, vertical = 20.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    UserAvatar(user, size = 64.dp)
+    Spacer(Modifier.width(20.dp))
+    Column {
+        Text(
+            text = user.displayName,
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
+        )
+        Text(
+            text = "@${user.userId}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -154,10 +238,9 @@ private val UserColors = listOf(
 )
 
 @Composable
-private fun StorageCard(
+private fun StorageSection(
     cached: CachedStorageStatistics?,
     refreshFailed: Boolean,
-    modifier: Modifier = Modifier,
 ) {
     val stats = cached?.stats
     val familyColor = MaterialTheme.colorScheme.primary
@@ -179,38 +262,34 @@ private fun StorageCard(
         }.filter { it.size > 0 }
     }
 
-    Card(
-        modifier = modifier
+    Column(
+        modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Column {
+        Column {
+            Text(
+                text = stringResource(R.string.statistics_server_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (stats != null) {
+                StorageHeader(stats)
+            }
+            if (cached != null && refreshFailed) {
+                val updated = remember(cached.fetchedAt) {
+                    DateUtils.getRelativeTimeSpanString(cached.fetchedAt).toString()
+                }
                 Text(
-                    text = stringResource(R.string.statistics_server_title),
-                    style = MaterialTheme.typography.titleSmall,
+                    text = stringResource(R.string.statistics_updated, updated),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (stats != null) {
-                    StorageHeader(stats)
-                }
-                if (cached != null && refreshFailed) {
-                    val updated = remember(cached.fetchedAt) {
-                        DateUtils.getRelativeTimeSpanString(cached.fetchedAt).toString()
-                    }
-                    Text(
-                        text = stringResource(R.string.statistics_updated, updated),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
-
-            StorageBreakdown(segments)
         }
+
+        StorageBreakdown(segments)
     }
 }
 
@@ -339,29 +418,20 @@ private fun StorageBreakdown(
 }
 
 @Composable
-private fun UtilityButton(
+private fun AccountAction(
     @DrawableRes iconId: Int,
     text: String,
+    iconTint: Color,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    iconTint: Color = LocalContentColor.current,
+) = Row(
+    modifier = Modifier
+        .fillMaxWidth()
+        .clickable(onClick = onClick)
+        .heightIn(min = 56.dp)
+        .padding(horizontal = 24.dp),
+    verticalAlignment = Alignment.CenterVertically,
 ) {
-    OutlinedButton(
-        modifier = modifier.height(52.dp),
-        onClick = onClick,
-    ) {
-        Icon(
-            painterResource(iconId),
-            contentDescription = null,
-            tint = iconTint
-        )
-
-        Spacer(Modifier.width(12.dp))
-
-        Text(text)
-
-        Spacer(Modifier.weight(1f))
-    }
+    Icon(painterResource(iconId), contentDescription = null, tint = iconTint)
+    Spacer(Modifier.width(20.dp))
+    Text(text, style = MaterialTheme.typography.bodyLarge)
 }
-
-

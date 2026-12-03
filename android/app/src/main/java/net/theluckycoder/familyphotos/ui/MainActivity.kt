@@ -69,6 +69,7 @@ import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStor
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.ui.composables.PhotosViewer
 import net.theluckycoder.familyphotos.ui.composables.TypedSnackbar
+import net.theluckycoder.familyphotos.ui.screen.AccountScreen
 import net.theluckycoder.familyphotos.ui.screen.DuplicatesScreen
 import net.theluckycoder.familyphotos.ui.screen.FolderScreen
 import net.theluckycoder.familyphotos.ui.screen.LargeFilesScreen
@@ -425,7 +426,7 @@ private fun Content(
         transitionSpec = {
             val targetKey = targetState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
             val initialKey = initialState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            if (targetKey.isViewer()) {
+            if (targetKey.isViewer() || targetKey is AccountNav) {
                 viewerEnterTransitionSpec
             } else if (initialKey.isViewer()) {
                 viewerExitTransitionSpec
@@ -436,7 +437,7 @@ private fun Content(
         popTransitionSpec = {
             val targetKey = targetState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
             val initialKey = initialState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            if (targetKey.isViewer() || initialKey.isViewer()) {
+            if (targetKey.isViewer() || initialKey.isViewer() || initialKey is AccountNav) {
                 viewerExitTransitionSpec
             } else {
                 backwardSlideTransitionSpec
@@ -445,7 +446,7 @@ private fun Content(
         predictivePopTransitionSpec = {
             val targetKey = targetState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
             val initialKey = initialState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            if (targetKey.isViewer() || initialKey.isViewer()) {
+            if (targetKey.isViewer() || initialKey.isViewer() || initialKey is AccountNav) {
                 viewerExitTransitionSpec
             } else {
                 backwardSlideTransitionSpec
@@ -511,6 +512,10 @@ private fun Content(
 
                 is LargeFilesNav -> navEntry(key) {
                     LargeFilesScreen()
+                }
+
+                is AccountNav -> navEntry(key) {
+                    AccountScreen()
                 }
 
                 is SettingsNav -> navEntry(key) {

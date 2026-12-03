@@ -62,6 +62,8 @@ class MainViewModel @Inject constructor(
     /** Keeps [photoIds] for a slideshow, see [SlideshowSelections]. */
     fun addSlideshowSelection(photoIds: List<Long>): Long = slideshowSelections.add(photoIds)
 
+    val currentUser = userDataStore.user
+
     val isLoggedIn = loginRepository.isLoggedIn
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 

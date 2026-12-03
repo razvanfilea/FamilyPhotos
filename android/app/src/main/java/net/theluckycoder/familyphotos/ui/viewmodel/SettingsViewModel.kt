@@ -19,7 +19,6 @@ import net.theluckycoder.familyphotos.BuildConfig
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
-import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.MemoriesNotifier
 import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
@@ -34,7 +33,6 @@ import javax.inject.Inject
 class SettingsViewModel @Inject constructor(
     private val application: Application,
     private val settingsDataStore: SettingsDataStore,
-    private val loginRepository: LoginRepository,
     userDataStore: UserDataStore,
     private val workManager: WorkManager,
     private val sharedActivityStore: SharedActivityStore,
@@ -124,14 +122,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             val result = refreshPhotosUseCase(refreshDeviceAlbums = false, fullResync = true)
             _resyncState.value = if (result is RefreshPhotosUseCase.Result.Success) ResyncState.Done else ResyncState.Failed
-        }
-    }
-
-    fun signOut() {
-        viewModelScope.launch(Dispatchers.IO) {
-            loginRepository.logout()
-            sharedFolderNotifier.cancelAll()
-            memoriesNotifier.cancel()
         }
     }
 

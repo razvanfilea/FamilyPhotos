@@ -5,7 +5,7 @@
     <string name="section_photos">Poze</string>
     <string name="section_folders">Dosare</string>
     <string name="section_device">Telefon</string>
-    <string name="section_utilities">Utilități</string>
+    <string name="title_account">Cont</string>
     <string name="title_settings">Setări</string>
     <string name="title_duplicates">Dubluri</string>
     <string name="title_favorites">Favorite</string>
@@ -146,7 +146,6 @@
     <string name="settings_about">Despre</string>
     <string name="settings_app_version">Versiune aplicație</string>
     <string name="settings_server_address">Server</string>
-    <string name="settings_account">Cont</string>
     <string name="settings_sign_out">Deconectare</string>
     <string name="settings_sign_out_confirm">Ești sigur că vrei să te deconectezi?</string>
 
