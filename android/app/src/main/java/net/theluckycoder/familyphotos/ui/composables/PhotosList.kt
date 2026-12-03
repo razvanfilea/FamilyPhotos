@@ -397,7 +397,7 @@ fun <T : Photo> PhotoListItem(
     }
 }
 
-private const val SCROLL_TARGET_POSITION = 0.2f // Position separator at 20% from top
+internal const val SCROLL_TARGET_POSITION = 0.2f // Position separator at 20% from top
 
 private fun scrollToGridIndex(
     gridState: LazyGridState, gridIndex: Int

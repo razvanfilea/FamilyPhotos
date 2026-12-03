@@ -7,27 +7,24 @@ import kotlinx.datetime.toLocalDateTime
 import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-private val displayLocale: Locale = Locale.forLanguageTag("ro-RO")
-
-@OptIn(ExperimentalTime::class)
-internal fun buildDateString(epochSeconds: Long): String {
+internal fun buildDateString(epochSeconds: Long, textStyle: TextStyle = TextStyle.FULL): String {
     val timeZone = TimeZone.currentSystemDefault()
     val currentDate = Clock.System.now().toLocalDateTime(timeZone)
     val date = Instant.fromEpochSeconds(epochSeconds).toLocalDateTime(timeZone)
-    return buildDateString(currentDate, date)
+    return buildDateString(currentDate, date, textStyle)
 }
 
-internal fun buildDateString(currentDate: LocalDateTime, afterDate: LocalDateTime): String {
+internal fun buildDateString(
+    currentDate: LocalDateTime,
+    afterDate: LocalDateTime,
+    textStyle: TextStyle = TextStyle.FULL
+): String {
     val locale = Locale.getDefault()
     return buildString {
         append(
-            afterDate.month.toJavaMonth().getDisplayName(
-                TextStyle.FULL,
-                displayLocale
-            )
+            afterDate.month.toJavaMonth().getDisplayName(textStyle, locale)
         )
 
         val year = afterDate.year

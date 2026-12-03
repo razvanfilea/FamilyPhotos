@@ -51,7 +51,6 @@ data class TimelineLayout(
 
     fun isNotEmpty(): Boolean = monthSummaries.isNotEmpty()
 
-    /** Returns a copy with the specified grid offset */
     fun withOffset(offset: Int): TimelineLayout = copy(gridOffset = offset)
 
     /** Returns the grid index for a given MonthSummary (includes offset), or -1 if not found */
@@ -71,11 +70,9 @@ data class TimelineLayout(
         return adjusted - headersBeforeThis
     }
 
-    /** Returns true if this grid index is a month header */
     fun isHeader(gridIndex: Int): Boolean {
         val adjusted = gridIndex - gridOffset
-        if (adjusted < 0) return false
-        return headerGridIndices.binarySearch(adjusted) >= 0
+        return adjusted >= 0 && headerGridIndices.binarySearch(adjusted) >= 0
     }
 
     /** Returns the MonthSummary at this grid index, or null if it's a photo or offset item */
@@ -86,7 +83,6 @@ data class TimelineLayout(
         return if (idx >= 0) monthSummaries[idx] else null
     }
 
-    /** Cumulative item counts for each month (includes offset) */
     val monthCumulativeCounts: IntArray = run {
         val result = IntArray(monthSummaries.size + 1)
         result[0] = gridOffset
