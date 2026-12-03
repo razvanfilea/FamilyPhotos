@@ -1,13 +1,19 @@
 package net.theluckycoder.familyphotos.ui.screen.tabs
 
 import android.content.Intent
+import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -17,8 +23,8 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -26,10 +32,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -40,7 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.theluckycoder.camera.CameraActivity
 import net.theluckycoder.familyphotos.R
-import net.theluckycoder.familyphotos.core.data.model.db.PhotoStatistics
+import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
+import net.theluckycoder.familyphotos.core.data.repository.ServerRepository.CachedStorageStatistics
 import net.theluckycoder.familyphotos.ui.DuplicatesNav
 import net.theluckycoder.familyphotos.ui.FolderNav
 import net.theluckycoder.familyphotos.ui.LargeFilesNav
@@ -48,6 +58,7 @@ import net.theluckycoder.familyphotos.ui.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.SettingsNav
 import net.theluckycoder.familyphotos.ui.TrashNav
 import net.theluckycoder.familyphotos.ui.viewmodel.UtilitiesViewModel
+import java.text.NumberFormat
 
 @Composable
 fun UtilitiesTab(
@@ -56,7 +67,8 @@ fun UtilitiesTab(
     modifier = Modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets)
 ) {
     val backStack = LocalNavBackStack.current
-    val statistics by viewModel.photoStatistics.collectAsState()
+    val storageStatistics by viewModel.storageStatistics.collectAsState()
+    val refreshFailed by viewModel.refreshFailed.collectAsState()
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
@@ -64,8 +76,10 @@ fun UtilitiesTab(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item(span = { GridItemSpan(maxCurrentLineSpan) }) {
-            PhotoStatisticsCard(statistics)
+        if (storageStatistics != null || !refreshFailed) {
+            item(span = { GridItemSpan(maxCurrentLineSpan) }) {
+                StorageCard(storageStatistics, refreshFailed)
+            }
         }
 
         item {
@@ -128,12 +142,42 @@ fun UtilitiesTab(
     }
 }
 
+private val UserColors = listOf(
+    Color(0xFF26A69A),
+    Color(0xFFFFB300),
+    Color(0xFFFF7043),
+    Color(0xFFAB47BC),
+    Color(0xFF42A5F5),
+    Color(0xFFEC407A),
+    Color(0xFF9CCC65),
+    Color(0xFF8D6E63),
+)
+
 @Composable
-private fun PhotoStatisticsCard(
-    statistics: PhotoStatistics,
+private fun StorageCard(
+    cached: CachedStorageStatistics?,
+    refreshFailed: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
+    val stats = cached?.stats
+    val familyColor = MaterialTheme.colorScheme.primary
+    val freeColor = MaterialTheme.colorScheme.outlineVariant
+    val familyLabel = stringResource(R.string.photo_type_family)
+    val freeLabel = stringResource(R.string.statistics_free)
+
+    val segments = remember(stats, familyColor, freeColor, familyLabel, freeLabel) {
+        if (stats == null) return@remember emptyList()
+        val colorIndex = stats.users.map { it.userId }.sorted().withIndex()
+            .associate { (index, userId) -> userId to index }
+        buildList {
+            add(StorageSegment(familyLabel, stats.family.size, familyColor))
+            stats.users.forEach { user ->
+                val color = UserColors[colorIndex.getValue(user.userId) % UserColors.size]
+                add(StorageSegment(user.displayName, user.size, color))
+            }
+            stats.available?.let { add(StorageSegment(freeLabel, it, freeColor, outlined = true)) }
+        }.filter { it.size > 0 }
+    }
 
     Card(
         modifier = modifier
@@ -142,102 +186,155 @@ private fun PhotoStatisticsCard(
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Text(
-                text = stringResource(R.string.statistics_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                StatisticItem(
-                    iconId = R.drawable.ic_family_outline,
-                    label = stringResource(R.string.photo_type_family),
-                    count = statistics.familyCount,
-                    size = Formatter.formatShortFileSize(context, statistics.familySize)
-                )
-                StatisticItem(
-                    iconId = R.drawable.ic_person_outline,
-                    label = stringResource(R.string.photo_type_personal),
-                    count = statistics.personalCount,
-                    size = Formatter.formatShortFileSize(context, statistics.personalSize)
-                )
-            }
-
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                StatisticItem(
-                    iconId = R.drawable.ic_exif_image,
-                    label = stringResource(R.string.photo_type_images),
-                    count = statistics.imageCount,
-                    size = Formatter.formatShortFileSize(context, statistics.imageSize)
-                )
-                StatisticItem(
-                    iconId = R.drawable.ic_video_play,
-                    label = stringResource(R.string.photo_type_videos),
-                    count = statistics.videoCount,
-                    size = Formatter.formatShortFileSize(context, statistics.videoSize)
-                )
-            }
-
-            HorizontalDivider()
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
+            Column {
                 Text(
-                    text = stringResource(R.string.statistics_total),
-                    style = MaterialTheme.typography.bodyMedium
+                    text = stringResource(R.string.statistics_server_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Text(
-                    text = pluralStringResource(
-                        R.plurals.items_photos,
-                        statistics.totalCount,
-                        statistics.totalCount
-                    ) + " • " + Formatter.formatShortFileSize(context, statistics.totalSize),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium
-                )
+                if (stats != null) {
+                    StorageHeader(stats)
+                }
+                if (cached != null && refreshFailed) {
+                    val updated = remember(cached.fetchedAt) {
+                        DateUtils.getRelativeTimeSpanString(cached.fetchedAt).toString()
+                    }
+                    Text(
+                        text = stringResource(R.string.statistics_updated, updated),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
+
+            StorageBreakdown(segments)
         }
     }
 }
 
 @Composable
-private fun StatisticItem(
-    @DrawableRes iconId: Int,
-    label: String,
-    count: Int,
-    size: String,
-) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(
-            painter = painterResource(iconId),
-            contentDescription = null,
-            modifier = Modifier.size(24.dp)
+private fun StorageHeader(stats: StorageStatisticsDto) {
+    val context = LocalContext.current
+    val photosSize = stats.family.size + stats.users.sumOf { it.size }
+    val photosCount = stats.family.count + stats.users.sumOf { it.count }
+    val available = stats.available
+
+    when {
+        photosCount == 0L -> Text(
+            text = stringResource(R.string.statistics_empty),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
         )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelMedium
+
+        available != null -> Text(
+            text = stringResource(
+                R.string.statistics_photos_free,
+                Formatter.formatShortFileSize(context, photosSize),
+                Formatter.formatShortFileSize(context, available),
+            ),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.SemiBold,
         )
-        Text(
-            text = pluralStringResource(R.plurals.items_photos, count, count),
-            style = MaterialTheme.typography.bodySmall
-        )
-        Text(
-            text = size,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+
+        else -> Row(verticalAlignment = Alignment.Bottom) {
+            val numberFormat = remember { NumberFormat.getIntegerInstance() }
+            Text(
+                text = Formatter.formatShortFileSize(context, photosSize),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.alignByBaseline(),
+            )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = pluralStringResource(
+                    R.plurals.statistics_items,
+                    photosCount.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),
+                    numberFormat.format(photosCount)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.alignByBaseline(),
+            )
+        }
+    }
+}
+
+@Immutable
+private data class StorageSegment(
+    val label: String,
+    val size: Long,
+    val color: Color,
+    val outlined: Boolean = false,
+)
+
+/** A bar split by the size of each segment, with a legend underneath. */
+@Composable
+private fun StorageBreakdown(
+    segments: List<StorageSegment>,
+) = Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    val context = LocalContext.current
+    val totalSize = segments.sumOf { it.size }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(12.dp)
+            .clip(CircleShape)
+            .then(
+                if (totalSize > 0) Modifier
+                else Modifier.background(MaterialTheme.colorScheme.outlineVariant)
+            ),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        if (totalSize > 0) {
+            segments.forEach { segment ->
+                // Keep tiny segments visible
+                val fraction = (segment.size.toDouble() / totalSize).toFloat().coerceAtLeast(0.01f)
+                Box(
+                    Modifier
+                        .weight(fraction)
+                        .fillMaxHeight()
+                        .background(segment.color)
+                )
+            }
+        }
+    }
+
+    if (segments.isNotEmpty()) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            segments.forEach { segment ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .then(
+                                if (segment.outlined) {
+                                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                } else {
+                                    Modifier.background(segment.color)
+                                }
+                            )
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = segment.label,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = Formatter.formatShortFileSize(context, segment.size),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 

@@ -63,8 +63,6 @@
     <string name="photo_type_personal">Personal</string>
     <string name="photo_type_family">Family</string>
     <string name="photo_type_shared">Shared</string>
-    <string name="photo_type_images">Images</string>
-    <string name="photo_type_videos">Videos</string>
 
     <!-- Folders -->
     <string name="folder_name">Folder Name</string>
@@ -122,8 +120,11 @@
     <string name="send_to">Send to:</string>
 
     <!-- Statistics -->
-    <string name="statistics_title">Photo Statistics</string>
-    <string name="statistics_total">Total</string>
+    <string name="statistics_server_title">Server storage</string>
+    <string name="statistics_photos_free">%1$s of photos · %2$s free</string>
+    <string name="statistics_free">Free</string>
+    <string name="statistics_updated">Updated %s</string>
+    <string name="statistics_empty">No photos yet</string>
 
     <!-- Settings -->
     <string name="settings_backup_mobile_data">Backup over mobile data</string>
@@ -282,6 +283,10 @@
     <string name="notification_backup_fail_unknown">Unknown reason</string>
 
     <!-- Plurals (misc) -->
+    <plurals name="statistics_items">
+        <item quantity="one">%s item</item>
+        <item quantity="other">%s items</item>
+    </plurals>
     <plurals name="items_photos">
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>

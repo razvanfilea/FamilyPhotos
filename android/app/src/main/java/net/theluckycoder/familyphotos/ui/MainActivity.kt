@@ -3,6 +3,7 @@ package net.theluckycoder.familyphotos.ui
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -10,6 +11,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -79,6 +81,7 @@ import net.theluckycoder.familyphotos.ui.screen.TopLevelScreen
 import net.theluckycoder.familyphotos.ui.screen.TrashScreen
 import net.theluckycoder.familyphotos.ui.screen.UploadPhotosScreen
 import net.theluckycoder.familyphotos.ui.theme.AppTheme
+import net.theluckycoder.familyphotos.ui.theme.StatusBarScrim
 import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.TimelineViewModel
@@ -172,7 +175,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
         val viewModel = mainViewModel
@@ -207,73 +210,76 @@ class MainActivity : ComponentActivity() {
             val snackbarHostState = remember { SnackbarHostState() }
             val openingPhotoId = remember { mutableStateOf<Long?>(null) }
 
-            AppTheme {
-                val isLoggedIn = mainViewModel.isLoggedIn.collectAsState()
-                if (!isLoggedIn.value && !isBenchmark) {
-                    val initialServerAddress by mainViewModel.loginRepository.serverAddress.collectAsState(
-                        initial = ""
-                    )
-                    LoginScreen(
-                        initialServerAddress = initialServerAddress ?: "",
-                        testConnection = { address ->
-                            mainViewModel.loginRepository.testServerConnection(address)
-                        },
-                        loginAction = { address, userLogin ->
-                            mainViewModel.loginRepository.login(address, userLogin)
-                        }
-                    )
-                    return@AppTheme
-                }
-
-                val requestedFolder = folderToOpen.value
-                LaunchedEffect(requestedFolder) {
-                    if (requestedFolder == null) return@LaunchedEffect
-                    folderToOpen.value = null
-                    // Only the id: a folder opened from the list also carries its photo count
-                    val alreadyOpen = ((backStack.lastOrNull() as? FolderNav)?.source as? FolderNav.Source.Network)
-                        ?.folderId == requestedFolder.folderId
-                    if (!alreadyOpen) backStack.add(FolderNav(requestedFolder))
-                }
-
-                val requestedMemory = memoryToOpen.value
-                LaunchedEffect(requestedMemory) {
-                    if (requestedMemory == null) return@LaunchedEffect
-                    memoryToOpen.value = null
-                    // The story closes itself if the memory is gone meanwhile
-                    if (backStack.lastOrNull() != requestedMemory) backStack.add(requestedMemory)
-                }
-
-                val backupStatusRequested = openBackupStatus.value
-                LaunchedEffect(backupStatusRequested) {
-                    if (!backupStatusRequested) return@LaunchedEffect
-                    openBackupStatus.value = false
-                    while (backStack.size > 1) backStack.removeLastOrNull()
-                    mainViewModel.selectedTabState.value = TopLevelTab.Device
-                }
-
-                val benchmarkModifier = if (isBenchmark) {
-                    Modifier.semantics { testTagsAsResourceId = true }
-                } else Modifier
-
-                // Compose has to perform lookahead node instantiation for each newly composed items
-                SharedTransitionLayout(benchmarkModifier) {
-                    CompositionLocalProvider(
-                        LocalImageLoader provides imageLoaderLazy,
-                        LocalSnackbarHostState provides snackbarHostState,
-                        LocalSharedTransitionScope provides this@SharedTransitionLayout,
-                        LocalNavBackStack provides backStack,
-                        LocalSettingsDataStore provides settingsDataStore,
-                        LocalOpeningPhotoId provides openingPhotoId,
-                    ) {
-                        Content(
-                            backStack,
-                            mainViewModel,
-                            foldersTabViewModel,
-                            timelineViewModel,
-                            snackbarManager
+            Box(Modifier.fillMaxSize()) {
+                AppTheme {
+                    val isLoggedIn = mainViewModel.isLoggedIn.collectAsState()
+                    if (!isLoggedIn.value && !isBenchmark) {
+                        val initialServerAddress by mainViewModel.loginRepository.serverAddress.collectAsState(
+                            initial = ""
                         )
+                        LoginScreen(
+                            initialServerAddress = initialServerAddress ?: "",
+                            testConnection = { address ->
+                                mainViewModel.loginRepository.testServerConnection(address)
+                            },
+                            loginAction = { address, userLogin ->
+                                mainViewModel.loginRepository.login(address, userLogin)
+                            }
+                        )
+                        return@AppTheme
+                    }
+
+                    val requestedFolder = folderToOpen.value
+                    LaunchedEffect(requestedFolder) {
+                        if (requestedFolder == null) return@LaunchedEffect
+                        folderToOpen.value = null
+                        // Only the id: a folder opened from the list also carries its photo count
+                        val alreadyOpen = ((backStack.lastOrNull() as? FolderNav)?.source as? FolderNav.Source.Network)
+                            ?.folderId == requestedFolder.folderId
+                        if (!alreadyOpen) backStack.add(FolderNav(requestedFolder))
+                    }
+
+                    val requestedMemory = memoryToOpen.value
+                    LaunchedEffect(requestedMemory) {
+                        if (requestedMemory == null) return@LaunchedEffect
+                        memoryToOpen.value = null
+                        // The story closes itself if the memory is gone meanwhile
+                        if (backStack.lastOrNull() != requestedMemory) backStack.add(requestedMemory)
+                    }
+
+                    val backupStatusRequested = openBackupStatus.value
+                    LaunchedEffect(backupStatusRequested) {
+                        if (!backupStatusRequested) return@LaunchedEffect
+                        openBackupStatus.value = false
+                        while (backStack.size > 1) backStack.removeLastOrNull()
+                        mainViewModel.selectedTabState.value = TopLevelTab.Device
+                    }
+
+                    val benchmarkModifier = if (isBenchmark) {
+                        Modifier.semantics { testTagsAsResourceId = true }
+                    } else Modifier
+
+                    // Compose has to perform lookahead node instantiation for each newly composed items
+                    SharedTransitionLayout(benchmarkModifier) {
+                        CompositionLocalProvider(
+                            LocalImageLoader provides imageLoaderLazy,
+                            LocalSnackbarHostState provides snackbarHostState,
+                            LocalSharedTransitionScope provides this@SharedTransitionLayout,
+                            LocalNavBackStack provides backStack,
+                            LocalSettingsDataStore provides settingsDataStore,
+                            LocalOpeningPhotoId provides openingPhotoId,
+                        ) {
+                            Content(
+                                backStack,
+                                mainViewModel,
+                                foldersTabViewModel,
+                                timelineViewModel,
+                                snackbarManager
+                            )
+                        }
                     }
                 }
+                StatusBarScrim()
             }
         }
 

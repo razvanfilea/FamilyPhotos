@@ -1,11 +1,22 @@
 package net.theluckycoder.familyphotos.ui.theme
 
 import android.os.Build
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.add
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 
 private val DarkColors = darkColorScheme(
     primary = md_theme_dark_primary,
@@ -51,5 +62,23 @@ fun AppTheme(
     MaterialTheme(
         colorScheme = colors,
         content = content
+    )
+}
+
+private val StatusBarScrimBrush = Brush.verticalGradient(
+    0f to Color.Black.copy(alpha = 0.75f),
+    0.6f to Color.Black.copy(alpha = 0.4f),
+    1f to Color.Transparent,
+)
+
+private val StatusBarScrimOverhang = WindowInsets(top = 24.dp)
+
+@Composable
+fun StatusBarScrim(modifier: Modifier = Modifier) {
+    Spacer(
+        modifier
+            .fillMaxWidth()
+            .windowInsetsTopHeight(WindowInsets.statusBars.add(StatusBarScrimOverhang))
+            .background(StatusBarScrimBrush)
     )
 }

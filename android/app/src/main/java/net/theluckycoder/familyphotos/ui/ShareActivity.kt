@@ -1,11 +1,13 @@
 package net.theluckycoder.familyphotos.ui
 
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.layout.Box
@@ -34,6 +36,7 @@ import net.theluckycoder.familyphotos.ui.composables.TypedSnackbar
 import net.theluckycoder.familyphotos.ui.screen.LoginScreen
 import net.theluckycoder.familyphotos.ui.screen.UploadSharedScreen
 import net.theluckycoder.familyphotos.ui.theme.AppTheme
+import net.theluckycoder.familyphotos.ui.theme.StatusBarScrim
 import net.theluckycoder.familyphotos.ui.viewmodel.ShareViewModel
 import javax.inject.Inject
 
@@ -53,7 +56,7 @@ class ShareActivity : ComponentActivity() {
     lateinit var settingsDataStore: SettingsDataStore
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
 
@@ -78,6 +81,7 @@ class ShareActivity : ComponentActivity() {
                 ) {
                     Content()
                 }
+                StatusBarScrim()
             }
         }
     }

@@ -109,8 +109,6 @@ class PhotosRepository @Inject internal constructor(
     fun getMonthSummaries(photoType: PhotoType) =
         networkPhotosDao.getMonthSummaries(photoType, currentUserId)
 
-    fun getPhotoStatistics() = networkPhotosDao.getPhotoStatistics(currentUserId)
-
     fun getLargePhotos(minSizeBytes: Long = 52_428_800L) =
         networkPhotosDao.getLargePhotos(minSizeBytes)
 }

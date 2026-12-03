@@ -15,7 +15,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
-import net.theluckycoder.familyphotos.core.data.model.db.PhotoStatistics
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
@@ -32,11 +31,19 @@ class UtilitiesViewModel @Inject constructor(
     private val snackbarManager: SnackbarManager,
 ) : ViewModel() {
 
-    val photoStatistics = photosRepository.getPhotoStatistics()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(), PhotoStatistics.Empty)
+    val storageStatistics = serverRepository.storageStatistics
+
+    private val _refreshFailed = MutableStateFlow(false)
+    val refreshFailed: StateFlow<Boolean> = _refreshFailed.asStateFlow()
 
     val largePhotos = photosRepository.getLargePhotos()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            _refreshFailed.value = !serverRepository.refreshStorageStatistics()
+        }
+    }
 
     private val _duplicates = MutableStateFlow<DuplicatesState>(DuplicatesState.Loading)
     val duplicates: StateFlow<DuplicatesState> = _duplicates.asStateFlow()

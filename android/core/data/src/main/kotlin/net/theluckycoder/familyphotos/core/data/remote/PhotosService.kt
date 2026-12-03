@@ -2,6 +2,7 @@ package net.theluckycoder.familyphotos.core.data.remote
 
 import net.theluckycoder.familyphotos.core.data.model.network.ExifFieldDto
 import net.theluckycoder.familyphotos.core.data.model.network.NetworkPhotoDto
+import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
 import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
@@ -77,4 +78,7 @@ internal interface PhotosService {
 
     @DELETE("/api/favorite/{photo_id}")
     suspend fun removeFavorite(@Path("photo_id") photoId: Long): Response<Void>
+
+    @GET("/api/stats")
+    suspend fun getStorageStatistics(): Response<StorageStatisticsDto>
 }

@@ -36,6 +36,7 @@ class LoginRepository @Inject internal constructor(
     private val sharedActivityStore: SharedActivityStore,
     private val settingsDataStore: SettingsDataStore,
     private val photoUploadRepository: PhotoUploadRepository,
+    private val serverRepository: ServerRepository,
 ) {
     val isLoggedIn =
         userDataStore.sessionCookie.combine(userDataStore.user) { sessionCookie, userName ->
@@ -107,6 +108,7 @@ class LoginRepository @Inject internal constructor(
         userDataStore.clear()
         // The next login must count as a first sync, or the whole account would look new
         sharedActivityStore.clear()
+        serverRepository.clearStorageStatistics()
         settingsDataStore.clearMemoriesState()
         photoUploadRepository.clearSharedUploads()
     }

@@ -12,7 +12,6 @@ import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.db.MemoryCandidate
-import net.theluckycoder.familyphotos.core.data.model.db.PhotoStatistics
 import net.theluckycoder.familyphotos.core.data.model.network.FolderSyncDto
 import net.theluckycoder.familyphotos.core.data.model.network.PhotoEventLog
 import net.theluckycoder.familyphotos.core.data.model.network.toEntity
@@ -123,32 +122,6 @@ internal interface NetworkPhotosDao {
         """
     )
     fun getLargePhotos(minSizeBytes: Long): Flow<List<NetworkPhoto>>
-
-    @Query(
-        """
-        WITH photos AS (
-            SELECT userId, fileSize,
-                CASE WHEN LOWER(name) LIKE '%.mp4' OR LOWER(name) LIKE '%.mov'
-                     OR LOWER(name) LIKE '%.mkv' OR LOWER(name) LIKE '%.webm'
-                     OR LOWER(name) LIKE '%.avi' OR LOWER(name) LIKE '%.3gp'
-                THEN 1 ELSE 0 END as isVideo
-            FROM network_photo
-            WHERE trashedOn IS NULL
-            AND (userId = :currentUserId OR userId IS NULL)
-        )
-        SELECT
-            COUNT(CASE WHEN userId IS NULL THEN 1 END) as familyCount,
-            COUNT(CASE WHEN userId = :currentUserId THEN 1 END) as personalCount,
-            COALESCE(SUM(CASE WHEN userId IS NULL THEN fileSize ELSE 0 END), 0) as familySize,
-            COALESCE(SUM(CASE WHEN userId = :currentUserId THEN fileSize ELSE 0 END), 0) as personalSize,
-            COUNT(CASE WHEN isVideo = 0 THEN 1 END) as imageCount,
-            COUNT(CASE WHEN isVideo = 1 THEN 1 END) as videoCount,
-            COALESCE(SUM(CASE WHEN isVideo = 0 THEN fileSize ELSE 0 END), 0) as imageSize,
-            COALESCE(SUM(CASE WHEN isVideo = 1 THEN fileSize ELSE 0 END), 0) as videoSize
-        FROM photos
-        """
-    )
-    fun getPhotoStatistics(currentUserId: String): Flow<PhotoStatistics>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(photo: NetworkPhoto)

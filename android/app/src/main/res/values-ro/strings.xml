@@ -60,8 +60,6 @@
     <string name="photo_type_personal">Personale</string>
     <string name="photo_type_family">Familie</string>
     <string name="photo_type_shared">Partajate</string>
-    <string name="photo_type_images">Imagini</string>
-    <string name="photo_type_videos">Videoclipuri</string>
 
     <!-- Folders -->
     <string name="folder_name">Nume folder</string>
@@ -121,8 +119,11 @@
     <string name="send_to">Trimite la:</string>
 
     <!-- Statistics -->
-    <string name="statistics_title">Statistici poze</string>
-    <string name="statistics_total">Total</string>
+    <string name="statistics_server_title">Spațiu pe server</string>
+    <string name="statistics_photos_free">%1$s de poze · %2$s liber</string>
+    <string name="statistics_free">Liber</string>
+    <string name="statistics_updated">Actualizat %s</string>
+    <string name="statistics_empty">Încă nu sunt poze</string>
 
     <!-- Settings -->
     <string name="settings_backup_mobile_data">Backup pe date mobile</string>
@@ -290,6 +291,11 @@
     <string name="notification_backup_fail_unknown">Motiv necunoscut</string>
 
     <!-- Plurals (misc) -->
+    <plurals name="statistics_items">
+        <item quantity="one">%s element</item>
+        <item quantity="few">%s elemente</item>
+        <item quantity="other">%s de elemente</item>
+    </plurals>
     <plurals name="items_photos">
         <item quantity="one">%d poză</item>
         <item quantity="few">%d poze</item>

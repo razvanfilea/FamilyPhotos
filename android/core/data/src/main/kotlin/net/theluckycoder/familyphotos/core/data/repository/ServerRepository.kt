@@ -4,6 +4,9 @@ import android.util.Log
 import dagger.Lazy
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -22,6 +25,7 @@ import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.network.CreateFolderRequest
 import net.theluckycoder.familyphotos.core.data.model.network.PhotoEventLog
+import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
 import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
 import net.theluckycoder.familyphotos.core.data.model.network.toEntity
 import net.theluckycoder.familyphotos.core.data.model.sharing.FolderSyncDelta
@@ -34,12 +38,14 @@ import net.theluckycoder.familyphotos.core.data.remote.SyncService
 import retrofit2.Response
 import java.io.IOException
 import javax.inject.Inject
+import javax.inject.Singleton
 
 /**
  * Handles network API operations for photos.
  * MediaStore operations are in [MediaStoreRepository].
  * Upload operations are in [PhotoUploadRepository].
  */
+@Singleton
 class ServerRepository @Inject internal constructor(
     private val syncService: Lazy<SyncService>,
     private val photosService: Lazy<PhotosService>,
@@ -59,6 +65,34 @@ class ServerRepository @Inject internal constructor(
         val syncMutex = Mutex()
 
         const val LATEST_APP_VERSION_HEADER = "X-App-Latest-Version"
+    }
+
+    data class CachedStorageStatistics(
+        val stats: StorageStatisticsDto,
+        val fetchedAt: Long,
+    )
+
+    private val _storageStatistics = MutableStateFlow<CachedStorageStatistics?>(null)
+    val storageStatistics: StateFlow<CachedStorageStatistics?> = _storageStatistics.asStateFlow()
+
+    suspend fun refreshStorageStatistics(): Boolean {
+        val response = try {
+            photosService.get().getStorageStatistics()
+        } catch (e: IOException) {
+            Log.w("ServerRepository", "Failed to get the storage statistics", e)
+            return false
+        }
+        val stats = response.body()
+        if (!response.isSuccessful || stats == null) {
+            Log.w("ServerRepository", "Failed to get the storage statistics: code=${response.code()}")
+            return false
+        }
+        _storageStatistics.value = CachedStorageStatistics(stats, System.currentTimeMillis())
+        return true
+    }
+
+    fun clearStorageStatistics() {
+        _storageStatistics.value = null
     }
 
     enum class DownloadResponse {
