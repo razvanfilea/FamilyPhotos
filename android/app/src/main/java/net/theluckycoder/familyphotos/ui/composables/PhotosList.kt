@@ -105,7 +105,6 @@ fun <T : Photo> PhotosList(
 
     // Apply offset to timeline layout to account for header at index 0
     val layout = timelineLayout.withOffset(1)
-    var showMonthOverlay by remember { mutableStateOf(false) }
     val isThumbDragging = remember { mutableStateOf(false) }
     val hasSelection = remember { computedStateOf { selectedPhotoIds.isNotEmpty() } }
 
@@ -199,8 +198,7 @@ fun <T : Photo> PhotosList(
                         selectedPhotoIds = selectedPhotoIds,
                         photos = photos,
                         timelineLayout = layout,
-                        gridIndex = gridIndex,
-                        onShowMonthPicker = { showMonthOverlay = true }
+                        gridIndex = gridIndex
                     )
                 } else {
                     val pagingIndex = layout.pagingIndexOf(gridIndex)
@@ -243,20 +241,6 @@ fun <T : Photo> PhotosList(
         }
     }
 
-    if (showMonthOverlay && layout.isNotEmpty()) {
-        MonthPickerBottomSheet(
-            timelineLayout = layout,
-            onMonthSelected = { summary ->
-                showMonthOverlay = false
-                val gridIndex = layout.gridIndexOf(summary)
-                if (gridIndex >= 0) {
-                    scrollToGridIndex(gridState, gridIndex)
-                }
-            },
-            onDismiss = { showMonthOverlay = false },
-        )
-    }
-
     if (!hasSelection.value) {
         MonthScrollIndicator(
             isDragging = isThumbDragging,
@@ -276,8 +260,7 @@ private fun <T : Photo> LazyGridItemScope.MonthSeparatorHeader(
     selectedPhotoIds: SnapshotStateSet<Long>,
     photos: LazyPagingItems<T>,
     timelineLayout: TimelineLayout,
-    gridIndex: Int,
-    onShowMonthPicker: () -> Unit
+    gridIndex: Int
 ) {
     val text = remember(summary.timeCreated) { buildDateString(summary.timeCreated) }
 
@@ -336,15 +319,6 @@ private fun <T : Photo> LazyGridItemScope.MonthSeparatorHeader(
                     else R.drawable.radio_button_checked_outline
                 ), contentDescription = stringResource(R.string.cd_select_all)
             )
-        }
-
-        if (timelineLayout.monthSummaries.size > 2) {
-            IconButton(onClick = onShowMonthPicker) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_month_picker),
-                    contentDescription = stringResource(R.string.cd_open_month_picker)
-                )
-            }
         }
     }
 }

@@ -53,16 +53,7 @@ data class TimelineLayout(
     /** Total items in the grid including offset */
     val totalItemCount: Int get() = totalGridItemCount + gridOffset
 
-    fun isNotEmpty(): Boolean = monthSummaries.isNotEmpty()
-
     fun withOffset(offset: Int): TimelineLayout = copy(gridOffset = offset)
-
-    /** Returns the grid index for a given MonthSummary (includes offset), or -1 if not found */
-    fun gridIndexOf(summary: MonthSummary): Int {
-        val index = monthSummaries.indexOfFirst { it.timeCreated == summary.timeCreated }
-        if (index == -1) return -1
-        return headerGridIndices[index] + gridOffset
-    }
 
     /** Returns the paging index for a given grid index (only valid for photo cells) */
     fun pagingIndexOf(gridIndex: Int): Int {

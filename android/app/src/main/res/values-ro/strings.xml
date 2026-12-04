@@ -48,7 +48,6 @@
     <string name="action_cancel">Anulează</string>
     <string name="action_next">Următorul</string>
     <string name="action_previous">Anterior</string>
-    <string name="action_select_month">Selectează o lună</string>
     <string name="action_into_personal_gallery">În galeria personală</string>
     <string name="action_into_family_gallery">În galeria familiei</string>
     <string name="action_filter_folders">Filtrează folderele…</string>
@@ -324,7 +323,6 @@
 
     <!-- Content Descriptions -->
     <string name="cd_select_all">Selectează tot</string>
-    <string name="cd_open_month_picker">Deschide selectorul de luni</string>
     <string name="cd_scroll_timeline">Derulează cronologia</string>
     <string name="cd_edit_permissions">Editează permisiunile</string>
     <string name="update_available">O versiune nouă a aplicației este disponibilă</string>

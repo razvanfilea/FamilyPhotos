@@ -51,7 +51,6 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_next">Next</string>
     <string name="action_previous">Previous</string>
-    <string name="action_select_month">Select a Month</string>
     <string name="action_into_personal_gallery">Into Personal Gallery</string>
     <string name="action_into_family_gallery">Into Family Gallery</string>
     <string name="action_filter_folders">Filter Folders…</string>
@@ -310,7 +309,6 @@
 
     <!-- Content Descriptions -->
     <string name="cd_select_all">Select all</string>
-    <string name="cd_open_month_picker">Open month picker</string>
     <string name="cd_scroll_timeline">Scroll Timeline</string>
     <string name="cd_edit_permissions">Edit permissions</string>
     <string name="update_available">A new app version is available</string>
