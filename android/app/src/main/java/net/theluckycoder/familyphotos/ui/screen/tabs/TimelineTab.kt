@@ -35,6 +35,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -79,6 +82,7 @@ fun TimelineTab(
     photos: LazyPagingItems<NetworkPhotoThumbnail>,
     mainViewModel: MainViewModel,
     timelineViewModel: TimelineViewModel,
+    onSelectionModeChange: (Boolean) -> Unit = {},
 ) {
     val settingsDataStore = LocalSettingsDataStore.current
     val timelineLayout by timelineViewModel.timelineLayout.collectAsState()
@@ -90,6 +94,10 @@ fun TimelineTab(
     val isUpdateAvailable by mainViewModel.isUpdateAvailable.collectAsState()
     val selectedPhotoIds = remember { mutableStateSetOf<Long>() }
     val hasNoSelection by remember { computedStateOf { selectedPhotoIds.isEmpty() } }
+
+    val currentOnSelectionModeChange by rememberUpdatedState(onSelectionModeChange)
+    LaunchedEffect(hasNoSelection) { currentOnSelectionModeChange(!hasNoSelection) }
+    DisposableEffect(Unit) { onDispose { currentOnSelectionModeChange(false) } }
 
     Box(modifier = Modifier.fillMaxSize()) {
         PhotosList(

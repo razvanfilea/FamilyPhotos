@@ -28,12 +28,31 @@ fun MacrobenchmarkScope.waitForGalleryContent() {
     device.wait(Until.hasObject(By.res("photos_list")), 10_000)
 }
 
+/**
+ * Finds the photo grid with gesture margins that keep swipes off the floating toolbar.
+ *
+ * The timeline grid is drawn edge to edge behind the floating toolbar, so UiAutomator's
+ * default swipe start (grid bottom - margin) lands on the toolbar. The toolbar takes the
+ * gesture and the grid never scrolls. Upward flings then start at the top of a list that is
+ * already at the top, and that triggers pull-to-refresh.
+ */
+fun MacrobenchmarkScope.findPhotosGrid(): UiObject2? {
+    val grid = device.findObject(By.res("photos_list")) ?: return null
+    val margin = device.displayWidth / 5
+    val gridBounds = grid.visibleBounds
+    val toolbarTop = device.findObject(By.res("floating_toolbar"))?.visibleBounds?.top
+    val bottomMargin = if (toolbarTop != null && toolbarTop in gridBounds.top until gridBounds.bottom) {
+        gridBounds.bottom - toolbarTop + margin / 2
+    } else {
+        margin
+    }
+    grid.setGestureMargins(margin, margin, margin, bottomMargin)
+    return grid
+}
+
 fun MacrobenchmarkScope.scrollGalleryGrid() {
     val gestureTimeout = 200L
-    val margin = device.displayWidth / 5
-    fun getGrid(): UiObject2? = device.findObject(By.res("photos_list"))?.apply {
-        setGestureMargin(margin)
-    }
+    fun getGrid(): UiObject2? = findPhotosGrid()
 
     getGrid()?.fling(Direction.DOWN)
     device.waitForIdle()
@@ -116,10 +135,7 @@ fun MacrobenchmarkScope.openFolderAndWait(index: Int = 0): Boolean {
  * decoding under scroll.
  */
 fun MacrobenchmarkScope.scrollFolderGrid() {
-    val margin = device.displayWidth / 5
-    fun getGrid(): UiObject2? = device.findObject(By.res("photos_list"))?.apply {
-        setGestureMargin(margin)
-    }
+    fun getGrid(): UiObject2? = findPhotosGrid()
 
     getGrid()?.fling(Direction.DOWN)
     device.waitForIdle()
@@ -145,7 +161,7 @@ fun MacrobenchmarkScope.openFoldersSequentially(count: Int) {
 
 fun MacrobenchmarkScope.scrollWithMonthIndicator() {
     // Scroll the grid enough so the indicator thumb appears away from the status bar
-    val grid = device.findObject(By.res("photos_list")) ?: return
+    val grid = findPhotosGrid() ?: return
     grid.scroll(Direction.DOWN, 2f)
     device.waitForIdle()
 

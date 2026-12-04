@@ -7,6 +7,8 @@
     <string name="section_device">Telefon</string>
     <string name="title_account">Cont</string>
     <string name="title_settings">Setări</string>
+    <string name="title_search">Căutare</string>
+    <string name="search_hint">Caută în poze</string>
     <string name="title_duplicates">Dubluri</string>
     <string name="title_favorites">Favorite</string>
     <string name="title_trash">Coș de gunoi</string>
@@ -50,7 +52,7 @@
     <string name="action_select_month">Selectează o lună</string>
     <string name="action_into_personal_gallery">În galeria personală</string>
     <string name="action_into_family_gallery">În galeria familiei</string>
-    <string name="action_search_folders">Caută foldere…</string>
+    <string name="action_filter_folders">Filtrează folderele…</string>
     <string name="action_create_folder">Creează folder nou</string>
     <string name="confirm_delete">Șterge pozele?</string>
     <string name="confirm_delete_detail">Ești sigur că vrei să ștergi aceste poze?</string>

@@ -66,6 +66,7 @@ import net.theluckycoder.familyphotos.core.data.model.TimelineLayout
 import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.ui.LocalOpeningPhotoId
+import net.theluckycoder.familyphotos.ui.LocalFloatingToolbarPadding
 import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.ui.LocalSharedTransitionScope
 import net.theluckycoder.familyphotos.utils.buildDateString
@@ -157,7 +158,8 @@ fun <T : Photo> PhotosList(
             .testTag("photos_list"),
         columns = GridCells.Fixed(columnCount),
         contentPadding = PaddingValues(
-            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() +
+                LocalFloatingToolbarPadding.current
         ),
         cacheWindow = remember(columnCount) {
             object : LazyLayoutCacheWindow by PHOTOS_CACHE_WINDOW {}

@@ -14,7 +14,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -76,6 +80,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.theluckycoder.familyphotos.R
@@ -85,6 +91,7 @@ import net.theluckycoder.familyphotos.core.data.model.Photo
 import net.theluckycoder.familyphotos.core.data.model.PhotoFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
+import net.theluckycoder.familyphotos.ui.LocalFloatingToolbarPadding
 import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.utils.normalize
 
@@ -126,7 +133,7 @@ fun <T : PhotoFolder> FoldersGridList(
         columns = GridCells.Fixed(columnCount),
         modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = contentPadding,
+        contentPadding = contentPadding.plusBottom(LocalFloatingToolbarPadding.current),
     ) {
         item(span = { GridItemSpan(columnCount) }, key = "header") {
             Column {
@@ -231,11 +238,11 @@ private fun FolderFilterTextField(state: TextFieldState) {
             lineLimits = TextFieldLineLimits.SingleLine,
             outputTransformation = null,
             interactionSource = interactionSource,
-            placeholder = { Text(stringResource(R.string.action_search_folders)) },
+            placeholder = { Text(stringResource(R.string.action_filter_folders)) },
             leadingIcon = {
                 Box(Modifier.offset(x = 4.dp)) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_search),
+                        painter = painterResource(R.drawable.ic_filter),
                         tint = textColor,
                         contentDescription = null
                     )
@@ -507,4 +514,18 @@ private fun BoxScope.FolderStatusIndicators(
             )
         }
     }
+}
+
+/** Adds the floating toolbar's [extra] padding, and the navigation bar under it, at the bottom. */
+@Composable
+private fun PaddingValues.plusBottom(extra: Dp): PaddingValues {
+    if (extra == 0.dp) return this
+    val layoutDirection = LocalLayoutDirection.current
+    val navigationBars = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return PaddingValues(
+        start = calculateStartPadding(layoutDirection),
+        top = calculateTopPadding(),
+        end = calculateEndPadding(layoutDirection),
+        bottom = calculateBottomPadding() + navigationBars + extra,
+    )
 }

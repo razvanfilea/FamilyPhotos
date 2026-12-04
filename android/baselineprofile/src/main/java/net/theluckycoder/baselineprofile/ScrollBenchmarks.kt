@@ -62,8 +62,8 @@ class ScrollBenchmarks {
                 startActivityAndWait(launchIntent)
                 waitForGalleryContent()
                 // Scroll a bit first to make indicator visible
-                val grid = device.wait(Until.findObject(By.res("photos_list")), 5_000)
-                grid?.fling(Direction.DOWN)
+                device.wait(Until.hasObject(By.res("photos_list")), 5_000)
+                findPhotosGrid()?.fling(Direction.DOWN)
                 Thread.sleep(500)
             },
             measureBlock = {
