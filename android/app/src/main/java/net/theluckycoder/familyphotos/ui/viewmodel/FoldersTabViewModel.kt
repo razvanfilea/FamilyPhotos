@@ -48,7 +48,12 @@ class FoldersTabViewModel @Inject constructor(
         /** Null while running, or if no backup is scheduled */
         val nextRun: NextRun?,
     ) {
-        data class Running(val workId: UUID, val done: Int, val total: Int, val currentPhotoPercent: Int)
+        data class Running(
+            val workId: UUID,
+            val done: Int,
+            val total: Int,
+            val currentPhotoPercent: Int
+        )
 
         data class NextRun(val timeMillis: Long, val wifiOnly: Boolean)
     }
@@ -87,14 +92,18 @@ class FoldersTabViewModel @Inject constructor(
 
     private val backupWork = workManager.getWorkInfosByTagFlow(BackupAndUploadWorker.TAG)
         .map { workInfos ->
-            val running = workInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }?.let { info ->
-                BackupStatus.Running(
-                    workId = info.id,
-                    done = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_CURRENT, 0),
-                    total = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_TOTAL, 0),
-                    currentPhotoPercent = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_PHOTO_PERCENT, 0),
-                )
-            }
+            val running =
+                workInfos.firstOrNull { it.state == WorkInfo.State.RUNNING }?.let { info ->
+                    BackupStatus.Running(
+                        workId = info.id,
+                        done = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_CURRENT, 0),
+                        total = info.progress.getInt(BackupAndUploadWorker.KEY_PROGRESS_TOTAL, 0),
+                        currentPhotoPercent = info.progress.getInt(
+                            BackupAndUploadWorker.KEY_PROGRESS_PHOTO_PERCENT,
+                            0
+                        ),
+                    )
+                }
             val nextRun = workInfos.filter { it.state == WorkInfo.State.ENQUEUED }
                 .minByOrNull { it.nextScheduleTimeMillis }
                 ?.let {

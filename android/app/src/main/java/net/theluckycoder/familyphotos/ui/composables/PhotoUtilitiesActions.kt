@@ -100,7 +100,14 @@ fun RowScope.PhotoUtilitiesActions(
             onClick = {
                 // Copied: the selection can change while the slideshow plays
                 val selectionId = mainViewModel.addSlideshowSelection(selectedItems.toList())
-                backStack.add(SlideshowNav(SlideshowNav.Source.Selection(selectionId, isLocalPhoto)))
+                backStack.add(
+                    SlideshowNav(
+                        SlideshowNav.Source.Selection(
+                            selectionId,
+                            isLocalPhoto
+                        )
+                    )
+                )
             }
         ) {
             Icon(

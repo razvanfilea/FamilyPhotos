@@ -59,7 +59,12 @@ object DuplicateGroups {
         )
 
     /** What a user can see of a copy: copies with the same look can't be told apart. */
-    private data class Look(val owner: String?, val folderId: Long?, val name: String, val timeCreated: Long)
+    private data class Look(
+        val owner: String?,
+        val folderId: Long?,
+        val name: String,
+        val timeCreated: Long
+    )
 
     private fun NetworkPhoto.look() = Look(userId, folderId, name, timeCreated)
 
@@ -73,7 +78,8 @@ object DuplicateGroups {
         val suggested = suggested(ordered)
         return ordered.groupBy { it.look() }.values
             .map { sameLook ->
-                val keep = if (sameLook.any { it.id == suggested.id }) suggested else sameLook.first()
+                val keep =
+                    if (sameLook.any { it.id == suggested.id }) suggested else sameLook.first()
                 DuplicateChoice(keep, ordered.filter { it.id != keep.id })
             }
             .sortedBy { it.keep.id != suggested.id }
@@ -99,7 +105,10 @@ object DuplicateGroups {
             groups.mapNotNull { copies ->
                 val family = copies.singleOrNull { it.isPublic }
                 if (copies.size != 2 || family == null) return@mapNotNull null
-                DuplicateResolution(copies, DuplicateChoice(family, copies.filter { it.id != family.id }))
+                DuplicateResolution(
+                    copies,
+                    DuplicateChoice(family, copies.filter { it.id != family.id })
+                )
             }
         )
 

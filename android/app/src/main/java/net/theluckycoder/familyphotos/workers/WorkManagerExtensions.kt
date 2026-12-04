@@ -57,12 +57,13 @@ fun WorkManager.enqueuePeriodBackupWorker(
         .setRequiresBatteryNotLow(true)
         .build()
 
-    val periodicWork = PeriodicWorkRequestBuilder<BackupAndUploadWorker>(BACKUP_PERIOD_HOURS, TimeUnit.HOURS)
-        .setConstraints(constraints)
-        .apply { if (skipFirstPeriod) setInitialDelay(BACKUP_PERIOD_HOURS, TimeUnit.HOURS) }
-        .addTag(BackupAndUploadWorker.TAG)
-        .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
-        .build()
+    val periodicWork =
+        PeriodicWorkRequestBuilder<BackupAndUploadWorker>(BACKUP_PERIOD_HOURS, TimeUnit.HOURS)
+            .setConstraints(constraints)
+            .apply { if (skipFirstPeriod) setInitialDelay(BACKUP_PERIOD_HOURS, TimeUnit.HOURS) }
+            .addTag(BackupAndUploadWorker.TAG)
+            .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
+            .build()
 
     enqueueUniquePeriodicWork(
         BackupAndUploadWorker.UNIQUE_WORK_NAME_AUTOMATIC,
@@ -78,7 +79,11 @@ fun WorkManager.enqueuePeriodBackupWorker(
 suspend fun WorkManager.cancelBackupRun(workId: UUID, useMobileData: Boolean) {
     val isPeriodic = getWorkInfoByIdFlow(workId).first()?.periodicityInfo != null
     if (isPeriodic) {
-        enqueuePeriodBackupWorker(useMobileData, ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE, skipFirstPeriod = true)
+        enqueuePeriodBackupWorker(
+            useMobileData,
+            ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+            skipFirstPeriod = true
+        )
     } else {
         cancelWorkById(workId)
     }
@@ -95,7 +100,11 @@ fun WorkManager.enqueueHashWorker() {
         .addTag(HashWorker.TAG)
         .build()
 
-    enqueueUniquePeriodicWork(HashWorker.UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, periodicWork)
+    enqueueUniquePeriodicWork(
+        HashWorker.UNIQUE_WORK_NAME,
+        ExistingPeriodicWorkPolicy.KEEP,
+        periodicWork
+    )
 }
 
 /** Runs after the current continuation, if there's one: appending to itself must not cancel it. */
@@ -105,7 +114,11 @@ fun WorkManager.enqueueHashWorkerContinuation() {
         .addTag(HashWorker.TAG)
         .build()
 
-    enqueueUniqueWork(HashWorker.UNIQUE_WORK_NAME_CONTINUATION, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+    enqueueUniqueWork(
+        HashWorker.UNIQUE_WORK_NAME_CONTINUATION,
+        ExistingWorkPolicy.APPEND_OR_REPLACE,
+        request
+    )
 }
 
 fun WorkManager.enqueueSharedActivityWorker(
@@ -150,7 +163,8 @@ fun WorkManager.enqueueMemoriesWidgetWorker(
     immediately: Boolean = false,
 ) {
     val now = LocalDateTime.now()
-    val slotStart = now.truncatedTo(ChronoUnit.HOURS).withHour(now.hour - now.hour % MemoriesWidget.REFRESH_HOURS)
+    val slotStart = now.truncatedTo(ChronoUnit.HOURS)
+        .withHour(now.hour - now.hour % MemoriesWidget.REFRESH_HOURS)
     val next = slotStart.plusHours(MemoriesWidget.REFRESH_HOURS.toLong())
 
     val request = OneTimeWorkRequestBuilder<MemoriesWidgetWorker>()

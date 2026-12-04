@@ -120,7 +120,8 @@ fun TopLevelScreen(
             0.dp
         }
         val contentPadding = PaddingValues(
-            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + toolbarPadding
+            bottom = WindowInsets.navigationBars.asPaddingValues()
+                .calculateBottomPadding() + toolbarPadding
         )
 
         Box(
@@ -144,7 +145,11 @@ fun TopLevelScreen(
                         onSelectionModeChange = { isSelecting = it },
                     )
 
-                    TopLevelTab.NetworkFolders -> NetworkFoldersTab(foldersTabViewModel, contentPadding)
+                    TopLevelTab.NetworkFolders -> NetworkFoldersTab(
+                        foldersTabViewModel,
+                        contentPadding
+                    )
+
                     TopLevelTab.Device -> DeviceTab(foldersTabViewModel, contentPadding)
                 }
             }

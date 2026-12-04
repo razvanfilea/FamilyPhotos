@@ -1,11 +1,11 @@
 package net.theluckycoder.familyphotos.core.data.repository
 
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
@@ -14,9 +14,9 @@ import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
 import net.theluckycoder.familyphotos.core.data.model.MemoriesBuilder
 import net.theluckycoder.familyphotos.core.data.model.Memory
-import net.theluckycoder.familyphotos.core.data.model.mostMemorable
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
+import net.theluckycoder.familyphotos.core.data.model.mostMemorable
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -55,7 +55,11 @@ class PhotosRepository @Inject internal constructor(
         return memoriesFlow(photoType, userId, LocalDate.now()).first()
     }
 
-    private fun memoriesFlow(photoType: PhotoType, userId: String, today: LocalDate): Flow<List<Memory>> {
+    private fun memoriesFlow(
+        photoType: PhotoType,
+        userId: String,
+        today: LocalDate
+    ): Flow<List<Memory>> {
         val zone = ZoneId.systemDefault()
         // A few days of slack on both ends: MemoriesBuilder does the exact matching
         val minTime = today.minusYears(MemoriesBuilder.MAX_YEARS_AGO.toLong()).minusDays(7)
@@ -74,7 +78,8 @@ class PhotosRepository @Inject internal constructor(
             val zone = ZoneId.systemDefault()
             val today = LocalDate.now(zone)
             emit(today)
-            val untilMidnight = Duration.between(ZonedDateTime.now(zone), today.plusDays(1).atStartOfDay(zone))
+            val untilMidnight =
+                Duration.between(ZonedDateTime.now(zone), today.plusDays(1).atStartOfDay(zone))
             delay(untilMidnight.toMillis().coerceAtLeast(1_000L))
         }
     }.distinctUntilChanged()

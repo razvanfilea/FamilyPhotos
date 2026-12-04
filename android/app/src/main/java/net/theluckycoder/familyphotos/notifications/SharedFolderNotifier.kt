@@ -68,7 +68,8 @@ class SharedFolderNotifier @Inject constructor(
 
     fun cancelAll() {
         val manager = context.getSystemService(NotificationManager::class.java)
-        manager.activeNotifications.filter { it.tag == TAG }.forEach { manager.cancel(it.tag, it.id) }
+        manager.activeNotifications.filter { it.tag == TAG }
+            .forEach { manager.cancel(it.tag, it.id) }
     }
 
     private fun buildText(

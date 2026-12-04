@@ -32,14 +32,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -230,7 +230,14 @@ private fun MemoriesList(
                     .aspectRatio(0.75f)
                     .padding(4.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .clickable { backStack.add(MemoryNav(memory.yearsAgo, timelineMemories.photoType)) }
+                    .clickable {
+                        backStack.add(
+                            MemoryNav(
+                                memory.yearsAgo,
+                                timelineMemories.photoType
+                            )
+                        )
+                    }
             ) {
                 CoilPhoto(
                     photo = memory.cover,
@@ -297,22 +304,34 @@ private fun UpdateAvailableCard(
 
             when (download) {
                 is MainViewModel.UpdateDownload.Downloading -> {
-                    Text(stringResource(R.string.update_downloading), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.update_downloading),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     val progressModifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
                     if (download.progress != null) {
-                        LinearProgressIndicator(progress = { download.progress }, modifier = progressModifier)
+                        LinearProgressIndicator(
+                            progress = { download.progress },
+                            modifier = progressModifier
+                        )
                     } else {
                         LinearProgressIndicator(modifier = progressModifier)
                     }
                 }
 
                 MainViewModel.UpdateDownload.Failed ->
-                    Text(stringResource(R.string.update_download_failed), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.update_download_failed),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
 
                 MainViewModel.UpdateDownload.Idle ->
-                    Text(stringResource(R.string.update_tap_to_install), style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        stringResource(R.string.update_tap_to_install),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
             }
         }
     }

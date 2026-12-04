@@ -56,7 +56,10 @@ class FoldersRepository @Inject internal constructor(
     fun localFoldersFlow(sortOrder: FolderSortOrder): Flow<List<LocalFolder>> =
         localPhotosDao.getFolders(sortOrder.id)
 
-    fun networkFoldersFlow(photoType: PhotoType, sortOrder: FolderSortOrder): Flow<List<NetworkFolder>> =
+    fun networkFoldersFlow(
+        photoType: PhotoType,
+        sortOrder: FolderSortOrder
+    ): Flow<List<NetworkFolder>> =
         networkFoldersDao.getFolders(photoType, sortOrder.id, currentUserId)
 
     fun localPhotosFromFolder(folder: String, count: Int) =

@@ -92,7 +92,11 @@ internal object MemoriesBuilder {
         val (favorites, others) = representatives.partition { it.isFavorite }
         val keptFavorites = favorites.spreadEvenly(MAX_HIGHLIGHTS)
         val keptOthers = others.spreadEvenly(MAX_HIGHLIGHTS - keptFavorites.size)
-        return (keptFavorites + keptOthers).sortedWith(compareBy({ it.photo.timeCreated }, { it.photo.id }))
+        return (keptFavorites + keptOthers).sortedWith(
+            compareBy(
+                { it.photo.timeCreated },
+                { it.photo.id })
+        )
     }
 
     private fun bursts(chronological: List<MemoryCandidate>): List<List<MemoryCandidate>> {

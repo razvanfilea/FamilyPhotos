@@ -63,9 +63,20 @@ class PhotoViewerViewModel @Inject constructor(
     fun updatePhotoDate(photoId: Long, epochSeconds: Long) {
         viewModelScope.launch(Dispatchers.IO) {
             when (serverRepository.updatePhotosDate(listOf(photoId), epochSeconds)) {
-                null -> snackbarManager.showMessage(R.string.error_date_change_failed, UiMessageType.Error)
-                0 -> snackbarManager.showMessage(R.string.error_date_change_not_allowed, UiMessageType.Error)
-                else -> snackbarManager.showMessage(R.string.status_date_changed, UiMessageType.Success)
+                null -> snackbarManager.showMessage(
+                    R.string.error_date_change_failed,
+                    UiMessageType.Error
+                )
+
+                0 -> snackbarManager.showMessage(
+                    R.string.error_date_change_not_allowed,
+                    UiMessageType.Error
+                )
+
+                else -> snackbarManager.showMessage(
+                    R.string.status_date_changed,
+                    UiMessageType.Success
+                )
             }
         }
     }

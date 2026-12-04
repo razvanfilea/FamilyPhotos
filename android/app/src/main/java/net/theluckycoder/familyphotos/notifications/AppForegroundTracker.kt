@@ -19,7 +19,8 @@ object AppForegroundTracker {
     private var startedCount = 0
 
     fun register(application: Application, onBackground: () -> Unit) {
-        application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+        application.registerActivityLifecycleCallbacks(object :
+            Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: Activity) {
                 if (activity !is MainActivity) return
                 startedCount++

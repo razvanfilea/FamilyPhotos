@@ -64,7 +64,10 @@ class PhotoHashRepository @Inject internal constructor(
     private suspend fun linkToServer(hashes: Map<Long, String>): Int? {
         val response = photosService.get().checkHashes(CheckHashesRequest(hashes.values.toList()))
         val photoIds = response.body()?.photoIds ?: run {
-            Log.e(TAG, "Failed to check hashes: ${response.code()} ${response.errorBody()?.string()}")
+            Log.e(
+                TAG,
+                "Failed to check hashes: ${response.code()} ${response.errorBody()?.string()}"
+            )
             return null
         }
         var linked = 0
@@ -80,7 +83,10 @@ class PhotoHashRepository @Inject internal constructor(
     /**
      * Files that aren't cached are only hashed until [deadline].
      */
-    suspend fun hashPhotos(photos: List<LocalPhoto>, deadline: TimeMark? = null): Map<Long, String> =
+    suspend fun hashPhotos(
+        photos: List<LocalPhoto>,
+        deadline: TimeMark? = null
+    ): Map<Long, String> =
         withContext(Dispatchers.IO) {
             val hashes = mutableMapOf<Long, String>()
             var hashedCount = 0
@@ -88,7 +94,8 @@ class PhotoHashRepository @Inject internal constructor(
 
             for (batch in photos.chunked(BATCH_SIZE)) {
                 val versions = queryVersions(batch.map { it.id })
-                val cached = localPhotoHashDao.findByIds(batch.map { it.id }).associateBy { it.localPhotoId }
+                val cached =
+                    localPhotoHashDao.findByIds(batch.map { it.id }).associateBy { it.localPhotoId }
 
                 val toHash = batch.filter { photo ->
                     val version = versions[photo.id] ?: return@filter false
@@ -104,7 +111,14 @@ class PhotoHashRepository @Inject internal constructor(
                     toHash.map { photo ->
                         async(hashDispatcher) {
                             val (dateModified, size) = versions.getValue(photo.id)
-                            computeHash(photo.uri)?.let { LocalPhotoHash(photo.id, it, dateModified, size) }
+                            computeHash(photo.uri)?.let {
+                                LocalPhotoHash(
+                                    photo.id,
+                                    it,
+                                    dateModified,
+                                    size
+                                )
+                            }
                         }
                     }.awaitAll().filterNotNull()
                 }
@@ -130,15 +144,17 @@ class PhotoHashRepository @Inject internal constructor(
             MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL),
             MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL),
         )) {
-            context.contentResolver.query(contentUri, projection, selection, null, null)?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
-                val dateModifiedColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
-                val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
-                while (cursor.moveToNext()) {
-                    versions[cursor.getLong(idColumn)] =
-                        cursor.getLong(dateModifiedColumn) to cursor.getLong(sizeColumn)
+            context.contentResolver.query(contentUri, projection, selection, null, null)
+                ?.use { cursor ->
+                    val idColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
+                    val dateModifiedColumn =
+                        cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_MODIFIED)
+                    val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.SIZE)
+                    while (cursor.moveToNext()) {
+                        versions[cursor.getLong(idColumn)] =
+                            cursor.getLong(dateModifiedColumn) to cursor.getLong(sizeColumn)
+                    }
                 }
-            }
         }
         return versions
     }

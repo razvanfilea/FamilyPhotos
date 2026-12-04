@@ -13,8 +13,8 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -76,6 +76,7 @@ class MainViewModel @Inject constructor(
 
     sealed interface UpdateDownload {
         data object Idle : UpdateDownload
+
         /** [progress] is 0..1, or null while the size is unknown. */
         data class Downloading(val progress: Float?) : UpdateDownload
         data object Failed : UpdateDownload

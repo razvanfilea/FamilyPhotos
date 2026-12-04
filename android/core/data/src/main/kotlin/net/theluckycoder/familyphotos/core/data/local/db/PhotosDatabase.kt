@@ -97,16 +97,18 @@ internal abstract class PhotosDatabase : RoomDatabase() {
                 // thumbHash goes from base64 TEXT to BLOB, which needs a rebuild too
                 db.execSQL("CREATE TABLE network_photo_new (id INTEGER NOT NULL PRIMARY KEY, userId TEXT, name TEXT NOT NULL, timeCreated INTEGER NOT NULL, fileSize INTEGER NOT NULL, folderId INTEGER, trashedOn INTEGER, thumbHash BLOB)")
                 db.execSQL("INSERT INTO network_photo_new (id, userId, name, timeCreated, fileSize, folderId, trashedOn) SELECT id, userId, name, timeCreated, fileSize, folderId, trashedOn FROM network_photo")
-                val update = db.compileStatement("UPDATE network_photo_new SET thumbHash = ? WHERE id = ?")
-                db.query("SELECT id, thumbHash FROM network_photo WHERE thumbHash IS NOT NULL").use { cursor ->
-                    while (cursor.moveToNext()) {
-                        val bytes = ThumbHashBytes.fromBase64(cursor.getString(1)) ?: continue
-                        update.bindBlob(1, bytes.bytes)
-                        update.bindLong(2, cursor.getLong(0))
-                        update.executeUpdateDelete()
-                        update.clearBindings()
+                val update =
+                    db.compileStatement("UPDATE network_photo_new SET thumbHash = ? WHERE id = ?")
+                db.query("SELECT id, thumbHash FROM network_photo WHERE thumbHash IS NOT NULL")
+                    .use { cursor ->
+                        while (cursor.moveToNext()) {
+                            val bytes = ThumbHashBytes.fromBase64(cursor.getString(1)) ?: continue
+                            update.bindBlob(1, bytes.bytes)
+                            update.bindLong(2, cursor.getLong(0))
+                            update.executeUpdateDelete()
+                            update.clearBindings()
+                        }
                     }
-                }
                 update.close()
 
                 // Dropping network_photo would cascade into the favorites if foreign keys are enforced

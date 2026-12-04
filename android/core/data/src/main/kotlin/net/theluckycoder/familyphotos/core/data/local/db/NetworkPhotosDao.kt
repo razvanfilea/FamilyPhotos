@@ -10,14 +10,15 @@ import kotlinx.coroutines.flow.Flow
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
-import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.db.MemoryCandidate
+import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.network.FolderSyncDto
 import net.theluckycoder.familyphotos.core.data.model.network.PhotoEventLog
 import net.theluckycoder.familyphotos.core.data.model.network.toEntity
 
 /** Shared by the folder grid and the folder slideshow, which must show the same photos in the same order. */
-private const val FOLDER_PHOTOS_QUERY = """SELECT id, timeCreated, thumbHash, name FROM network_photo
+private const val FOLDER_PHOTOS_QUERY =
+    """SELECT id, timeCreated, thumbHash, name FROM network_photo
     WHERE network_photo.folderId = :folderId
     AND trashedOn IS NULL
     ORDER BY network_photo.timeCreated DESC"""
@@ -29,9 +30,11 @@ internal const val PHOTO_TYPE_FILTER = """CASE
     ELSE 1
 END"""
 
-private const val MONTH_SUMMARY_COLUMNS = "MAX(timeCreated) AS timeCreated, id AS coverPhotoId, COUNT(*) AS photoCount"
+private const val MONTH_SUMMARY_COLUMNS =
+    "MAX(timeCreated) AS timeCreated, id AS coverPhotoId, COUNT(*) AS photoCount"
 
-private const val GROUP_BY_MONTH = """GROUP BY strftime('%Y-%m', datetime(timeCreated, 'unixepoch', 'localtime'))
+private const val GROUP_BY_MONTH =
+    """GROUP BY strftime('%Y-%m', datetime(timeCreated, 'unixepoch', 'localtime'))
     ORDER BY timeCreated DESC"""
 
 private const val SEARCH_WHERE = """p.trashedOn IS NULL
@@ -52,7 +55,8 @@ private const val SEARCH_WHERE = """p.trashedOn IS NULL
     AND (:favoritesOnly = 0 OR EXISTS(SELECT 1 FROM favorite_network_photo f WHERE f.photoId = p.id))
     AND $PHOTO_TYPE_FILTER"""
 
-private const val SEARCH_ORDER = """ORDER BY CASE WHEN :recentlyAdded THEN p.id ELSE p.timeCreated END DESC
+private const val SEARCH_ORDER =
+    """ORDER BY CASE WHEN :recentlyAdded THEN p.id ELSE p.timeCreated END DESC
     LIMIT :limit"""
 
 @Dao
@@ -257,7 +261,11 @@ internal interface NetworkPhotosDao {
     suspend fun deleteFromFolder(photoId: Long, folderId: Long)
 
     @Transaction
-    suspend fun updatePartialSync(events: Collection<PhotoEventLog>, eventLogId: Long, userId: String) {
+    suspend fun updatePartialSync(
+        events: Collection<PhotoEventLog>,
+        eventLogId: Long,
+        userId: String
+    ) {
         for (event in events.associateBy { it.photoId }.values) {
             val photo = event.decodePhoto()
             if (photo != null) {
@@ -296,7 +304,8 @@ internal interface NetworkPhotosDao {
     @Transaction
     suspend fun applySharedFolderSync(folders: List<FolderSyncDto>) {
         val latestEvents = folders.associate { folder ->
-            folder.id to folder.events.orEmpty().associateBy { it.photoId }.values.map { it.photoId to it.decodePhoto() }
+            folder.id to folder.events.orEmpty()
+                .associateBy { it.photoId }.values.map { it.photoId to it.decodePhoto() }
         }
         for (folder in folders) {
             if (folder.photos != null) deletePhotosByFolderId(folder.id)

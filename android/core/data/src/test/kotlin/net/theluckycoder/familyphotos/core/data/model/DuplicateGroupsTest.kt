@@ -33,7 +33,9 @@ class DuplicateGroupsTest {
 
         val result = DuplicateGroups.sanitize(groups)
 
-        assertEquals(listOf(listOf(2L, 5L), listOf(8L, 9L, 10L)), result.map { g -> g.map { it.id } })
+        assertEquals(
+            listOf(listOf(2L, 5L), listOf(8L, 9L, 10L)),
+            result.map { g -> g.map { it.id } })
     }
 
     @Test
@@ -104,10 +106,18 @@ class DuplicateGroupsTest {
 
     @Test
     fun `a different name or date makes copies distinguishable`() {
-        assertEquals(2, DuplicateGroups.choices(listOf(photo(1, name = "a.jpg"), photo(2, name = "b.jpg"))).size)
         assertEquals(
             2,
-            DuplicateGroups.choices(listOf(photo(1, name = "a", timeCreated = 1), photo(2, name = "a", timeCreated = 2))).size
+            DuplicateGroups.choices(listOf(photo(1, name = "a.jpg"), photo(2, name = "b.jpg"))).size
+        )
+        assertEquals(
+            2,
+            DuplicateGroups.choices(
+                listOf(
+                    photo(1, name = "a", timeCreated = 1),
+                    photo(2, name = "a", timeCreated = 2)
+                )
+            ).size
         )
     }
 
@@ -127,7 +137,8 @@ class DuplicateGroupsTest {
     @Test
     fun `freed space counts the copies that go, once per group`() {
         val group = listOf(photo(1, fileSize = 300), photo(2, userId = null, fileSize = 300))
-        val three = listOf(photo(3, fileSize = 50), photo(4, fileSize = 50), photo(5, fileSize = 50))
+        val three =
+            listOf(photo(3, fileSize = 50), photo(4, fileSize = 50), photo(5, fileSize = 50))
 
         assertEquals(300L, DuplicateGroups.freedBytes(group))
         assertEquals(100L, DuplicateGroups.freedBytes(three))
@@ -140,9 +151,11 @@ class DuplicateGroupsTest {
         val twoPersonal = listOf(photo(3), photo(4))
         val twoFamily = listOf(photo(5, userId = null), photo(6, userId = null))
         val triple = listOf(photo(7), photo(8), photo(9, userId = null))
-        val pair2 = listOf(photo(11, folderId = 1, fileSize = 10), photo(10, userId = null, fileSize = 10))
+        val pair2 =
+            listOf(photo(11, folderId = 1, fileSize = 10), photo(10, userId = null, fileSize = 10))
 
-        val action = DuplicateGroups.keepFamilyCopy(listOf(pair, twoPersonal, twoFamily, triple, pair2))
+        val action =
+            DuplicateGroups.keepFamilyCopy(listOf(pair, twoPersonal, twoFamily, triple, pair2))
 
         assertEquals(2, action.groupCount)
         assertEquals(2, action.photoCount)
@@ -152,12 +165,14 @@ class DuplicateGroupsTest {
 
     @Test
     fun `remove extra copies applies to groups with one owner and one folder and keeps the suggestion`() {
-        val sameFolder = listOf(photo(3, folderId = 1), photo(1, folderId = 1), photo(2, folderId = 1))
+        val sameFolder =
+            listOf(photo(3, folderId = 1), photo(1, folderId = 1), photo(2, folderId = 1))
         val noFolder = listOf(photo(4), photo(5))
         val otherFolder = listOf(photo(6, folderId = 1), photo(7, folderId = 2))
         val otherOwner = listOf(photo(8), photo(9, userId = null))
 
-        val action = DuplicateGroups.removeExtraCopies(listOf(sameFolder, noFolder, otherFolder, otherOwner))
+        val action =
+            DuplicateGroups.removeExtraCopies(listOf(sameFolder, noFolder, otherFolder, otherOwner))
 
         assertEquals(2, action.groupCount)
         assertEquals(3, action.photoCount)

@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Keeps the white text of the memories widget readable on any photo -->
+<?xml version="1.0" encoding="utf-8"?><!-- Keeps the white text of the memories widget readable on any photo -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="270"

@@ -136,7 +136,8 @@ class ShareViewModel @Inject constructor(
                     onCopied = copiedFiles::add,
                 ) { copiedBytes, totalBytes ->
                     if (totalBytes > 0) {
-                        _importProgress.value = (copiedBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
+                        _importProgress.value =
+                            (copiedBytes.toFloat() / totalBytes).coerceIn(0f, 1f)
                     }
                 }
             } finally {
@@ -148,7 +149,10 @@ class ShareViewModel @Inject constructor(
                 return@launch
             }
             if (imported.size < uris.size) {
-                snackbarManager.showMessage(R.string.error_shared_items_partial, UiMessageType.Error)
+                snackbarManager.showMessage(
+                    R.string.error_shared_items_partial,
+                    UiMessageType.Error
+                )
             }
             files = imported
             loadPreviews(imported)

@@ -85,7 +85,10 @@ internal object NoSubtitlesExtractorsFactory : ExtractorsFactory {
         if (headersType != FileTypes.UNKNOWN) addExtractors(headersType, extractors)
 
         val uriType = FileTypes.inferFileTypeFromUri(uri)
-        if (uriType != FileTypes.UNKNOWN && uriType != headersType) addExtractors(uriType, extractors)
+        if (uriType != FileTypes.UNKNOWN && uriType != headersType) addExtractors(
+            uriType,
+            extractors
+        )
 
         for (fileType in defaultOrder) {
             if (fileType != headersType && fileType != uriType) addExtractors(fileType, extractors)
@@ -105,7 +108,10 @@ internal object NoSubtitlesExtractorsFactory : ExtractorsFactory {
             FileTypes.MP3 -> out += Mp3Extractor()
             FileTypes.MP4 -> {
                 // Since Media3 1.12, within-GOP sample dependencies are always parsed for H.264/H.265
-                out += FragmentedMp4Extractor(noSubtitles, FragmentedMp4Extractor.FLAG_READ_MFRA_FOR_SEEK_MAP)
+                out += FragmentedMp4Extractor(
+                    noSubtitles,
+                    FragmentedMp4Extractor.FLAG_READ_MFRA_FOR_SEEK_MAP
+                )
                 out += Mp4Extractor(noSubtitles)
             }
 

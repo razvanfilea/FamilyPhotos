@@ -1,9 +1,6 @@
 package net.theluckycoder.familyphotos.ui.screen
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
-import androidx.compose.animation.expandIn
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.horizontalScroll
@@ -44,8 +41,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -89,7 +89,13 @@ fun SearchScreen(
     val photoType by viewModel.photoType.collectAsState()
     val selectedPhotoIds = remember { mutableStateSetOf<Long>() }
 
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    var initialFocusRequested by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!initialFocusRequested) {
+            initialFocusRequested = true
+            focusRequester.requestFocus()
+        }
+    }
 
     LaunchedEffect(query) { selectedPhotoIds.clear() }
 
@@ -352,7 +358,6 @@ private fun Suggestions(
             SuggestionChip(
                 onClick = { onYearClick(year) },
                 label = { Text(year.toString()) },
-                shape = RoundedCornerShape(16.dp),
             )
         }
     }

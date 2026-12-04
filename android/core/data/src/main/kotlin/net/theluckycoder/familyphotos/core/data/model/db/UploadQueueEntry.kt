@@ -55,7 +55,12 @@ data class UploadQueueEntry(
         ) = create(uploadChoice, isManualUpload, localPhotoId = localPhotoId, sharedFileName = null)
 
         fun forSharedFile(file: SharedUploadFile, uploadChoice: UploadChoice) =
-            create(uploadChoice, isManualUpload = true, localPhotoId = null, sharedFileName = file.fileName)
+            create(
+                uploadChoice,
+                isManualUpload = true,
+                localPhotoId = null,
+                sharedFileName = file.fileName
+            )
 
         private fun create(
             uploadChoice: UploadChoice,

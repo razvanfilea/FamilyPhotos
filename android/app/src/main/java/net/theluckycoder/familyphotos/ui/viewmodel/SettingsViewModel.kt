@@ -121,7 +121,8 @@ class SettingsViewModel @Inject constructor(
         _resyncState.value = ResyncState.Running
         viewModelScope.launch {
             val result = refreshPhotosUseCase(refreshDeviceAlbums = false, fullResync = true)
-            _resyncState.value = if (result is RefreshPhotosUseCase.Result.Success) ResyncState.Done else ResyncState.Failed
+            _resyncState.value =
+                if (result is RefreshPhotosUseCase.Result.Success) ResyncState.Done else ResyncState.Failed
         }
     }
 

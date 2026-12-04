@@ -43,7 +43,12 @@ internal object SharedFolderChangeDetector {
             if (folder.isFullList) return@mapNotNull null
 
             val count = countNew(folder.events, photoIdsAlreadyInFolder[folder.id].orEmpty())
-            if (count == 0) null else SharedFolderChange(folder.id, ownerId, false, listOf(PhotosAddedBy(null, count)))
+            if (count == 0) null else SharedFolderChange(
+                folder.id,
+                ownerId,
+                false,
+                listOf(PhotosAddedBy(null, count))
+            )
         }
     }
 
@@ -63,7 +68,12 @@ internal object SharedFolderChangeDetector {
             .groupingBy { it.folderId!! }
             .eachCount()
             .map { (folderId, count) ->
-                SharedFolderChange(folderId, currentUserId, false, listOf(PhotosAddedBy(null, count)))
+                SharedFolderChange(
+                    folderId,
+                    currentUserId,
+                    false,
+                    listOf(PhotosAddedBy(null, count))
+                )
             }
 
     private fun countNew(events: List<PhotoEvent>, alreadyKnown: Set<Long>): Int =

@@ -1,6 +1,7 @@
 package net.theluckycoder.familyphotos.core.data.repository
 
 import android.util.Log
+import androidx.room.withTransaction
 import dagger.Lazy
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -10,14 +11,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import androidx.room.withTransaction
-import net.theluckycoder.familyphotos.core.data.local.db.PhotosDatabase
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.local.db.FavoritePhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkFoldersDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
+import net.theluckycoder.familyphotos.core.data.local.db.PhotosDatabase
 import net.theluckycoder.familyphotos.core.data.model.DuplicateGroups
 import net.theluckycoder.familyphotos.core.data.model.ExifData
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
@@ -84,7 +84,10 @@ class ServerRepository @Inject internal constructor(
         }
         val stats = response.body()
         if (!response.isSuccessful || stats == null) {
-            Log.w("ServerRepository", "Failed to get the storage statistics: code=${response.code()}")
+            Log.w(
+                "ServerRepository",
+                "Failed to get the storage statistics: code=${response.code()}"
+            )
             return false
         }
         _storageStatistics.value = CachedStorageStatistics(stats, System.currentTimeMillis())
@@ -129,7 +132,11 @@ class ServerRepository @Inject internal constructor(
                 } else {
                     emptyList()
                 }
-                networkPhotosDao.updatePartialSync(partialPhotos.events, partialPhotos.eventLogId, currentUserId)
+                networkPhotosDao.updatePartialSync(
+                    partialPhotos.events,
+                    partialPhotos.eventLogId,
+                    currentUserId
+                )
                 if (changes.isNotEmpty()) sharedActivityStore.recordSync(currentUserId, changes)
             }
 
@@ -155,7 +162,11 @@ class ServerRepository @Inject internal constructor(
 
         val photoEvents = events.map { event ->
             val photo = event.decodePhoto()
-            PhotoEvent(event.photoId, present = photo != null && photo.trashedOn == null, folderId = photo?.folderId)
+            PhotoEvent(
+                event.photoId,
+                present = photo != null && photo.trashedOn == null,
+                folderId = photo?.folderId
+            )
         }
         val candidates = photoEvents.filter { it.present && it.folderId in ownFolderIds }
             .map { it.photoId }.distinct()
@@ -166,7 +177,12 @@ class ServerRepository @Inject internal constructor(
             .flatMap { networkPhotosDao.getExistingPhotoIds(it) }
             .toSet()
 
-        return SharedFolderChangeDetector.detectInOwnFolders(currentUserId, ownFolderIds, alreadyKnown, photoEvents)
+        return SharedFolderChangeDetector.detectInOwnFolders(
+            currentUserId,
+            ownFolderIds,
+            alreadyKnown,
+            photoEvents
+        )
     }
 
     /** The server announces the newest app release in a header of its sync responses. */
@@ -180,47 +196,54 @@ class ServerRepository @Inject internal constructor(
         return syncMutex.withLock { downloadUserPhotosLocked(userId) }
     }
 
-    private suspend fun downloadUserPhotosLocked(userId: String): DownloadResponse = coroutineScope {
+    private suspend fun downloadUserPhotosLocked(userId: String): DownloadResponse =
+        coroutineScope {
 
-        val service = syncService.get()
-        val photosAsync = async { service.getFullPhotosList() }
+            val service = syncService.get()
+            val photosAsync = async { service.getFullPhotosList() }
 
-        val favoritePhotosResponse = photosService.get().getFavorites()
-        favoritePhotosResponse.errorBody()
-            ?.let { Log.e("ServerRepository", "Failed to getOrCompute favorites ${it.string()}") }
-
-        val photosResponse = photosAsync.await()
-        recordLatestAppVersion(photosResponse)
-
-        if (photosResponse.isSuccessful) {
-            val fullPhotos = photosResponse.body()!!
-
-            if (fullPhotos.photos.isNotEmpty()) {
-                networkPhotosDao.updateFullSync(
-                    fullPhotos.photos.map { it.toEntity() },
-                    fullPhotos.eventLogId,
-                    userId
-                )
-                Log.i(
-                    "ServerRepository",
-                    "Downloaded all user photos. EventLogId: ${fullPhotos.eventLogId}"
-                )
-
-                favoritePhotosResponse.body()?.let { favoritePhotos ->
-                    favoritePhotosDao.replaceAll(favoritePhotos)
+            val favoritePhotosResponse = photosService.get().getFavorites()
+            favoritePhotosResponse.errorBody()
+                ?.let {
+                    Log.e(
+                        "ServerRepository",
+                        "Failed to getOrCompute favorites ${it.string()}"
+                    )
                 }
 
-                return@coroutineScope DownloadResponse.SUCCESSFUL
+            val photosResponse = photosAsync.await()
+            recordLatestAppVersion(photosResponse)
+
+            if (photosResponse.isSuccessful) {
+                val fullPhotos = photosResponse.body()!!
+
+                if (fullPhotos.photos.isNotEmpty()) {
+                    networkPhotosDao.updateFullSync(
+                        fullPhotos.photos.map { it.toEntity() },
+                        fullPhotos.eventLogId,
+                        userId
+                    )
+                    Log.i(
+                        "ServerRepository",
+                        "Downloaded all user photos. EventLogId: ${fullPhotos.eventLogId}"
+                    )
+
+                    favoritePhotosResponse.body()?.let { favoritePhotos ->
+                        favoritePhotosDao.replaceAll(favoritePhotos)
+                    }
+
+                    return@coroutineScope DownloadResponse.SUCCESSFUL
+                }
             }
+
+            photosResponse.errorBody()
+                ?.let { Log.e("ServerRepository", "Failed to getOrCompute photos ${it.string()}") }
+
+            DownloadResponse.UNSUCCESSFUL
         }
 
-        photosResponse.errorBody()
-            ?.let { Log.e("ServerRepository", "Failed to getOrCompute photos ${it.string()}") }
-
-        DownloadResponse.UNSUCCESSFUL
-    }
-
-    suspend fun syncFolders(fullLists: Boolean = false): Boolean = syncFoldersWithChanges(fullLists) != null
+    suspend fun syncFolders(fullLists: Boolean = false): Boolean =
+        syncFoldersWithChanges(fullLists) != null
 
     /**
      * Syncs the shared folders and reports what changed for the user (for notifications).
@@ -241,7 +264,8 @@ class ServerRepository @Inject internal constructor(
         fullLists: Boolean = false,
     ): List<SharedFolderChange>? {
         val localCursors = networkFoldersDao.getSharedFolderCursors(currentUserId)
-        val requestBody = localCursors.associate { it.id to if (fullLists) 0L else it.latestEventId }
+        val requestBody =
+            localCursors.associate { it.id to if (fullLists) 0L else it.latestEventId }
         val isFirstSync = sharedActivityStore.isFirstSync(currentUserId)
 
         val response = syncService.get().syncFolders(requestBody)
@@ -399,7 +423,9 @@ class ServerRepository @Inject internal constructor(
         if (!response.isSuccessful || changedPhotos == null) {
             Log.e(
                 "ServerRepository",
-                "Failed to change the date: code=${response.code()}, error=${response.errorBody()?.string()}"
+                "Failed to change the date: code=${response.code()}, error=${
+                    response.errorBody()?.string()
+                }"
             )
             return null
         }

@@ -29,7 +29,10 @@ data class PhotoSearchQuery(
             for (locale in listOf(Locale.ENGLISH, Locale.forLanguageTag("ro"))) {
                 for (month in Month.entries) {
                     put(month.getDisplayName(TextStyle.FULL, locale).foldForSearch(), month.value)
-                    put(month.getDisplayName(TextStyle.SHORT, locale).foldForSearch().trimEnd('.'), month.value)
+                    put(
+                        month.getDisplayName(TextStyle.SHORT, locale).foldForSearch().trimEnd('.'),
+                        month.value
+                    )
                 }
             }
         }
@@ -66,7 +69,14 @@ data class PhotoSearchQuery(
             }
 
             return PhotoSearchQuery(
-                text.joinToString(" "), year, month, monthWord, videosOnly, favoritesOnly, recentlyAdded, photoType
+                text.joinToString(" "),
+                year,
+                month,
+                monthWord,
+                videosOnly,
+                favoritesOnly,
+                recentlyAdded,
+                photoType
             )
         }
     }

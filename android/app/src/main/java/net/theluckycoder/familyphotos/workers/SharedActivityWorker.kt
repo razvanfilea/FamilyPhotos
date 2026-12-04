@@ -65,7 +65,8 @@ class SharedActivityWorker @AssistedInject constructor(
             // Re-read: the user may have opened the folder, or a sync may have added to it, meanwhile
             val activity = sharedActivityStore.read().folders
                 .firstOrNull { it.folderId == queued.folderId && it.dirty } ?: continue
-            val folderName = foldersRepository.getFolderFlow(activity.folderId).first()?.name ?: continue
+            val folderName =
+                foldersRepository.getFolderFlow(activity.folderId).first()?.name ?: continue
 
             notifier.post(activity, folderName, memberNames)
 

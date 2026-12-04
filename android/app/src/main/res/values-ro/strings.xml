@@ -20,7 +20,6 @@
     <string name="login_username_label">Nume utilizator</string>
     <string name="login_password_label">Parolă</string>
     <string name="login_button">Autentificare</string>
-    <string name="login_subtitle">Galeria ta foto self-hosted</string>
     <string name="login_tagline">Momentele familiei tale, pe propriul tău server</string>
     <string name="login_sign_in_title">Autentificare</string>
     <string name="login_loading">Se autentifică…</string>
@@ -44,7 +43,6 @@
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Schimbă locația</string>
     <string name="action_rename_folder">Redenumește folderul</string>
-    <string name="action_more">Mai mult</string>
     <string name="action_cancel">Anulează</string>
     <string name="action_next">Următorul</string>
     <string name="action_previous">Anterior</string>
@@ -186,7 +184,6 @@
     <string name="sharing_owner_everyone">Toți din familie</string>
     <string name="sharing_shared_access">Acces partajat</string>
     <string name="sharing_members">Membri</string>
-    <string name="sharing_links">Linkuri</string>
     <string name="sharing_add_members">Adaugă membri</string>
     <string name="sharing_permission_view">Doar vizualizare</string>
     <string name="sharing_permission_upload">Poate încărca</string>
@@ -255,7 +252,6 @@
     <string name="widget_memories_empty_summary">Pozele din această zi, din anii trecuți, vor apărea aici</string>
 
     <!-- Notifications -->
-    <string name="notification_missing_permission">Lipsă permisiune notificări</string>
     <string name="notification_channel_backup">Backup</string>
     <string name="notification_channel_memories">Amintiri</string>
     <plurals name="notification_memories_title">
@@ -277,16 +273,27 @@
         <item quantity="other">%1$d de poze noi în „%2$s”</item>
     </plurals>
     <string name="notification_backup_title">Se încarcă fișierele</string>
-    <string name="notification_backup_starting">Începe procesul de backup</string>
-    <string name="notification_backup_progress">S-au încărcat %1$d/%2$d poze</string>
+    <string name="notification_backup_progress" tools:ignore="PluralsCandidate">S-au încărcat %1$d/%2$d poze</string>
     <string name="notification_backup_finished">S-au încărcat pozele</string>
-    <string name="notification_backup_finished_desc">%1$d poze au fost încărcate cu succes și %2$d au eșuat</string>
-    <string name="notification_backup_finished_desc_only_success">%d poze încărcate</string>
-    <string name="notification_backup_finished_desc_only_failure">%d poze nu au putut fi încărcate</string>
+    <string name="notification_backup_finished_desc">%1$s și %2$s</string>
+    <plurals name="notification_backup_finished_desc_uploaded">
+        <item quantity="one">%d poză încărcată</item>
+        <item quantity="few">%d poze încărcate</item>
+        <item quantity="other">%d de poze încărcate</item>
+    </plurals>
+    <plurals name="notification_backup_finished_desc_failed">
+        <item quantity="one">%d poză nu a putut fi încărcată</item>
+        <item quantity="few">%d poze nu au putut fi încărcate</item>
+        <item quantity="other">%d de poze nu au putut fi încărcate</item>
+    </plurals>
+    <plurals name="notification_backup_finished_desc_failed_short">
+        <item quantity="one">%d a eșuat</item>
+        <item quantity="few">%d au eșuat</item>
+        <item quantity="other">%d au eșuat</item>
+    </plurals>
     <string name="notification_backup_fail">Nu s-au putut încărca fișierele</string>
     <string name="notification_backup_fail_cancelled">Încărcarea a fost anulată</string>
     <string name="notification_backup_fail_internet">Lipsă conexiune internet</string>
-    <string name="notification_backup_fail_io">Eroare la fișiere</string>
     <string name="notification_backup_fail_unknown">Motiv necunoscut</string>
 
     <!-- Plurals (misc) -->

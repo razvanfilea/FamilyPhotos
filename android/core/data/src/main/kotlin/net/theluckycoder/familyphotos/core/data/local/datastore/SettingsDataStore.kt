@@ -1,8 +1,8 @@
 package net.theluckycoder.familyphotos.core.data.local.datastore
 
 import android.content.Context
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -118,7 +118,8 @@ class SettingsDataStore @Inject constructor(
         settingsDataStore.edit { it[NOTIFIED_MEMORY_IDS] = ids.joinToString(",") }
     }
 
-    suspend fun getLastMemoriesDay(): Long = settingsDataStore.data.first()[LAST_MEMORIES_DAY] ?: -1L
+    suspend fun getLastMemoriesDay(): Long =
+        settingsDataStore.data.first()[LAST_MEMORIES_DAY] ?: -1L
 
     suspend fun setLastMemoriesDay(epochDay: Long) {
         settingsDataStore.edit { it[LAST_MEMORIES_DAY] = epochDay }

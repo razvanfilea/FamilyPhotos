@@ -43,7 +43,8 @@ val MEDIA_PERMISSIONS: Array<String> =
 fun Context.mediaAccess(): MediaAccess = when {
     FULL_ACCESS_PERMISSIONS.all { isGranted(it) } -> MediaAccess.Full
     Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-        isGranted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) -> MediaAccess.Partial
+            isGranted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) -> MediaAccess.Partial
+
     else -> MediaAccess.None
 }
 
@@ -64,10 +65,11 @@ fun rememberMediaAccessState(onFullAccessGranted: () -> Unit = {}): MediaAccessS
     val activity = LocalActivity.current
     val access = remember { mutableStateOf(activity?.mediaAccess() ?: MediaAccess.None) }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        access.value = activity?.mediaAccess() ?: MediaAccess.None
-        if (access.value == MediaAccess.Full) onFullAccessGranted()
-    }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            access.value = activity?.mediaAccess() ?: MediaAccess.None
+            if (access.value == MediaAccess.Full) onFullAccessGranted()
+        }
 
     LifecycleResumeEffect(activity) {
         access.value = activity?.mediaAccess() ?: MediaAccess.None
@@ -87,8 +89,18 @@ fun rememberMediaAccessState(onFullAccessGranted: () -> Unit = {}): MediaAccessS
 
 private fun Activity.canShowMediaPermissionDialog(): Boolean =
     mediaAccess() == MediaAccess.Partial ||
-        FULL_ACCESS_PERMISSIONS.any { ActivityCompat.shouldShowRequestPermissionRationale(this, it) }
+            FULL_ACCESS_PERMISSIONS.any {
+                ActivityCompat.shouldShowRequestPermissionRationale(
+                    this,
+                    it
+                )
+            }
 
 private fun Activity.openAppSettings() {
-    startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri()))
+    startActivity(
+        Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            "package:$packageName".toUri()
+        )
+    )
 }

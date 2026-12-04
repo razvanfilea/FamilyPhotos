@@ -77,7 +77,12 @@ internal interface LocalPhotosDao {
         AND (timeCreated < :beforeTime OR (timeCreated = :beforeTime AND id < :beforeId))
         ORDER BY timeCreated DESC, id DESC LIMIT :limit"""
     )
-    suspend fun getUnlinkedPhotos(inBackupFolders: Boolean, beforeTime: Long, beforeId: Long, limit: Int): List<LocalPhoto>
+    suspend fun getUnlinkedPhotos(
+        inBackupFolders: Boolean,
+        beforeTime: Long,
+        beforeId: Long,
+        limit: Int
+    ): List<LocalPhoto>
 
     /** Only to a synced network photo: [replaceAll] drops the other references anyway. */
     @Query(

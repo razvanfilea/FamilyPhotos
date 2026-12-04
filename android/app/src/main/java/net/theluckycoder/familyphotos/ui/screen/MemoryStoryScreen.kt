@@ -48,8 +48,8 @@ import net.theluckycoder.familyphotos.ui.composables.StoryTopBar
 import net.theluckycoder.familyphotos.ui.composables.memoryDateText
 import net.theluckycoder.familyphotos.ui.composables.rememberStoryPlayerState
 import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
-import net.theluckycoder.familyphotos.ui.viewmodel.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.viewmodel.MemoryStoryViewModel
+import net.theluckycoder.familyphotos.ui.viewmodel.PhotoViewerViewModel
 
 @Composable
 fun MemoryStoryScreen(
@@ -72,8 +72,16 @@ fun MemoryStoryScreen(
     }
 
     when (val current = state) {
-        is MemoryStoryViewModel.State.Found -> MemoryStory(current.memory, key, mainViewModel, photoViewerViewModel)
-        else -> Box(Modifier.fillMaxSize().background(Color.Black))
+        is MemoryStoryViewModel.State.Found -> MemoryStory(
+            current.memory,
+            key,
+            mainViewModel,
+            photoViewerViewModel
+        )
+
+        else -> Box(Modifier
+            .fillMaxSize()
+            .background(Color.Black))
     }
 }
 
@@ -136,7 +144,14 @@ private fun MemoryStory(
 private fun MemoryTitle(memory: Memory) = Column(
     Modifier
         .fillMaxWidth()
-        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.Transparent,
+                    Color.Black.copy(alpha = 0.7f)
+                )
+            )
+        )
         .navigationBarsPadding()
         .padding(start = 24.dp, end = 24.dp, top = 64.dp, bottom = 96.dp)
 ) {
@@ -178,7 +193,9 @@ private fun MemoryTopBar(
     title = {
         // The cover's title card already says it
         val showTitle = state.index > 0 || state.finished
-        Column(Modifier.weight(1f).graphicsLayer { alpha = if (showTitle) 1f else 0f }) {
+        Column(Modifier
+            .weight(1f)
+            .graphicsLayer { alpha = if (showTitle) 1f else 0f }) {
             Text(
                 pluralStringResource(R.plurals.years_ago, memory.yearsAgo, memory.yearsAgo),
                 color = Color.White,
@@ -234,7 +251,11 @@ private fun StoryEndCard(
 
         Button(onClick = onSeeAll) {
             Text(
-                pluralStringResource(R.plurals.memory_see_all, memory.allPhotos.size, memory.allPhotos.size)
+                pluralStringResource(
+                    R.plurals.memory_see_all,
+                    memory.allPhotos.size,
+                    memory.allPhotos.size
+                )
             )
         }
 

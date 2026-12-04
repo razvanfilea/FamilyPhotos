@@ -18,9 +18,11 @@ fun createBenchmarkLaunchIntent(packageName: String): Intent {
     val args = InstrumentationRegistry.getArguments()
 
     return context.packageManager.getLaunchIntentForPackage(packageName)!!.apply {
-        args.getString("benchmarkSessionCookie")?.let { putExtra(EXTRA_BENCHMARK_SESSION_COOKIE, it) }
+        args.getString("benchmarkSessionCookie")
+            ?.let { putExtra(EXTRA_BENCHMARK_SESSION_COOKIE, it) }
         args.getString("benchmarkUsername")?.let { putExtra(EXTRA_BENCHMARK_USERNAME, it) }
-        args.getString("benchmarkServerAddress")?.let { putExtra(EXTRA_BENCHMARK_SERVER_ADDRESS, it) }
+        args.getString("benchmarkServerAddress")
+            ?.let { putExtra(EXTRA_BENCHMARK_SERVER_ADDRESS, it) }
     }
 }
 
@@ -41,11 +43,12 @@ fun MacrobenchmarkScope.findPhotosGrid(): UiObject2? {
     val margin = device.displayWidth / 5
     val gridBounds = grid.visibleBounds
     val toolbarTop = device.findObject(By.res("floating_toolbar"))?.visibleBounds?.top
-    val bottomMargin = if (toolbarTop != null && toolbarTop in gridBounds.top until gridBounds.bottom) {
-        gridBounds.bottom - toolbarTop + margin / 2
-    } else {
-        margin
-    }
+    val bottomMargin =
+        if (toolbarTop != null && toolbarTop in gridBounds.top until gridBounds.bottom) {
+            gridBounds.bottom - toolbarTop + margin / 2
+        } else {
+            margin
+        }
     grid.setGestureMargins(margin, margin, margin, bottomMargin)
     return grid
 }

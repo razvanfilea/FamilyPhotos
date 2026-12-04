@@ -105,13 +105,26 @@ abstract class MemoriesWidget(
 
         val (memory, photo) = pickPhoto(memories, LocalDateTime.now()) ?: return null
         // Glance gives provideGlance a limited time: on a slow network, show the memory without its photo
-        val bitmap = withTimeoutOrNull(BITMAP_TIMEOUT) { loadBitmap(context, entryPoint.imageLoader(), photo) }
+        val bitmap = withTimeoutOrNull(BITMAP_TIMEOUT) {
+            loadBitmap(
+                context,
+                entryPoint.imageLoader(),
+                photo
+            )
+        }
         return Slide(memory.yearsAgo, memory.date, bitmap)
     }
 
-    private suspend fun loadBitmap(context: Context, imageLoader: ImageLoader, photo: NetworkPhotoThumbnail): Bitmap? {
+    private suspend fun loadBitmap(
+        context: Context,
+        imageLoader: ImageLoader,
+        photo: NetworkPhotoThumbnail
+    ): Bitmap? {
         // Previews are too small for a large widget, but the screen size doesn't exist for videos
-        val uris = if (photo.isVideo) listOf(photo.getPreviewUri()) else listOf(photo.getScreenUri(), photo.getPreviewUri())
+        val uris = if (photo.isVideo) listOf(photo.getPreviewUri()) else listOf(
+            photo.getScreenUri(),
+            photo.getPreviewUri()
+        )
         for (uri in uris) {
             try {
                 val request = ImageRequest.Builder(context)
@@ -147,13 +160,17 @@ abstract class MemoriesWidget(
         private const val IMAGE_MAX_SIZE_PX = 1200
         private val BITMAP_TIMEOUT = 25.seconds
 
-        private fun all(): List<MemoriesWidget> = listOf(PersonalMemoriesWidget(), FamilyMemoriesWidget())
+        private fun all(): List<MemoriesWidget> =
+            listOf(PersonalMemoriesWidget(), FamilyMemoriesWidget())
 
         /** Whether any memories widget, of any type, is on the home screen. */
         fun hasAny(context: Context): Boolean {
             // Null on devices without app widgets (TV, Automotive)
             val manager = AppWidgetManager.getInstance(context) ?: return false
-            return listOf(PersonalMemoriesWidgetReceiver::class.java, FamilyMemoriesWidgetReceiver::class.java)
+            return listOf(
+                PersonalMemoriesWidgetReceiver::class.java,
+                FamilyMemoriesWidgetReceiver::class.java
+            )
                 .any { manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty() }
         }
 
@@ -168,9 +185,14 @@ abstract class MemoriesWidget(
          * highlights. The same for the whole [REFRESH_HOURS] slot, so that redraws (a resize, a
          * reboot) don't change it.
          */
-        internal fun pickPhoto(memories: List<Memory>, now: LocalDateTime): Pair<Memory, NetworkPhotoThumbnail>? {
+        internal fun pickPhoto(
+            memories: List<Memory>,
+            now: LocalDateTime
+        ): Pair<Memory, NetworkPhotoThumbnail>? {
             val photos = memories.map { it to it.cover } +
-                memories.flatMap { memory -> memory.highlights.filter { it != memory.cover }.map { memory to it } }
+                    memories.flatMap { memory ->
+                        memory.highlights.filter { it != memory.cover }.map { memory to it }
+                    }
             if (photos.isEmpty()) return null
             return photos[now.hour / REFRESH_HOURS % photos.size]
         }
@@ -205,7 +227,11 @@ abstract class MemoriesWidget(
                     .padding(start = 14.dp, end = 14.dp, top = 28.dp, bottom = 12.dp)
             ) {
                 Text(
-                    context.resources.getQuantityString(R.plurals.years_ago, slide.yearsAgo, slide.yearsAgo),
+                    context.resources.getQuantityString(
+                        R.plurals.years_ago,
+                        slide.yearsAgo,
+                        slide.yearsAgo
+                    ),
                     style = TextStyle(
                         color = ColorProvider(Color.White),
                         fontSize = 16.sp,
@@ -216,7 +242,10 @@ abstract class MemoriesWidget(
                 if (LocalSize.current.height >= 100.dp) {
                     Text(
                         memoryDateText(slide.date),
-                        style = TextStyle(color = ColorProvider(Color.White.copy(alpha = 0.8f)), fontSize = 12.sp),
+                        style = TextStyle(
+                            color = ColorProvider(Color.White.copy(alpha = 0.8f)),
+                            fontSize = 12.sp
+                        ),
                         maxLines = 1,
                     )
                 }
@@ -273,7 +302,8 @@ abstract class MemoriesWidget(
     }
 }
 
-class PersonalMemoriesWidget : MemoriesWidget(PhotoType.Personal, R.string.widget_memories_personal_empty)
+class PersonalMemoriesWidget :
+    MemoriesWidget(PhotoType.Personal, R.string.widget_memories_personal_empty)
 
 class FamilyMemoriesWidget : MemoriesWidget(PhotoType.Family, R.string.widget_memories_family_empty)
 

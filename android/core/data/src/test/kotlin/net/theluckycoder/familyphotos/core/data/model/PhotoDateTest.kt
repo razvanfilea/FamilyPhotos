@@ -10,8 +10,9 @@ import java.time.ZoneId
 
 class PhotoDateTest {
 
-    private val zones = listOf("UTC", "Europe/Bucharest", "America/New_York", "Asia/Kolkata", "Pacific/Auckland")
-        .map(ZoneId::of)
+    private val zones =
+        listOf("UTC", "Europe/Bucharest", "America/New_York", "Asia/Kolkata", "Pacific/Auckland")
+            .map(ZoneId::of)
 
     @Test
     fun `a picked date and time is shown again as picked`() {

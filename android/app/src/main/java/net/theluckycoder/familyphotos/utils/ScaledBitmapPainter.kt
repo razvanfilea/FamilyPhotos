@@ -18,7 +18,8 @@ class ScaledBitmapPainter(
         get() = imageBitmapState.value?.let { it.width.toFloat() / it.height.toFloat() } ?: 1f
 
     override val intrinsicSize: Size
-        get() = imageBitmapState.value?.let { Size(it.width.toFloat(), it.height.toFloat()) } ?: Size.Unspecified
+        get() = imageBitmapState.value?.let { Size(it.width.toFloat(), it.height.toFloat()) }
+            ?: Size.Unspecified
 
     override fun DrawScope.onDraw() {
         val imageBitmap = imageBitmapState.value
@@ -27,11 +28,11 @@ class ScaledBitmapPainter(
             val srcHeight = imageBitmap.height.toFloat()
             val dstWidth = size.width
             val dstHeight = size.height
-    
+
             val scale: Float = maxOf(dstWidth / srcWidth, dstHeight / srcHeight)
             val dx = (dstWidth - srcWidth * scale) / 2f
             val dy = (dstHeight - srcHeight * scale) / 2f
-    
+
             translate(left = dx, top = dy) {
                 scale(scale = scale, pivot = androidx.compose.ui.geometry.Offset.Zero) {
                     drawImage(imageBitmap)

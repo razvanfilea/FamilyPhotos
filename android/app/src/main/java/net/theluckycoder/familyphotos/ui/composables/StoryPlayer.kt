@@ -196,6 +196,7 @@ fun StoryPlayer(
         failedInARow = 0
         goNext()
     }
+
     fun onSlideFailed() {
         if (++failedInARow >= slides.size) onClose() else goNext()
     }
@@ -284,7 +285,10 @@ fun StoryPlayer(
             )
         }
 
-        PreloadNextSlide(slides.getOrNull(state.index + 1) ?: slides.first().takeIf { loop }, sizePx)
+        PreloadNextSlide(
+            slides.getOrNull(state.index + 1) ?: slides.first().takeIf { loop },
+            sizePx
+        )
 
         slideOverlay()
 
@@ -325,7 +329,14 @@ fun StoryTopBar(
 ) = Column(
     modifier
         .fillMaxWidth()
-        .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.Black.copy(alpha = 0.6f),
+                    Color.Transparent
+                )
+            )
+        )
         .statusBarsPadding()
         .padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 16.dp)
 ) {
@@ -392,7 +403,9 @@ private fun StorySlide(
         modifier = Modifier
             .fillMaxSize()
             .blur(32.dp)
-            .graphicsLayer { alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.5f else 0.25f },
+            .graphicsLayer {
+                alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.5f else 0.25f
+            },
     )
 
     if (photo.isVideo) {
@@ -551,7 +564,14 @@ private fun StoryBottomBar(
 ) = Row(
     modifier
         .fillMaxWidth()
-        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.5f))))
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.Transparent,
+                    Color.Black.copy(alpha = 0.5f)
+                )
+            )
+        )
         .navigationBarsPadding()
         .padding(horizontal = 16.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,

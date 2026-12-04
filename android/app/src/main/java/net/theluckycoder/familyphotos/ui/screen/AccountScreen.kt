@@ -394,7 +394,11 @@ private fun StorageBreakdown(
                             .clip(CircleShape)
                             .then(
                                 if (segment.outlined) {
-                                    Modifier.border(1.dp, MaterialTheme.colorScheme.outline, CircleShape)
+                                    Modifier.border(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outline,
+                                        CircleShape
+                                    )
                                 } else {
                                     Modifier.background(segment.color)
                                 }

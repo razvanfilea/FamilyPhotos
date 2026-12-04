@@ -142,15 +142,16 @@ class FolderScreenViewModel @Inject constructor(
 
     private val _sharingRefreshTrigger = MutableStateFlow(0)
 
-    val folderShares: Flow<SharedFolderAccess> = combine(_source, _sharingRefreshTrigger) { source, _ -> source }
-        .flatMapLatest { source ->
-            if (source is FolderNav.Source.Network) {
-                flow { emit(sharingRepository.getFolderShares(source.folderId)) }
-            } else {
-                flowOf(SharedFolderAccess.EMPTY)
+    val folderShares: Flow<SharedFolderAccess> =
+        combine(_source, _sharingRefreshTrigger) { source, _ -> source }
+            .flatMapLatest { source ->
+                if (source is FolderNav.Source.Network) {
+                    flow { emit(sharingRepository.getFolderShares(source.folderId)) }
+                } else {
+                    flowOf(SharedFolderAccess.EMPTY)
+                }
             }
-        }
-        .flowOn(Dispatchers.IO)
+            .flowOn(Dispatchers.IO)
 
     fun getFolderShares(folderId: Long): Flow<SharedFolderAccess> = folderShares
 

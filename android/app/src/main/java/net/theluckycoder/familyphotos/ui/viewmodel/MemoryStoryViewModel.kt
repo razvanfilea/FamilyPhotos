@@ -22,6 +22,7 @@ class MemoryStoryViewModel @Inject constructor(
     sealed interface State {
         data object Loading : State
         data class Found(val memory: Memory) : State
+
         /** E.g. the day changed while the app was in the background. */
         data object Missing : State
     }

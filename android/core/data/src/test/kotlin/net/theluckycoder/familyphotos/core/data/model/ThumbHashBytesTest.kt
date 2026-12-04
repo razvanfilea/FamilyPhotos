@@ -16,7 +16,10 @@ class ThumbHashBytesTest {
         assertEquals(a.hashCode(), b.hashCode())
         assertNotEquals(a, ThumbHashBytes(byteArrayOf(1, 2, 4)))
         // What Paging diffing relies on
-        assertEquals(NetworkPhoto(1, null, "a", 0, thumbHash = a), NetworkPhoto(1, null, "a", 0, thumbHash = b))
+        assertEquals(
+            NetworkPhoto(1, null, "a", 0, thumbHash = a),
+            NetworkPhoto(1, null, "a", 0, thumbHash = b)
+        )
     }
 
     @Test

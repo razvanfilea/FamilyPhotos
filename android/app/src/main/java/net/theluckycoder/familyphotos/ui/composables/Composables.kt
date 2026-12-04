@@ -2,8 +2,8 @@ package net.theluckycoder.familyphotos.ui.composables
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -87,7 +87,7 @@ fun CoilPhoto(
             .data(if (!preview) photo.getUri() else photo.getPreviewUri())
             .crossfade(false)
             .apply { requestedPhotoSize?.let { size(it) } }
-            .apply { 
+            .apply {
                 if (preview) {
                     bitmapConfig(android.graphics.Bitmap.Config.RGB_565)
                 }

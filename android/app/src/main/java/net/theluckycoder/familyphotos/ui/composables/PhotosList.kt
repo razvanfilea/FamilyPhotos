@@ -3,14 +3,14 @@ package net.theluckycoder.familyphotos.ui.composables
 import android.content.res.Configuration
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.FlingBehavior
+import androidx.compose.foundation.gestures.ScrollScope
+import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.gestures.FlingBehavior
-import androidx.compose.foundation.gestures.ScrollScope
-import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -170,7 +170,8 @@ fun <T : Photo> PhotosList(
                     "month_header_${header.timeCreated}_$gridIndex"
                 } else {
                     val pagingIndex = layout.pagingIndexOf(gridIndex)
-                    val photoId = if (pagingIndex in 0 until photos.itemCount) photos.peek(pagingIndex)?.id else null
+                    val photoId =
+                        if (pagingIndex in 0 until photos.itemCount) photos.peek(pagingIndex)?.id else null
                     if (photoId != null) "photo_${photoId}_$gridIndex" else "placeholder_$gridIndex"
                 }
             }

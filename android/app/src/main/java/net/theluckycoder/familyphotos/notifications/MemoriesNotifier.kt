@@ -54,7 +54,10 @@ class MemoriesNotifier @Inject constructor(
             .putExtra(MainActivity.EXTRA_OPEN_MEMORY_PHOTO_TYPE, PhotoType.All.index)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         val contentIntent = PendingIntent.getActivity(
-            context, REQUEST_CODE, openIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            context,
+            REQUEST_CODE,
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val picture = loadPreview(cover)

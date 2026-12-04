@@ -41,7 +41,7 @@ class BaselineProfileGenerator {
             startActivityAndWait(launchIntent)
 
             waitForGalleryContent()
-            
+
             openNetworkFoldersTab()
             openFoldersSequentially(count = 3)
             openTimelineTab()

@@ -22,56 +22,60 @@ class RefreshPhotosUseCase @Inject constructor(
     // Callers (screens, workers) can overlap; two syncs at once would consume the same event delta
     private val mutex = Mutex()
 
-    suspend operator fun invoke(refreshDeviceAlbums: Boolean = true, fullResync: Boolean = false): Result =
+    suspend operator fun invoke(
+        refreshDeviceAlbums: Boolean = true,
+        fullResync: Boolean = false
+    ): Result =
         mutex.withLock { refresh(refreshDeviceAlbums, fullResync) }
 
-    private suspend fun refresh(refreshDeviceAlbums: Boolean, fullResync: Boolean): Result = coroutineScope {
-        val localPhotosJob = async(Dispatchers.IO) {
-            if (refreshDeviceAlbums) foldersRepository.updatePhoneAlbums()
-        }
+    private suspend fun refresh(refreshDeviceAlbums: Boolean, fullResync: Boolean): Result =
+        coroutineScope {
+            val localPhotosJob = async(Dispatchers.IO) {
+                if (refreshDeviceAlbums) foldersRepository.updatePhoneAlbums()
+            }
 
-        val foldersSynced = try {
-            serverRepository.syncFolders(fullLists = fullResync)
-        } catch (e: Exception) {
-            Log.e("RefreshPhotosUseCase", "Failed to sync folders: ${e.message}", e)
-            localPhotosJob.await()
-            return@coroutineScope Result.Error(e)
-        }
-
-        var response = if (fullResync) {
-            ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED
-        } else try {
-            serverRepository.downloadPartialPhotos()
-        } catch (e: Exception) {
-            Log.e("RefreshPhotosUseCase", "Failed to download partial photos: ${e.message}", e)
-            ServerRepository.DownloadResponse.UNSUCCESSFUL
-        }
-
-        if (response == ServerRepository.DownloadResponse.NOT_LOGGED_IN) {
-            localPhotosJob.await()
-            return@coroutineScope Result.NotLoggedIn
-        }
-
-        if (response == ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED || response == ServerRepository.DownloadResponse.UNSUCCESSFUL) {
-            try {
-                response = serverRepository.downloadUserPhotos()
+            val foldersSynced = try {
+                serverRepository.syncFolders(fullLists = fullResync)
             } catch (e: Exception) {
-                Log.e("RefreshPhotosUseCase", "Failed to download photos", e)
+                Log.e("RefreshPhotosUseCase", "Failed to sync folders: ${e.message}", e)
                 localPhotosJob.await()
                 return@coroutineScope Result.Error(e)
             }
+
+            var response = if (fullResync) {
+                ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED
+            } else try {
+                serverRepository.downloadPartialPhotos()
+            } catch (e: Exception) {
+                Log.e("RefreshPhotosUseCase", "Failed to download partial photos: ${e.message}", e)
+                ServerRepository.DownloadResponse.UNSUCCESSFUL
+            }
+
+            if (response == ServerRepository.DownloadResponse.NOT_LOGGED_IN) {
+                localPhotosJob.await()
+                return@coroutineScope Result.NotLoggedIn
+            }
+
+            if (response == ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED || response == ServerRepository.DownloadResponse.UNSUCCESSFUL) {
+                try {
+                    response = serverRepository.downloadUserPhotos()
+                } catch (e: Exception) {
+                    Log.e("RefreshPhotosUseCase", "Failed to download photos", e)
+                    localPhotosJob.await()
+                    return@coroutineScope Result.Error(e)
+                }
+            }
+
+            isOnlineState.value = response == ServerRepository.DownloadResponse.SUCCESSFUL
+
+            localPhotosJob.await()
+
+            if (fullResync && !(foldersSynced && response == ServerRepository.DownloadResponse.SUCCESSFUL)) {
+                Result.Error()
+            } else {
+                Result.Success
+            }
         }
-
-        isOnlineState.value = response == ServerRepository.DownloadResponse.SUCCESSFUL
-
-        localPhotosJob.await()
-
-        if (fullResync && !(foldersSynced && response == ServerRepository.DownloadResponse.SUCCESSFUL)) {
-            Result.Error()
-        } else {
-            Result.Success
-        }
-    }
 
     sealed class Result {
         object Success : Result()

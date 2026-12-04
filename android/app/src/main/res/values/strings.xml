@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- App (non-translatable) -->
     <string name="app_name" translatable="false">Family Photos</string>
     <string name="camera_name" translatable="false">Camera</string>
@@ -23,7 +23,6 @@
     <string name="login_username_label">User Name</string>
     <string name="login_password_label">Password</string>
     <string name="login_button">Login</string>
-    <string name="login_subtitle">Your self-hosted photo library</string>
     <string name="login_tagline">Your family’s moments, on your own server</string>
     <string name="login_sign_in_title">Sign in</string>
     <string name="login_loading">Logging in…</string>
@@ -47,7 +46,6 @@
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Move Photos</string>
     <string name="action_rename_folder">Rename Folder</string>
-    <string name="action_more">More</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_next">Next</string>
     <string name="action_previous">Previous</string>
@@ -186,7 +184,6 @@
     <string name="sharing_owner_everyone">Everyone in Family</string>
     <string name="sharing_shared_access">Shared access</string>
     <string name="sharing_members">Members</string>
-    <string name="sharing_links">Links</string>
     <string name="sharing_add_members">Add members</string>
     <string name="sharing_permission_view">View only</string>
     <string name="sharing_permission_upload">Can upload</string>
@@ -250,7 +247,6 @@
     <string name="widget_memories_empty_summary">Photos from this day in earlier years will show up here</string>
 
     <!-- Notifications -->
-    <string name="notification_missing_permission">Missing notification permission</string>
     <string name="notification_channel_backup">Backup</string>
     <string name="notification_channel_memories">Memories</string>
     <plurals name="notification_memories_title">
@@ -269,16 +265,24 @@
         <item quantity="other">%1$d new photos in “%2$s”</item>
     </plurals>
     <string name="notification_backup_title">Backing up files</string>
-    <string name="notification_backup_starting">Starting backup</string>
-    <string name="notification_backup_progress">Uploaded %1$d/%2$d photos</string>
+    <string name="notification_backup_progress" tools:ignore="PluralsCandidate">Uploaded %1$d/%2$d photos</string>
     <string name="notification_backup_finished">Finished uploading photos</string>
-    <string name="notification_backup_finished_desc">%1$d photos uploaded successfully and %2$d failed</string>
-    <string name="notification_backup_finished_desc_only_success">%d photos uploaded</string>
-    <string name="notification_backup_finished_desc_only_failure">%d photos failed to upload</string>
+    <string name="notification_backup_finished_desc">%1$s and %2$s</string>
+    <plurals name="notification_backup_finished_desc_uploaded">
+        <item quantity="one">%d photo uploaded</item>
+        <item quantity="other">%d photos uploaded</item>
+    </plurals>
+    <plurals name="notification_backup_finished_desc_failed">
+        <item quantity="one">%d photo failed to upload</item>
+        <item quantity="other">%d photos failed to upload</item>
+    </plurals>
+    <plurals name="notification_backup_finished_desc_failed_short">
+        <item quantity="one">%d failed</item>
+        <item quantity="other">%d failed</item>
+    </plurals>
     <string name="notification_backup_fail">Failed to back up files</string>
     <string name="notification_backup_fail_cancelled">Upload was cancelled</string>
     <string name="notification_backup_fail_internet">Missing internet connection</string>
-    <string name="notification_backup_fail_io">Error in the files</string>
     <string name="notification_backup_fail_unknown">Unknown reason</string>
 
     <!-- Plurals (misc) -->

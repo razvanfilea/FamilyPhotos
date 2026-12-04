@@ -3,15 +3,14 @@ package net.theluckycoder.familyphotos.ui
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -91,6 +90,7 @@ import net.theluckycoder.familyphotos.utils.MEDIA_PERMISSIONS
 import net.theluckycoder.familyphotos.utils.MediaAccess
 import net.theluckycoder.familyphotos.utils.mediaAccess
 import javax.inject.Inject
+import android.graphics.Color as AndroidColor
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -163,7 +163,12 @@ class MainActivity : ComponentActivity() {
 
         val yearsAgo = intent.getIntExtra(EXTRA_OPEN_MEMORY_YEARS_AGO, -1)
         // Notifications posted before the type extra existed were all for PhotoType.All
-        val photoType = PhotoType.entries.find { it.index == intent.getIntExtra(EXTRA_OPEN_MEMORY_PHOTO_TYPE, PhotoType.All.index) }
+        val photoType = PhotoType.entries.find {
+            it.index == intent.getIntExtra(
+                EXTRA_OPEN_MEMORY_PHOTO_TYPE,
+                PhotoType.All.index
+            )
+        }
         if (yearsAgo != -1 && photoType != null) {
             intent.removeExtra(EXTRA_OPEN_MEMORY_YEARS_AGO)
             intent.removeExtra(EXTRA_OPEN_MEMORY_PHOTO_TYPE)
@@ -236,8 +241,9 @@ class MainActivity : ComponentActivity() {
                         if (requestedFolder == null) return@LaunchedEffect
                         folderToOpen.value = null
                         // Only the id: a folder opened from the list also carries its photo count
-                        val alreadyOpen = ((backStack.lastOrNull() as? FolderNav)?.source as? FolderNav.Source.Network)
-                            ?.folderId == requestedFolder.folderId
+                        val alreadyOpen =
+                            ((backStack.lastOrNull() as? FolderNav)?.source as? FolderNav.Source.Network)
+                                ?.folderId == requestedFolder.folderId
                         if (!alreadyOpen) backStack.add(FolderNav(requestedFolder))
                     }
 
@@ -296,7 +302,10 @@ class MainActivity : ComponentActivity() {
         if (mediaAccess() != MediaAccess.None) return
 
         val otherPermissions = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-            arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION, Manifest.permission.POST_NOTIFICATIONS)
+            arrayOf(
+                Manifest.permission.ACCESS_MEDIA_LOCATION,
+                Manifest.permission.POST_NOTIFICATIONS
+            )
         else
             arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION)
 
@@ -409,7 +418,10 @@ private fun Content(
             mainViewModel.installUpdate.collect { intent ->
                 if (!context.packageManager.canRequestPackageInstalls()) {
                     unknownSourcesLauncher.launch(
-                        Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
+                        Intent(
+                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            "package:${context.packageName}".toUri()
+                        )
                     )
                     return@collect
                 }

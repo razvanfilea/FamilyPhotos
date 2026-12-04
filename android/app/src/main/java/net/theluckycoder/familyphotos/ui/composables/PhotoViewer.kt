@@ -24,8 +24,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
@@ -88,9 +88,10 @@ fun <T : Photo> PhotosViewer(
         pageCount = { lazyPagingItems.itemCount }
     )
 
-    val currentPhoto = if (lazyPagingItems.itemCount > 0 && pagerState.currentPage < lazyPagingItems.itemCount) {
-        lazyPagingItems.peek(pagerState.currentPage)
-    } else null
+    val currentPhoto =
+        if (lazyPagingItems.itemCount > 0 && pagerState.currentPage < lazyPagingItems.itemCount) {
+            lazyPagingItems.peek(pagerState.currentPage)
+        } else null
 
     val fullNetworkPhoto by remember(currentPhoto?.id) {
         val photoId = currentPhoto?.id
@@ -117,9 +118,9 @@ fun <T : Photo> PhotosViewer(
         HorizontalPager(
             modifier = Modifier.testTag("photo_viewer_pager"),
             state = pagerState,
-            key = { index -> 
+            key = { index ->
                 if (index < lazyPagingItems.itemCount) {
-                    lazyPagingItems.peek(index)?.id ?: index 
+                    lazyPagingItems.peek(index)?.id ?: index
                 } else {
                     index
                 }

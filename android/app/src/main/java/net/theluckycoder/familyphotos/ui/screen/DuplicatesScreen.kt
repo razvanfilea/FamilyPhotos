@@ -454,7 +454,12 @@ private fun ChoiceCard(
     val colors = MaterialTheme.colorScheme
     val highlighted = selected && selectable
     val cardModifier = if (selectable) {
-        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
+        Modifier.selectable(
+            selected = selected,
+            enabled = enabled,
+            role = Role.RadioButton,
+            onClick = onClick
+        )
     } else {
         Modifier
     }

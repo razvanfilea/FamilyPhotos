@@ -35,7 +35,8 @@ fun ChangeDateDialog(
     val date = pickedDate
     if (date == null) {
         val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = initial.toLocalDate().atStartOfDay().toInstant(ZoneOffset.UTC)
+            initialSelectedDateMillis = initial.toLocalDate().atStartOfDay()
+                .toInstant(ZoneOffset.UTC)
                 .toEpochMilli(),
             selectableDates = PastDates,
         )
@@ -46,7 +47,8 @@ fun ChangeDateDialog(
                     enabled = dateState.selectedDateMillis != null,
                     onClick = {
                         dateState.selectedDateMillis?.let { millis ->
-                            pickedDate = Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate()
+                            pickedDate =
+                                Instant.ofEpochMilli(millis).atOffset(ZoneOffset.UTC).toLocalDate()
                         }
                     },
                 ) { Text(stringResource(R.string.action_next)) }
@@ -85,7 +87,8 @@ fun ChangeDateDialog(
 
 private object PastDates : SelectableDates {
     override fun isSelectableDate(utcTimeMillis: Long): Boolean =
-        Instant.ofEpochMilli(utcTimeMillis).atOffset(ZoneOffset.UTC).toLocalDate() <= LocalDate.now()
+        Instant.ofEpochMilli(utcTimeMillis).atOffset(ZoneOffset.UTC)
+            .toLocalDate() <= LocalDate.now()
 
     override fun isSelectableYear(year: Int): Boolean = year <= LocalDate.now().year
 }

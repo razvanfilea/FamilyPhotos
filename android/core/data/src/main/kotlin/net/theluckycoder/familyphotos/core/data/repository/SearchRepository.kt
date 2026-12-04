@@ -23,27 +23,54 @@ class SearchRepository @Inject internal constructor(
 
     private val currentUserId: String get() = userDataStore.user.value?.userId ?: ""
 
-    fun searchPhotosPaged(query: PhotoSearchQuery): PagingSource<Int, NetworkPhotoThumbnail> = with(query) {
-        networkPhotosDao.searchPhotosPaged(
-            text.toContainsGlob(), year, year?.toString()?.toContainsGlob(), month, monthWord?.toContainsGlob(),
-            videosOnly, favoritesOnly, photoType, currentUserId, VIDEO_EXTENSIONS,
-            recentlyAdded, limit(),
-        )
-    }
+    fun searchPhotosPaged(query: PhotoSearchQuery): PagingSource<Int, NetworkPhotoThumbnail> =
+        with(query) {
+            networkPhotosDao.searchPhotosPaged(
+                text.toContainsGlob(),
+                year,
+                year?.toString()?.toContainsGlob(),
+                month,
+                monthWord?.toContainsGlob(),
+                videosOnly,
+                favoritesOnly,
+                photoType,
+                currentUserId,
+                VIDEO_EXTENSIONS,
+                recentlyAdded,
+                limit(),
+            )
+        }
 
     /** Recently added photos are sorted by upload, so they aren't grouped by month. */
     fun searchCount(query: PhotoSearchQuery): Flow<Int> = with(query) {
         networkPhotosDao.searchCount(
-            text.toContainsGlob(), year, year?.toString()?.toContainsGlob(), month, monthWord?.toContainsGlob(),
-            videosOnly, favoritesOnly, photoType, currentUserId, VIDEO_EXTENSIONS,
-            recentlyAdded, limit(),
+            text.toContainsGlob(),
+            year,
+            year?.toString()?.toContainsGlob(),
+            month,
+            monthWord?.toContainsGlob(),
+            videosOnly,
+            favoritesOnly,
+            photoType,
+            currentUserId,
+            VIDEO_EXTENSIONS,
+            recentlyAdded,
+            limit(),
         )
     }
 
     fun searchMonthSummaries(query: PhotoSearchQuery): Flow<List<MonthSummary>> = with(query) {
         networkPhotosDao.searchMonthSummaries(
-            text.toContainsGlob(), year, year?.toString()?.toContainsGlob(), month, monthWord?.toContainsGlob(),
-            videosOnly, favoritesOnly, photoType, currentUserId, VIDEO_EXTENSIONS,
+            text.toContainsGlob(),
+            year,
+            year?.toString()?.toContainsGlob(),
+            month,
+            monthWord?.toContainsGlob(),
+            videosOnly,
+            favoritesOnly,
+            photoType,
+            currentUserId,
+            VIDEO_EXTENSIONS,
         )
     }
 
@@ -51,9 +78,18 @@ class SearchRepository @Inject internal constructor(
         if (text.isEmpty() && year == null && month == null) return flowOf(emptyList())
 
         val folderIds = networkPhotosDao.searchFolderIds(
-            text.toContainsGlob(), year, year?.toString()?.toContainsGlob(), month, monthWord?.toContainsGlob(),
-            videosOnly, favoritesOnly, photoType, currentUserId, VIDEO_EXTENSIONS,
-            recentlyAdded, limit(),
+            text.toContainsGlob(),
+            year,
+            year?.toString()?.toContainsGlob(),
+            month,
+            monthWord?.toContainsGlob(),
+            videosOnly,
+            favoritesOnly,
+            photoType,
+            currentUserId,
+            VIDEO_EXTENSIONS,
+            recentlyAdded,
+            limit(),
         )
         return combine(
             foldersRepository.networkFoldersFlow(photoType, FolderSortOrder.DATE_DESC),

@@ -36,7 +36,10 @@ class SlideshowViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             _photos.value = when (source) {
                 is SlideshowNav.Source.Folder -> when (val folder = source.folder) {
-                    is FolderNav.Source.Network -> foldersRepository.allNetworkPhotosFromFolder(folder.folderId)
+                    is FolderNav.Source.Network -> foldersRepository.allNetworkPhotosFromFolder(
+                        folder.folderId
+                    )
+
                     is FolderNav.Source.Local -> foldersRepository.allLocalPhotosFromFolder(folder.name)
                     FolderNav.Source.Favorites -> photosRepository.getFavoritePhotos()
                 }

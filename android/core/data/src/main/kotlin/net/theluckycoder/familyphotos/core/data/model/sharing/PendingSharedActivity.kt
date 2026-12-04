@@ -50,5 +50,6 @@ data class PendingSharedActivity(
     )
 
     private fun mergeAdded(a: List<PhotosAddedBy>, b: List<PhotosAddedBy>): List<PhotosAddedBy> =
-        (a + b).groupBy { it.userId }.map { (userId, items) -> PhotosAddedBy(userId, items.sumOf { it.count }) }
+        (a + b).groupBy { it.userId }
+            .map { (userId, items) -> PhotosAddedBy(userId, items.sumOf { it.count }) }
 }

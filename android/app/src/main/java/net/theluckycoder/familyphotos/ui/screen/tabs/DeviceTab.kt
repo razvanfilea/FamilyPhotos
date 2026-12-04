@@ -91,7 +91,8 @@ private fun BackupStatusCard(
 ) = Card(modifier = modifier.fillMaxWidth()) {
     val running = status.running
     val needsAccess = !hasFullMediaAccess && running == null
-    val isOff = status.folders.isEmpty() && running == null && status.waitingCount == 0 && status.failedCount == 0
+    val isOff =
+        status.folders.isEmpty() && running == null && status.waitingCount == 0 && status.failedCount == 0
 
     val icon = when {
         needsAccess -> R.drawable.ic_error_outline
@@ -109,10 +110,21 @@ private fun BackupStatusCard(
             (running.done + 1).coerceAtMost(running.total),
             running.total
         )
+
         status.failedCount > 0 ->
-            pluralStringResource(R.plurals.backup_photos_failed, status.failedCount, status.failedCount)
+            pluralStringResource(
+                R.plurals.backup_photos_failed,
+                status.failedCount,
+                status.failedCount
+            )
+
         status.waitingCount > 0 ->
-            pluralStringResource(R.plurals.backup_photos_waiting, status.waitingCount, status.waitingCount)
+            pluralStringResource(
+                R.plurals.backup_photos_waiting,
+                status.waitingCount,
+                status.waitingCount
+            )
+
         else -> stringResource(R.string.backup_all_done)
     }
     val details = buildList {
@@ -207,8 +219,15 @@ private fun nextRunText(nextRun: BackupStatus.NextRun): String {
     if (nextRun.timeMillis <= System.currentTimeMillis()) {
         return stringResource(if (nextRun.wifiOnly) R.string.backup_next_soon_wifi else R.string.backup_next_soon)
     }
-    val time = DateUtils.formatDateTime(LocalContext.current, nextRun.timeMillis, DateUtils.FORMAT_SHOW_TIME)
-    return stringResource(if (nextRun.wifiOnly) R.string.backup_next_at_wifi else R.string.backup_next_at, time)
+    val time = DateUtils.formatDateTime(
+        LocalContext.current,
+        nextRun.timeMillis,
+        DateUtils.FORMAT_SHOW_TIME
+    )
+    return stringResource(
+        if (nextRun.wifiOnly) R.string.backup_next_at_wifi else R.string.backup_next_at,
+        time
+    )
 }
 
 @Composable

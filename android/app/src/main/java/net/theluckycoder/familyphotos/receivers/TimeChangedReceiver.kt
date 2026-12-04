@@ -39,7 +39,10 @@ class TimeChangedReceiver : BroadcastReceiver() {
                 if (MemoriesWidget.hasAny(context)) {
                     // Now, not at the next slot: a new day may have started. Replacing the worker
                     // also moves its next slots to the new clock.
-                    workManager.enqueueMemoriesWidgetWorker(ExistingWorkPolicy.REPLACE, immediately = true)
+                    workManager.enqueueMemoriesWidgetWorker(
+                        ExistingWorkPolicy.REPLACE,
+                        immediately = true
+                    )
                 }
             } finally {
                 pendingResult.finish()

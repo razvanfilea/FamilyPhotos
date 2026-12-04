@@ -20,7 +20,9 @@ class ThumbHashBytes(val bytes: ByteArray) {
     private val hash = bytes.contentHashCode()
 
     override fun equals(other: Any?): Boolean =
-        this === other || (other is ThumbHashBytes && hash == other.hash && bytes.contentEquals(other.bytes))
+        this === other || (other is ThumbHashBytes && hash == other.hash && bytes.contentEquals(
+            other.bytes
+        ))
 
     override fun hashCode(): Int = hash
 

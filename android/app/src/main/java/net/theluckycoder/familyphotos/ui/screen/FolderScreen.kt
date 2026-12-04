@@ -1,6 +1,7 @@
 package net.theluckycoder.familyphotos.ui.screen
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -27,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,9 +58,6 @@ import net.theluckycoder.familyphotos.ui.FolderNav
 import net.theluckycoder.familyphotos.ui.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.PhotoViewerFlowNav
 import net.theluckycoder.familyphotos.ui.SlideshowNav
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.runtime.mutableStateSetOf
 import net.theluckycoder.familyphotos.ui.composables.FolderNameDialog
 import net.theluckycoder.familyphotos.ui.composables.PhotoUtilitiesActions
 import net.theluckycoder.familyphotos.ui.composables.PhotosList
@@ -87,7 +87,9 @@ fun FolderScreen(
             if (source is FolderNav.Source.Network) {
                 UploadButton(
                     onClick = { showLocalPhotoPicker = true },
-                    modifier = Modifier.onSizeChanged { fabHeight = with(density) { it.height.toDp() } },
+                    modifier = Modifier.onSizeChanged {
+                        fabHeight = with(density) { it.height.toDp() }
+                    },
                 )
             }
         }
@@ -128,7 +130,7 @@ fun FolderScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     bottom = contentPadding.calculateBottomPadding() +
-                        if (fabHeight > 0.dp) fabHeight + 16.dp else 0.dp
+                            if (fabHeight > 0.dp) fabHeight + 16.dp else 0.dp
                 ),
                 openPhoto = { index, _ ->
                     val viewerSource = when (source) {
@@ -157,7 +159,12 @@ fun FolderScreen(
                             .collectAsState(false)
 
                         val mediaAccess = rememberMediaAccessState(
-                            onFullAccessGranted = { folderScreenViewModel.backupLocalFolder(source.name, true) }
+                            onFullAccessGranted = {
+                                folderScreenViewModel.backupLocalFolder(
+                                    source.name,
+                                    true
+                                )
+                            }
                         )
 
                         LocalFolderBackupCard(

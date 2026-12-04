@@ -7,7 +7,6 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.sharing.PendingSharedActivity
@@ -34,10 +33,12 @@ class SharedActivityStore @Inject constructor(
 
     internal suspend fun isFirstSync(userId: String) = read().syncedUserId != userId
 
-    internal suspend fun recordSync(userId: String, changes: List<SharedFolderChange>) = update { current ->
-        val base = if (current.syncedUserId == userId) current else PendingSharedActivity(userId)
-        base.merge(changes)
-    }
+    internal suspend fun recordSync(userId: String, changes: List<SharedFolderChange>) =
+        update { current ->
+            val base =
+                if (current.syncedUserId == userId) current else PendingSharedActivity(userId)
+            base.merge(changes)
+        }
 
     suspend fun update(transform: (PendingSharedActivity) -> PendingSharedActivity) {
         dataStore.edit { prefs ->

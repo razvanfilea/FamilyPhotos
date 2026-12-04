@@ -100,7 +100,11 @@ class BackupAndUploadWorker @AssistedInject constructor(
 
                 setForegroundSafe(
                     createForegroundInfo(
-                        applicationContext.getString(R.string.notification_backup_progress, successCount, total),
+                        applicationContext.getString(
+                            R.string.notification_backup_progress,
+                            successCount,
+                            total
+                        ),
                         0
                     )
                 )
@@ -313,22 +317,30 @@ class BackupAndUploadWorker @AssistedInject constructor(
         val ctx = applicationContext
         val title = ctx.getString(R.string.notification_backup_finished)
 
+        val res = ctx.resources
+        val uploaded = res.getQuantityString(
+            R.plurals.notification_backup_finished_desc_uploaded,
+            successfulCount,
+            successfulCount
+        )
         val content = when {
             successfulCount == 0 && failedCount == 0 -> return // Nothing to notify
-            successfulCount == 0 -> ctx.getString(
-                R.string.notification_backup_finished_desc_only_failure,
+            successfulCount == 0 -> res.getQuantityString(
+                R.plurals.notification_backup_finished_desc_failed,
+                failedCount,
                 failedCount
             )
 
-            failedCount == 0 -> ctx.getString(
-                R.string.notification_backup_finished_desc_only_success,
-                successfulCount
-            )
+            failedCount == 0 -> uploaded
 
             else -> ctx.getString(
                 R.string.notification_backup_finished_desc,
-                successfulCount,
-                failedCount
+                uploaded,
+                res.getQuantityString(
+                    R.plurals.notification_backup_finished_desc_failed_short,
+                    failedCount,
+                    failedCount
+                )
             )
         }
 
@@ -352,7 +364,10 @@ class BackupAndUploadWorker @AssistedInject constructor(
         val intent = Intent(ctx, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_OPEN_BACKUP_STATUS, true)
         return PendingIntent.getActivity(
-            ctx, OPEN_BACKUP_STATUS_REQUEST_CODE, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ctx,
+            OPEN_BACKUP_STATUS_REQUEST_CODE,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 

@@ -135,8 +135,10 @@ class AppUpdateRepository @Inject internal constructor(
         return when {
             info.packageName != context.packageName ->
                 "package ${info.packageName}, expected ${context.packageName}"
+
             info.longVersionCode < versionCode ->
                 "versionCode ${info.longVersionCode}, but the server announced $versionCode"
+
             else -> null
         }
     }

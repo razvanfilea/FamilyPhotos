@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Shown in the widget picker: a memory without its photo. Inflated by the launcher, without
+<?xml version="1.0" encoding="utf-8"?><!-- Shown in the widget picker: a memory without its photo. Inflated by the launcher, without
      AppCompat, so app:tint wouldn't work. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"

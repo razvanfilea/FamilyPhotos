@@ -49,14 +49,23 @@ class MemoriesBuilderTest {
 
     @Test
     fun `leap day matches Feb 28th in other years`() {
-        assertEquals(2, MemoriesBuilder.yearsAgo(LocalDate.of(2024, 2, 29), LocalDate.of(2026, 3, 3)))
+        assertEquals(
+            2,
+            MemoriesBuilder.yearsAgo(LocalDate.of(2024, 2, 29), LocalDate.of(2026, 3, 3))
+        )
         assertNull(MemoriesBuilder.yearsAgo(LocalDate.of(2024, 2, 29), LocalDate.of(2026, 3, 4)))
     }
 
     @Test
     fun `leap day matches Feb 28th in leap years too`() {
-        assertEquals(8, MemoriesBuilder.yearsAgo(LocalDate.of(2020, 2, 29), LocalDate.of(2028, 2, 25)))
-        assertEquals(8, MemoriesBuilder.yearsAgo(LocalDate.of(2020, 2, 29), LocalDate.of(2028, 3, 2)))
+        assertEquals(
+            8,
+            MemoriesBuilder.yearsAgo(LocalDate.of(2020, 2, 29), LocalDate.of(2028, 2, 25))
+        )
+        assertEquals(
+            8,
+            MemoriesBuilder.yearsAgo(LocalDate.of(2020, 2, 29), LocalDate.of(2028, 3, 2))
+        )
         assertNull(MemoriesBuilder.yearsAgo(LocalDate.of(2020, 2, 29), LocalDate.of(2028, 3, 3)))
     }
 
@@ -126,7 +135,8 @@ class MemoriesBuilderTest {
         val favorite = candidate(base.plusHours(2), fileSize = 1_000, isFavorite = true)
         val last = candidate(base.plusHours(3))
 
-        val memory = MemoriesBuilder.build(listOf(last, plain, video, favorite), today, zone).single()
+        val memory =
+            MemoriesBuilder.build(listOf(last, plain, video, favorite), today, zone).single()
 
         assertEquals(favorite.photo, memory.cover)
         assertEquals(listOf(favorite, video, plain, last).map { it.photo }, memory.highlights)

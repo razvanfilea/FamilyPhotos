@@ -28,9 +28,13 @@ android {
         testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
 
         // Pass benchmark credentials if available
-        benchmarkSessionCookie?.let { testInstrumentationRunnerArguments["benchmarkSessionCookie"] = it }
+        benchmarkSessionCookie?.let {
+            testInstrumentationRunnerArguments["benchmarkSessionCookie"] = it
+        }
         benchmarkUsername?.let { testInstrumentationRunnerArguments["benchmarkUsername"] = it }
-        benchmarkServerAddress?.let { testInstrumentationRunnerArguments["benchmarkServerAddress"] = it }
+        benchmarkServerAddress?.let {
+            testInstrumentationRunnerArguments["benchmarkServerAddress"] = it
+        }
     }
 
     targetProjectPath = ":app"

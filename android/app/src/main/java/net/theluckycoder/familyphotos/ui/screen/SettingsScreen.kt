@@ -143,7 +143,8 @@ private fun NotifyMemoriesItem(viewModel: SettingsViewModel) {
 @Composable
 private fun CacheSizeItem(viewModel: SettingsViewModel) {
     val cacheSizeMb by viewModel.cacheSizeMb.collectAsStateWithLifecycle()
-    val sliderState = remember(cacheSizeMb) { SliderState(cacheSizeMb.toFloat(), trackRange = 512f..4096f) }
+    val sliderState =
+        remember(cacheSizeMb) { SliderState(cacheSizeMb.toFloat(), trackRange = 512f..4096f) }
     val sliderValue = sliderState.value.roundToInt()
     val context = LocalContext.current
     val formattedSize = remember(sliderValue) {

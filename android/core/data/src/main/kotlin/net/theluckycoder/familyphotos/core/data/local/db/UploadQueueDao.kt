@@ -43,7 +43,10 @@ internal interface UploadQueueDao {
     suspend fun insertSharedFiles(files: List<SharedUploadFile>)
 
     @Transaction
-    suspend fun insertSharedUploads(files: List<SharedUploadFile>, entries: List<UploadQueueEntry>) {
+    suspend fun insertSharedUploads(
+        files: List<SharedUploadFile>,
+        entries: List<UploadQueueEntry>
+    ) {
         insertSharedFiles(files)
         insertAll(entries)
     }

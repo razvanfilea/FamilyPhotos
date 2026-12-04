@@ -120,7 +120,8 @@ fun BoxScope.MonthScrollIndicator(
 
             val search = cumulative.binarySearch(index)
             val month = (if (search >= 0) search else -(search + 1) - 1).coerceIn(0, monthCount - 1)
-            val within = (index - cumulative[month]).toFloat() / (cumulative[month + 1] - cumulative[month])
+            val within =
+                (index - cumulative[month]).toFloat() / (cumulative[month + 1] - cumulative[month])
             (month + within) / monthCount
         }
     }

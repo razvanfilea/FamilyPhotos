@@ -16,7 +16,9 @@ class SharedFolderChangeDetectorTest {
         alreadyInFolder: Map<Long, Set<Long>> = emptyMap(),
     ) = SharedFolderChangeDetector.detect(me, isFirstSync, known, alreadyInFolder, folders)
 
-    private fun added(id: Long, folderId: Long? = null) = PhotoEvent(id, present = true, folderId = folderId)
+    private fun added(id: Long, folderId: Long? = null) =
+        PhotoEvent(id, present = true, folderId = folderId)
+
     private fun removed(id: Long) = PhotoEvent(id, present = false)
 
     private fun delta(
@@ -68,16 +70,19 @@ class SharedFolderChangeDetectorTest {
         // Own uploads (inserted before the sync sees their event) and metadata updates of known photos
         val entered = listOf(added(10), added(11), added(12))
 
-        val result = detect(listOf(delta(entered = entered)), alreadyInFolder = mapOf(1L to setOf(10L, 11L)))
+        val result =
+            detect(listOf(delta(entered = entered)), alreadyInFolder = mapOf(1L to setOf(10L, 11L)))
 
         assertEquals(1, result.single().addedCount)
     }
 
     @Test
     fun `others' uploads into own folders are detected`() {
-        val events = listOf(added(10, folderId = 5L), added(11, folderId = 5L), added(12, folderId = 6L))
+        val events =
+            listOf(added(10, folderId = 5L), added(11, folderId = 5L), added(12, folderId = 6L))
 
-        val result = SharedFolderChangeDetector.detectInOwnFolders(me, setOf(5L, 6L), emptySet(), events)
+        val result =
+            SharedFolderChangeDetector.detectInOwnFolders(me, setOf(5L, 6L), emptySet(), events)
 
         assertEquals(
             setOf(
@@ -97,7 +102,10 @@ class SharedFolderChangeDetectorTest {
             added(13, folderId = 5L), removed(13), // added then removed
         )
 
-        assertTrue(SharedFolderChangeDetector.detectInOwnFolders(me, setOf(5L), setOf(10L), events).isEmpty())
+        assertTrue(
+            SharedFolderChangeDetector.detectInOwnFolders(me, setOf(5L), setOf(10L), events)
+                .isEmpty()
+        )
     }
 
     @Test

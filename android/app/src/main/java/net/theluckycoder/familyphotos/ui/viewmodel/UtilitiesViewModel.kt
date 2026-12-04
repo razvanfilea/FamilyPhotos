@@ -88,7 +88,12 @@ class UtilitiesViewModel @Inject constructor(
     /** Moves the photos to the trash, or restores them, in one request. */
     suspend fun trashPhotos(photoIds: List<Long>, trash: Boolean = true): Boolean {
         val success = try {
-            withContext(Dispatchers.IO) { serverRepository.trashNetworkPhoto(photoIds.toLongArray(), trash) }
+            withContext(Dispatchers.IO) {
+                serverRepository.trashNetworkPhoto(
+                    photoIds.toLongArray(),
+                    trash
+                )
+            }
         } catch (e: IOException) {
             Log.e(TAG, "Failed to trash photos ($trash)", e)
             false

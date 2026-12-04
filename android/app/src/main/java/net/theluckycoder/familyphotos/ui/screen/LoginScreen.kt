@@ -8,8 +8,6 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,12 +17,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
@@ -33,6 +31,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -45,10 +45,10 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.SecureTextField
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -125,7 +125,8 @@ fun LoginScreen(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    val isFormValid = serverAddress.isNotBlank() && userName.isNotBlank() && password.text.isNotBlank()
+    val isFormValid =
+        serverAddress.isNotBlank() && userName.isNotBlank() && password.text.isNotBlank()
 
     LaunchedEffect(password) {
         snapshotFlow { password.text.toString() }.drop(1).collect { errorMessage = null }
@@ -321,7 +322,10 @@ private fun WideLayout(form: LoginFormState, actions: LoginActions) = Row(
 }
 
 @Composable
-private fun LoginBrand(titleStyle: androidx.compose.ui.text.TextStyle, modifier: Modifier = Modifier) = Column(
+private fun LoginBrand(
+    titleStyle: androidx.compose.ui.text.TextStyle,
+    modifier: Modifier = Modifier
+) = Column(
     modifier = modifier,
     horizontalAlignment = Alignment.Start
 ) {
@@ -427,7 +431,10 @@ private fun PhotoMosaic(fade: MosaicFade, modifier: Modifier = Modifier) {
         val step = tileWidth + gap
 
         val phase = drift?.value ?: 0f
-        val sway = if (drift != null) Offset(sin(phase) * 14.dp.toPx(), cos(phase) * 10.dp.toPx()) else Offset.Zero
+        val sway = if (drift != null) Offset(
+            sin(phase) * 14.dp.toPx(),
+            cos(phase) * 10.dp.toPx()
+        ) else Offset.Zero
 
         translate(sway.x, sway.y) {
             val columns = ceil(size.width / step).toInt() + 2
@@ -453,6 +460,7 @@ private fun PhotoMosaic(fade: MosaicFade, modifier: Modifier = Modifier) {
             MosaicFade.Bottom -> Brush.verticalGradient(
                 0.35f to Color.Transparent, 1f to background, startY = 0f, endY = size.height
             )
+
             MosaicFade.End -> Brush.horizontalGradient(
                 0.55f to Color.Transparent, 1f to background, startX = 0f, endX = size.width
             )
@@ -465,7 +473,11 @@ private fun PhotoMosaic(fade: MosaicFade, modifier: Modifier = Modifier) {
 private fun rememberDrift(): State<Float>? {
     val context = LocalContext.current
     val animationsEnabled = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f
+        ) != 0f
     }
     if (!animationsEnabled || LocalInspectionMode.current) return null
 

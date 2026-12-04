@@ -40,13 +40,15 @@ class SearchViewModel @Inject constructor(
 ) : ViewModel() {
 
     @OptIn(SavedStateHandleSaveableApi::class)
-    val textState: TextFieldState = savedStateHandle.saveable(KEY_TEXT, saver = TextFieldState.Saver) {
-        TextFieldState()
-    }
+    val textState: TextFieldState =
+        savedStateHandle.saveable(KEY_TEXT, saver = TextFieldState.Saver) {
+            TextFieldState()
+        }
     val videosOnly: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_VIDEOS_ONLY, false)
     val favoritesOnly: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_FAVORITES_ONLY, false)
     val recentlyAdded: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_RECENTLY_ADDED, false)
-    val photoType: StateFlow<PhotoType> = savedStateHandle.getStateFlow(KEY_PHOTO_TYPE, PhotoType.All)
+    val photoType: StateFlow<PhotoType> =
+        savedStateHandle.getStateFlow(KEY_PHOTO_TYPE, PhotoType.All)
 
     val gridState = MutableStateFlow(LazyGridState())
 

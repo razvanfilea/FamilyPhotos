@@ -12,11 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.calculateEndPadding
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -82,16 +81,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.FolderSortOrder
+import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.Photo
 import net.theluckycoder.familyphotos.core.data.model.PhotoFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
-import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.core.data.utils.removeDiacritics
-
-import androidx.compose.foundation.layout.PaddingValues
-import net.theluckycoder.familyphotos.core.data.model.LocalFolder
+import net.theluckycoder.familyphotos.ui.LocalSettingsDataStore
 
 @Composable
 fun <T : PhotoFolder> FoldersGridList(
@@ -126,7 +123,9 @@ fun <T : PhotoFolder> FoldersGridList(
     LazyVerticalGrid(
         state = gridState,
         columns = GridCells.Fixed(columnCount),
-        modifier = Modifier.fillMaxSize().consumeWindowInsets(contentPadding),
+        modifier = Modifier
+            .fillMaxSize()
+            .consumeWindowInsets(contentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         contentPadding = contentPadding,
     ) {
