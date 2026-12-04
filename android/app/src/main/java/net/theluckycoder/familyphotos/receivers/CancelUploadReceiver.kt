@@ -9,7 +9,6 @@ import androidx.work.WorkManager
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.workers.cancelBackupRun
@@ -34,7 +33,7 @@ class CancelUploadReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 WorkManager.getInstance(context)
-                    .cancelBackupRun(workId, settingsStore.backupOverMobileData.first())
+                    .cancelBackupRun(workId, settingsStore)
             } finally {
                 pendingResult.finish()
             }

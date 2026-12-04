@@ -7,11 +7,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -37,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -78,14 +80,13 @@ import net.theluckycoder.familyphotos.ui.viewmodel.SearchViewModel
 fun SearchScreen(
     mainViewModel: MainViewModel,
     viewModel: SearchViewModel = viewModel(),
-) {
+) = Box(Modifier.fillMaxSize()) {
     val backStack = LocalNavBackStack.current
     val focusRequester = remember { FocusRequester() }
     val textState = viewModel.textState
     val query by viewModel.query.collectAsState()
     val videosOnly by viewModel.videosOnly.collectAsState()
     val favoritesOnly by viewModel.favoritesOnly.collectAsState()
-    val recentlyAdded by viewModel.recentlyAdded.collectAsState()
     val photoType by viewModel.photoType.collectAsState()
     val selectedPhotoIds = remember { mutableStateSetOf<Long>() }
 
@@ -99,164 +100,152 @@ fun SearchScreen(
 
     LaunchedEffect(query) { selectedPhotoIds.clear() }
 
-    Box(Modifier.fillMaxSize()) {
-        Scaffold(
-            topBar = {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
+    Scaffold(
+        topBar = {
+            FiltersRow(
+                photoType = photoType,
+                videosOnly = videosOnly,
+                favoritesOnly = favoritesOnly,
+                onPhotoTypeChange = viewModel::setPhotoType,
+                onVideosOnlyChange = viewModel::setVideosOnly,
+                onFavoritesOnlyChange = viewModel::setFavoritesOnly,
+            )
+        },
+        bottomBar = {
+            Box(
+                Modifier
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 16.dp)
+            ) {
+                TextField(
+                    state = textState,
                     modifier = Modifier
-                        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                        .heightIn(min = 64.dp)
-                        .padding(start = 4.dp),
-                ) {
-                    IconButton(onClick = backStack::removeLastOrNull) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = null
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .imePadding()
+                        .focusRequester(focusRequester),
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.search_hint),
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
-                    }
-                    PhotoTypeRow(
-                        photoType = photoType,
-                        onPhotoTypeChange = viewModel::setPhotoType,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            },
-            bottomBar = {
-                Box(
-                    Modifier
-                        .padding(horizontal = 16.dp)
-                        .padding(bottom = 16.dp)
-                ) {
-                    TextField(
-                        state = textState,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .navigationBarsPadding()
-                            .imePadding()
-                            .focusRequester(focusRequester),
-                        placeholder = {
-                            Text(
-                                stringResource(R.string.search_hint),
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis
+                    },
+                    leadingIcon = {
+                        IconButton(onClick = backStack::removeLastOrNull) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = null
                             )
-                        },
-                        leadingIcon = {
-                            Icon(painterResource(R.drawable.ic_search), contentDescription = null)
-                        },
-                        trailingIcon = {
+                        }
+                    },
+                    trailingIcon = {
+                        if (textState.text.isNotEmpty()) {
                             IconButton(onClick = { textState.setTextAndPlaceCursorAtEnd("") }) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_clear),
                                     contentDescription = null
                                 )
                             }
-                        },
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        shape = CircleShape,
-                        colors = TextFieldDefaults.colors(
-                            focusedIndicatorColor = Color.Transparent,
-                            unfocusedIndicatorColor = Color.Transparent,
-                        ),
-                    )
-                }
-            }
-        ) { padding ->
-            Box(
-                Modifier.padding(top = padding.calculateTopPadding())
-            ) {
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                ) {
-                    FiltersRow(
-                        videosOnly = videosOnly,
-                        favoritesOnly = favoritesOnly,
-                        recentlyAdded = recentlyAdded,
-                        onVideosOnlyChange = viewModel::setVideosOnly,
-                        onFavoritesOnlyChange = viewModel::setFavoritesOnly,
-                        onRecentlyAddedChange = viewModel::setRecentlyAdded,
-                    )
-
-                    if (query.isEmpty) {
-                        val years by viewModel.years.collectAsState()
-                        Suggestions(
-                            years = years,
-                            onYearClick = { textState.setTextAndPlaceCursorAtEnd(it.toString()) },
-                            modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
-                        )
-                    } else {
-                        val photos = viewModel.photosPager.collectAsLazyPagingItems()
-                        val timelineLayout by viewModel.timelineLayout.collectAsState()
-                        val folders by viewModel.folders.collectAsState()
-                        val gridState by viewModel.gridState.collectAsState()
-                        val currentUser by mainViewModel.currentUser.collectAsState()
-
-                        PhotosList(
-                            photos = photos,
-                            gridState = gridState,
-                            timelineLayout = timelineLayout,
-                            selectedPhotoIds = selectedPhotoIds,
-                            contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
-                            headerContent = {
-                                CapturedAnimatedVisibility(
-                                    visible = folders.isNotEmpty(),
-                                    enter = expandVertically(),
-                                    exit = shrinkVertically()
-                                ) {
-                                    FoldersRow(folders, currentUser?.userId)
-                                }
-                                ResultsCount(
-                                    count = timelineLayout.totalPhotoCount,
-                                    loading = photos.loadState.refresh is LoadState.Loading,
-                                )
-                            },
-                            openPhoto = { _, photoId ->
-                                val loaded = photos.itemSnapshotList.filterNotNull()
-                                backStack.add(
-                                    PhotoViewerListNav.around(
-                                        loaded,
-                                        loaded.indexOfFirst { it.id == photoId })
-                                )
-                            },
-                        )
-                    }
-                }
-
+                        }
+                    },
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    shape = CircleShape,
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                    ),
+                )
             }
         }
-
-        PhotosSelectionBar(
-            selectedPhotoIds = selectedPhotoIds,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .padding(top = 8.dp)
+    ) { padding ->
+        Box(
+            Modifier.padding(top = padding.calculateTopPadding())
         ) {
-            PhotoUtilitiesActions(
-                isLocalPhoto = false,
-                selectedItems = selectedPhotoIds,
-                mainViewModel = mainViewModel
-            )
+            Column(
+                Modifier
+                    .fillMaxSize()
+            ) {
+                if (query.isEmpty) {
+                    val years by viewModel.years.collectAsState()
+                    Suggestions(
+                        years = years,
+                        onYearClick = { textState.setTextAndPlaceCursorAtEnd(it.toString()) },
+                        modifier = Modifier.padding(bottom = padding.calculateBottomPadding()),
+                    )
+                } else {
+                    val photos = viewModel.photosPager.collectAsLazyPagingItems()
+                    val timelineLayout by viewModel.timelineLayout.collectAsState()
+                    val folders by viewModel.folders.collectAsState()
+                    val gridState by viewModel.gridState.collectAsState()
+                    val currentUser by mainViewModel.currentUser.collectAsState()
+
+                    PhotosList(
+                        photos = photos,
+                        gridState = gridState,
+                        timelineLayout = timelineLayout,
+                        selectedPhotoIds = selectedPhotoIds,
+                        contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
+                        headerContent = {
+                            CapturedAnimatedVisibility(
+                                visible = folders.isNotEmpty(),
+                                enter = expandVertically(),
+                                exit = shrinkVertically()
+                            ) {
+                                FoldersRow(folders, currentUser?.userId)
+                            }
+                            ResultsCount(
+                                count = timelineLayout.totalPhotoCount,
+                                loading = photos.loadState.refresh is LoadState.Loading,
+                            )
+                        },
+                        openPhoto = { _, photoId ->
+                            val loaded = photos.itemSnapshotList.filterNotNull()
+                            backStack.add(
+                                PhotoViewerListNav.around(
+                                    loaded,
+                                    loaded.indexOfFirst { it.id == photoId })
+                            )
+                        },
+                    )
+                }
+            }
+
         }
+    }
+
+    PhotosSelectionBar(
+        selectedPhotoIds = selectedPhotoIds,
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+            .padding(top = 8.dp)
+    ) {
+        PhotoUtilitiesActions(
+            isLocalPhoto = false,
+            selectedItems = selectedPhotoIds,
+            mainViewModel = mainViewModel
+        )
     }
 }
 
 @Composable
 private fun FiltersRow(
+    photoType: PhotoType,
     videosOnly: Boolean,
     favoritesOnly: Boolean,
-    recentlyAdded: Boolean,
+    onPhotoTypeChange: (PhotoType) -> Unit,
     onVideosOnlyChange: (Boolean) -> Unit,
     onFavoritesOnlyChange: (Boolean) -> Unit,
-    onRecentlyAddedChange: (Boolean) -> Unit,
 ) = Row(
     horizontalArrangement = Arrangement.spacedBy(8.dp),
+    verticalAlignment = Alignment.CenterVertically,
     modifier = Modifier
         .fillMaxWidth()
+        .windowInsetsPadding(TopAppBarDefaults.windowInsets)
+        .height(IntrinsicSize.Min)
         .horizontalScroll(rememberScrollState())
-        .padding(horizontal = 16.dp, vertical = 4.dp),
+        .padding(horizontal = 16.dp, vertical = 8.dp),
 ) {
     FilterChip(
         selected = videosOnly,
@@ -264,7 +253,7 @@ private fun FiltersRow(
         label = { Text(stringResource(R.string.search_filter_videos)) },
         leadingIcon = {
             Icon(
-                painterResource(R.drawable.ic_video_play),
+                painterResource(if (videosOnly) R.drawable.ic_video_play_filled else R.drawable.ic_video_play),
                 contentDescription = null,
                 modifier = Modifier.size(FilterChipDefaults.IconSize),
             )
@@ -284,32 +273,9 @@ private fun FiltersRow(
         },
         shape = RoundedCornerShape(16.dp),
     )
-    FilterChip(
-        selected = recentlyAdded,
-        onClick = { onRecentlyAddedChange(!recentlyAdded) },
-        label = { Text(stringResource(R.string.search_filter_recently_added)) },
-        leadingIcon = {
-            Icon(
-                painterResource(R.drawable.ic_schedule),
-                contentDescription = null,
-                modifier = Modifier.size(FilterChipDefaults.IconSize),
-            )
-        },
-        shape = RoundedCornerShape(16.dp),
-    )
-}
 
-@Composable
-private fun PhotoTypeRow(
-    photoType: PhotoType,
-    onPhotoTypeChange: (PhotoType) -> Unit,
-    modifier: Modifier = Modifier,
-) = Row(
-    horizontalArrangement = Arrangement.spacedBy(8.dp),
-    modifier = modifier
-        .horizontalScroll(rememberScrollState())
-        .padding(start = 4.dp, end = 16.dp),
-) {
+    VerticalDivider(Modifier.padding(vertical = 8.dp))
+
     PhotoType.entries.filter { it != PhotoType.All }.forEach { type ->
         val [label, icon] = when (type) {
             PhotoType.Personal -> R.string.photo_type_personal to R.drawable.ic_person_filled
@@ -364,7 +330,7 @@ private fun Suggestions(
 }
 
 @Composable
-private fun FoldersRow(folders: List<NetworkFolder>, currentUserId: String?) {
+private fun FoldersRow(folders: List<NetworkFolder>, currentUserId: String?) = Column {
     val backStack = LocalNavBackStack.current
     SectionTitle(
         stringResource(R.string.section_folders),

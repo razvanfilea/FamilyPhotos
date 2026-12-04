@@ -51,8 +51,8 @@ class PhotoUploadRepository @Inject internal constructor(
     suspend fun enqueueUploads(entries: List<UploadQueueEntry>) =
         uploadQueueDao.insertAll(entries)
 
-    suspend fun getNextPending(): UploadQueueEntry? =
-        uploadQueueDao.getNextPending()
+    suspend fun getNextPending(excludedIds: Collection<Long> = emptyList()): UploadQueueEntry? =
+        uploadQueueDao.getNextPending(excludedIds)
 
     suspend fun incrementRetryCount(entryId: Long) =
         uploadQueueDao.incrementRetryCount(entryId)

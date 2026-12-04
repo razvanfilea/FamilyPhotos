@@ -62,6 +62,8 @@ fun SettingsScreen(
             // Backup
             SectionHeader(stringResource(R.string.backup_title))
             BackupMobileDataItem(settingsViewModel)
+            BackupVideosOnWifiOnlyItem(settingsViewModel)
+            BackupOnlyWhileChargingItem(settingsViewModel)
 
             // Notifications
             SectionHeader(stringResource(R.string.settings_notifications))
@@ -106,6 +108,38 @@ private fun BackupMobileDataItem(viewModel: SettingsViewModel) {
         },
         onClick = { viewModel.setBackupOverMobileData(!enabled) },
     ) { Text(stringResource(R.string.settings_backup_mobile_data)) }
+}
+
+@Composable
+private fun BackupVideosOnWifiOnlyItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.backupVideosOnWifiOnly.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_video_play), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_backup_videos_wifi_only_summary)) },
+        trailingContent = {
+            Switch(checked = enabled, onCheckedChange = { viewModel.setBackupVideosOnWifiOnly(it) })
+        },
+        onClick = { viewModel.setBackupVideosOnWifiOnly(!enabled) },
+    ) { Text(stringResource(R.string.settings_backup_videos_wifi_only)) }
+}
+
+@Composable
+private fun BackupOnlyWhileChargingItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.backupOnlyWhileCharging.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_battery_charging), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_backup_charging_only_summary)) },
+        trailingContent = {
+            Switch(checked = enabled, onCheckedChange = { viewModel.setBackupOnlyWhileCharging(it) })
+        },
+        onClick = { viewModel.setBackupOnlyWhileCharging(!enabled) },
+    ) { Text(stringResource(R.string.settings_backup_charging_only)) }
 }
 
 @Composable

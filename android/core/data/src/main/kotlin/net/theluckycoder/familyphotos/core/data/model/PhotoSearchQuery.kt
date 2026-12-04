@@ -14,7 +14,6 @@ data class PhotoSearchQuery(
     val monthWord: String? = null,
     val videosOnly: Boolean = false,
     val favoritesOnly: Boolean = false,
-    val recentlyAdded: Boolean = false,
     val photoType: PhotoType = PhotoType.All,
 ) {
     val isEmpty: Boolean
@@ -45,7 +44,6 @@ data class PhotoSearchQuery(
             input: String,
             videosOnly: Boolean = false,
             favoritesOnly: Boolean = false,
-            recentlyAdded: Boolean = false,
             photoType: PhotoType = PhotoType.All,
         ): PhotoSearchQuery {
             var year: Int? = null
@@ -75,7 +73,6 @@ data class PhotoSearchQuery(
                 monthWord,
                 videosOnly,
                 favoritesOnly,
-                recentlyAdded,
                 photoType
             )
         }

@@ -46,6 +46,12 @@ class SettingsViewModel @Inject constructor(
     val backupOverMobileData: StateFlow<Boolean> = settingsDataStore.backupOverMobileData
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    val backupVideosOnWifiOnly: StateFlow<Boolean> = settingsDataStore.backupVideosOnWifiOnly
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    val backupOnlyWhileCharging: StateFlow<Boolean> = settingsDataStore.backupOnlyWhileCharging
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     val notifySharedFolders: StateFlow<Boolean> = settingsDataStore.notifySharedFolders
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
@@ -75,8 +81,21 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setBackupOverMobileData(value: Boolean) {
-        settingsDataStore.setBackupOverMobileData(value)
-        workManager.enqueuePeriodBackupWorker(value, ExistingPeriodicWorkPolicy.UPDATE)
+        viewModelScope.launch {
+            settingsDataStore.setBackupOverMobileData(value)
+            workManager.enqueuePeriodBackupWorker(settingsDataStore, ExistingPeriodicWorkPolicy.UPDATE)
+        }
+    }
+
+    fun setBackupVideosOnWifiOnly(value: Boolean) {
+        viewModelScope.launch { settingsDataStore.setBackupVideosOnWifiOnly(value) }
+    }
+
+    fun setBackupOnlyWhileCharging(value: Boolean) {
+        viewModelScope.launch {
+            settingsDataStore.setBackupOnlyWhileCharging(value)
+            workManager.enqueuePeriodBackupWorker(settingsDataStore, ExistingPeriodicWorkPolicy.UPDATE)
+        }
     }
 
     fun setNotifySharedFolders(value: Boolean) {

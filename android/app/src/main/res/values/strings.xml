@@ -127,6 +127,10 @@
     <!-- Settings -->
     <string name="settings_backup_mobile_data">Backup over mobile data</string>
     <string name="settings_backup_mobile_data_summary">Upload photos even without Wi-Fi</string>
+    <string name="settings_backup_videos_wifi_only">Back up videos only on Wi-Fi</string>
+    <string name="settings_backup_videos_wifi_only_summary">Videos wait for Wi-Fi when backing up over mobile data</string>
+    <string name="settings_backup_charging_only">Back up only while charging</string>
+    <string name="settings_backup_charging_only_summary">Automatic backups wait until the phone is charging</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_notify_shared_folders">Notify me about shared folders</string>
     <string name="settings_notify_shared_folders_summary">When a folder is shared with you or someone adds photos to one</string>
@@ -323,7 +327,6 @@
 
     <string name="search_hint">Search folders, dates and file names</string>
     <string name="search_filter_videos">Videos</string>
-    <string name="search_filter_recently_added">Recently added</string>
     <string name="search_years">Years</string>
     <string name="search_no_results">No photos found</string>
 </resources>

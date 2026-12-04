@@ -55,9 +55,6 @@ private const val SEARCH_WHERE = """p.trashedOn IS NULL
     AND (:favoritesOnly = 0 OR EXISTS(SELECT 1 FROM favorite_network_photo f WHERE f.photoId = p.id))
     AND $PHOTO_TYPE_FILTER"""
 
-private const val SEARCH_ORDER =
-    """ORDER BY CASE WHEN :recentlyAdded THEN p.id ELSE p.timeCreated END DESC
-    LIMIT :limit"""
 
 @Dao
 internal interface NetworkPhotosDao {
@@ -138,7 +135,7 @@ internal interface NetworkPhotosDao {
     @Query(
         """SELECT p.id, p.timeCreated, p.thumbHash, p.name FROM network_photo p
         WHERE $SEARCH_WHERE
-        $SEARCH_ORDER"""
+        ORDER BY p.timeCreated DESC"""
     )
     fun searchPhotosPaged(
         text: String?,
@@ -151,29 +148,7 @@ internal interface NetworkPhotosDao {
         photoType: PhotoType,
         currentUserId: String,
         videoExtensions: Set<String>,
-        recentlyAdded: Boolean,
-        limit: Int,
     ): PagingSource<Int, NetworkPhotoThumbnail>
-
-    @Query(
-        """SELECT COUNT(*) FROM (SELECT p.id FROM network_photo p
-        WHERE $SEARCH_WHERE
-        $SEARCH_ORDER)"""
-    )
-    fun searchCount(
-        text: String?,
-        year: Int?,
-        yearText: String?,
-        month: Int?,
-        monthText: String?,
-        videosOnly: Boolean,
-        favoritesOnly: Boolean,
-        photoType: PhotoType,
-        currentUserId: String,
-        videoExtensions: Set<String>,
-        recentlyAdded: Boolean,
-        limit: Int,
-    ): Flow<Int>
 
     @Query(
         """SELECT $MONTH_SUMMARY_COLUMNS
@@ -196,10 +171,9 @@ internal interface NetworkPhotosDao {
 
     /** The folders whose name has all the words of the query, and that have photos in its results. */
     @Query(
-        """SELECT DISTINCT folderId FROM (SELECT p.folderId FROM network_photo p
+        """SELECT DISTINCT p.folderId FROM network_photo p
         WHERE $SEARCH_WHERE
-        $SEARCH_ORDER)
-        WHERE folderId IN (SELECT id FROM network_folder
+        AND p.folderId IN (SELECT id FROM network_folder
             WHERE (:text IS NULL OR name GLOB :text)
             AND (:year IS NULL OR name GLOB :yearText)
             AND (:month IS NULL OR name GLOB :monthText))"""
@@ -215,8 +189,6 @@ internal interface NetworkPhotosDao {
         photoType: PhotoType,
         currentUserId: String,
         videoExtensions: Set<String>,
-        recentlyAdded: Boolean,
-        limit: Int,
     ): Flow<List<Long>>
 
     @Query(

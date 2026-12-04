@@ -46,7 +46,6 @@ class SearchViewModel @Inject constructor(
         }
     val videosOnly: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_VIDEOS_ONLY, false)
     val favoritesOnly: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_FAVORITES_ONLY, false)
-    val recentlyAdded: StateFlow<Boolean> = savedStateHandle.getStateFlow(KEY_RECENTLY_ADDED, false)
     val photoType: StateFlow<PhotoType> =
         savedStateHandle.getStateFlow(KEY_PHOTO_TYPE, PhotoType.All)
 
@@ -57,7 +56,6 @@ class SearchViewModel @Inject constructor(
             .debounce { if (it.isEmpty()) 0 else TYPING_DEBOUNCE_MS },
         videosOnly,
         favoritesOnly,
-        recentlyAdded,
         photoType,
         PhotoSearchQuery::parse,
     )
@@ -70,13 +68,8 @@ class SearchViewModel @Inject constructor(
         .cachedIn(viewModelScope)
 
     val timelineLayout: StateFlow<TimelineLayout> = query
-        .flatMapLatest { query ->
-            if (query.recentlyAdded) {
-                searchRepository.searchCount(query).map(TimelineLayout::flat)
-            } else {
-                searchRepository.searchMonthSummaries(query).map(TimelineLayout::build)
-            }
-        }
+        .flatMapLatest(searchRepository::searchMonthSummaries)
+        .map(TimelineLayout::build)
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TimelineLayout.EMPTY)
 
@@ -95,10 +88,6 @@ class SearchViewModel @Inject constructor(
         savedStateHandle[KEY_FAVORITES_ONLY] = value
     }
 
-    fun setRecentlyAdded(value: Boolean) {
-        savedStateHandle[KEY_RECENTLY_ADDED] = value
-    }
-
     fun setPhotoType(value: PhotoType) {
         savedStateHandle[KEY_PHOTO_TYPE] = value
     }
@@ -107,7 +96,6 @@ class SearchViewModel @Inject constructor(
         const val KEY_TEXT = "text"
         const val KEY_VIDEOS_ONLY = "videos_only"
         const val KEY_FAVORITES_ONLY = "favorites_only"
-        const val KEY_RECENTLY_ADDED = "recently_added"
         const val KEY_PHOTO_TYPE = "photo_type"
         const val TYPING_DEBOUNCE_MS = 300L
     }

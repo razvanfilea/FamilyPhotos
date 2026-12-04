@@ -83,8 +83,22 @@ class SettingsDataStore @Inject constructor(
     val backupOverMobileData: Flow<Boolean> =
         settingsDataStore.data.map { it[BACKUP_OVER_MOBILE_DATA] == true }.distinctUntilChanged()
 
-    fun setBackupOverMobileData(value: Boolean) = scope.launch {
+    suspend fun setBackupOverMobileData(value: Boolean) {
         settingsDataStore.edit { it[BACKUP_OVER_MOBILE_DATA] = value }
+    }
+
+    val backupVideosOnWifiOnly: Flow<Boolean> =
+        settingsDataStore.data.map { it[BACKUP_VIDEOS_ON_WIFI_ONLY] != false }.distinctUntilChanged()
+
+    suspend fun setBackupVideosOnWifiOnly(value: Boolean) {
+        settingsDataStore.edit { it[BACKUP_VIDEOS_ON_WIFI_ONLY] = value }
+    }
+
+    val backupOnlyWhileCharging: Flow<Boolean> =
+        settingsDataStore.data.map { it[BACKUP_ONLY_WHILE_CHARGING] == true }.distinctUntilChanged()
+
+    suspend fun setBackupOnlyWhileCharging(value: Boolean) {
+        settingsDataStore.edit { it[BACKUP_ONLY_WHILE_CHARGING] = value }
     }
 
     /** When the last backup run that uploaded something finished, in epoch millis */
@@ -164,6 +178,8 @@ class SettingsDataStore @Inject constructor(
         val FOLDERS_FILTER_TYPE = intPreferencesKey("folders_filter_type")
         val PHOTOS_ZOOM_LEVEL = intPreferencesKey("photos_zoom_level")
         val BACKUP_OVER_MOBILE_DATA = booleanPreferencesKey("backup_over_mobile_data")
+        val BACKUP_VIDEOS_ON_WIFI_ONLY = booleanPreferencesKey("backup_videos_on_wifi_only")
+        val BACKUP_ONLY_WHILE_CHARGING = booleanPreferencesKey("backup_only_while_charging")
         val LAST_MEMORIES_DAY = longPreferencesKey("last_memories_day")
         val LAST_BACKUP_TIME = longPreferencesKey("last_backup_time")
         val NOTIFIED_MEMORY_IDS = stringPreferencesKey("notified_memory_ids")

@@ -21,8 +21,8 @@ android {
         minSdk = 30
         targetSdk = 37
 
-        versionCode = 312
-        versionName = "3.1.2"
+        versionCode = 320
+        versionName = "3.2.0"
 
         buildConfigField("boolean", "BENCHMARK", "false")
 

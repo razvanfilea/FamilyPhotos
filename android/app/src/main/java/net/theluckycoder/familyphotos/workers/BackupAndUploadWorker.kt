@@ -7,6 +7,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import android.content.pm.ServiceInfo
 import android.graphics.drawable.Icon
 import android.util.Log
@@ -16,6 +17,7 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ForegroundInfo
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -86,15 +88,26 @@ class BackupAndUploadWorker @AssistedInject constructor(
             // Step 2: Process upload queue
             var successCount = 0
             var failCount = 0
+            val deferredVideoIds = mutableSetOf<Long>()
+            val videosOnWifiOnly = settingsStore.backupVideosOnWifiOnly.first()
+            val connectivityManager = applicationContext.getSystemService(ConnectivityManager::class.java)
 
             while (true) {
-                val entry = photoUploadRepository.getNextPending() ?: break
+                val entry = photoUploadRepository.getNextPending(deferredVideoIds) ?: break
                 val pending = photoUploadRepository.getPendingCountFlow().first()
-                val total = successCount + pending
+                val total = successCount + pending - deferredVideoIds.size
 
                 val source = resolveSource(entry)
                 if (source == null) {
                     photoUploadRepository.removeFromQueue(entry)
+                    continue
+                }
+
+                if (videosOnWifiOnly && !entry.isManualUpload &&
+                    source.mimeType?.startsWith("video/") == true &&
+                    connectivityManager.isActiveNetworkMetered
+                ) {
+                    deferredVideoIds += entry.id
                     continue
                 }
 
@@ -167,6 +180,11 @@ class BackupAndUploadWorker @AssistedInject constructor(
                 }
             }
 
+            if (deferredVideoIds.isNotEmpty()) {
+                Log.i(TAG, "Deferred ${deferredVideoIds.size} videos until Wi-Fi")
+                WorkManager.getInstance(applicationContext)
+                    .enqueueDeferredVideosBackupWorker(settingsStore)
+            }
             if (successCount > 0) settingsStore.setLastBackupTime(System.currentTimeMillis())
             createSuccessNotification(successCount, failCount)
             return Result.success()
@@ -426,6 +444,7 @@ class BackupAndUploadWorker @AssistedInject constructor(
         const val TAG = "backup_upload"
         const val UNIQUE_WORK_NAME_AUTOMATIC = "backup_upload_work"
         const val UNIQUE_WORK_NAME_MANUAL = "backup_upload_work_manual"
+        const val UNIQUE_WORK_NAME_DEFERRED_VIDEOS = "backup_upload_work_deferred_videos"
         const val KEY_SKIP_FOLDER_SCAN = "skip_folder_scan"
         const val KEY_PROGRESS_CURRENT = "progress_current"
         const val KEY_PROGRESS_TOTAL = "progress_total"

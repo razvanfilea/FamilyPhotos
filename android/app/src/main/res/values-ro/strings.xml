@@ -126,6 +126,10 @@
     <!-- Settings -->
     <string name="settings_backup_mobile_data">Backup pe date mobile</string>
     <string name="settings_backup_mobile_data_summary">Încarcă pozele chiar și fără Wi-Fi</string>
+    <string name="settings_backup_videos_wifi_only">Backup video doar pe Wi-Fi</string>
+    <string name="settings_backup_videos_wifi_only_summary">Videoclipurile așteaptă Wi-Fi când backup-ul se face pe date mobile</string>
+    <string name="settings_backup_charging_only">Backup doar la încărcare</string>
+    <string name="settings_backup_charging_only_summary">Backup-urile automate așteaptă până când telefonul se încarcă</string>
     <string name="settings_notifications">Notificări</string>
     <string name="settings_notify_shared_folders">Notifică-mă despre folderele partajate</string>
     <string name="settings_notify_shared_folders_summary">Când un folder este partajat cu tine sau cineva adaugă poze într-unul</string>
@@ -340,7 +344,6 @@
 
     <string name="search_hint">Caută dosare, date și nume de fișiere</string>
     <string name="search_filter_videos">Videoclipuri</string>
-    <string name="search_filter_recently_added">Adăugate recent</string>
     <string name="search_years">Ani</string>
     <string name="search_no_results">Nu s-au găsit fotografii</string>
 </resources>

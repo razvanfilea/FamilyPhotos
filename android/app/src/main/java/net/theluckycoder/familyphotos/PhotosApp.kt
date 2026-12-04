@@ -126,8 +126,7 @@ class PhotosApp : Application(), Configuration.Provider {
     private fun createUploadWorker() = coroutineScope.launch {
         val workManager = WorkManager.getInstance(this@PhotosApp)
 
-        val useMobileData = settingsDataStore.backupOverMobileData.first()
-        workManager.enqueuePeriodBackupWorker(useMobileData)
+        workManager.enqueuePeriodBackupWorker(settingsDataStore)
         workManager.enqueueHashWorker()
 
         if (settingsDataStore.notifySharedFolders.first()) {

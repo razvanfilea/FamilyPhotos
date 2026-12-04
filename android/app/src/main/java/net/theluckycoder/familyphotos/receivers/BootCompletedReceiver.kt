@@ -28,9 +28,8 @@ class BootCompletedReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val useMobileData = settingsStore.backupOverMobileData.first()
                 val workManager = WorkManager.getInstance(context)
-                workManager.enqueuePeriodBackupWorker(useMobileData)
+                workManager.enqueuePeriodBackupWorker(settingsStore)
                 if (settingsStore.notifySharedFolders.first()) {
                     workManager.enqueueSharedActivityWorker(ExistingPeriodicWorkPolicy.UPDATE)
                 }

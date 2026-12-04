@@ -38,10 +38,6 @@ data class TimelineLayout(
             return TimelineLayout(summaries, headerIndices, currentIndex)
         }
 
-        /** All the photos without month headers, for lists not sorted by date. */
-        fun flat(photoCount: Int): TimelineLayout =
-            if (photoCount <= 0) EMPTY else TimelineLayout(emptyList(), intArrayOf(), photoCount)
-
         fun provisional(photoCount: Int): TimelineLayout {
             if (photoCount <= 0) return EMPTY
             val fakeSummary =

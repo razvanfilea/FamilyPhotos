@@ -36,28 +36,8 @@ class SearchRepository @Inject internal constructor(
                 photoType,
                 currentUserId,
                 VIDEO_EXTENSIONS,
-                recentlyAdded,
-                limit(),
             )
         }
-
-    /** Recently added photos are sorted by upload, so they aren't grouped by month. */
-    fun searchCount(query: PhotoSearchQuery): Flow<Int> = with(query) {
-        networkPhotosDao.searchCount(
-            text.toContainsGlob(),
-            year,
-            year?.toString()?.toContainsGlob(),
-            month,
-            monthWord?.toContainsGlob(),
-            videosOnly,
-            favoritesOnly,
-            photoType,
-            currentUserId,
-            VIDEO_EXTENSIONS,
-            recentlyAdded,
-            limit(),
-        )
-    }
 
     fun searchMonthSummaries(query: PhotoSearchQuery): Flow<List<MonthSummary>> = with(query) {
         networkPhotosDao.searchMonthSummaries(
@@ -88,8 +68,6 @@ class SearchRepository @Inject internal constructor(
             photoType,
             currentUserId,
             VIDEO_EXTENSIONS,
-            recentlyAdded,
-            limit(),
         )
         return combine(
             foldersRepository.networkFoldersFlow(photoType, FolderSortOrder.DATE_DESC),
@@ -101,10 +79,4 @@ class SearchRepository @Inject internal constructor(
     }
 
     fun getYears(): Flow<List<Int>> = networkPhotosDao.getYears()
-
-    private fun PhotoSearchQuery.limit() = if (recentlyAdded) RECENTLY_ADDED_LIMIT else -1
-
-    private companion object {
-        const val RECENTLY_ADDED_LIMIT = 500
-    }
 }
