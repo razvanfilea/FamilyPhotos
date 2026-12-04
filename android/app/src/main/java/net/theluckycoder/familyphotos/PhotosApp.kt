@@ -26,6 +26,7 @@ import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.widget.MemoriesWidget
 import net.theluckycoder.familyphotos.workers.enqueueMemoriesWidgetWorker
 import net.theluckycoder.familyphotos.workers.enqueuePeriodBackupWorker
+import net.theluckycoder.familyphotos.workers.enqueueHashWorker
 import net.theluckycoder.familyphotos.workers.enqueueMemoriesWorker
 import net.theluckycoder.familyphotos.workers.enqueueSharedActivityWorker
 import net.theluckycoder.familyphotos.notifications.AppForegroundTracker
@@ -127,6 +128,7 @@ class PhotosApp : Application(), Configuration.Provider {
 
         val useMobileData = settingsDataStore.backupOverMobileData.first()
         workManager.enqueuePeriodBackupWorker(useMobileData)
+        workManager.enqueueHashWorker()
 
         if (settingsDataStore.notifySharedFolders.first()) {
             // UPDATE so an install that still has an older period moves to the current one

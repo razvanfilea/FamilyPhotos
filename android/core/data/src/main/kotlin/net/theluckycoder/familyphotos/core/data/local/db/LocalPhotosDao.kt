@@ -69,6 +69,24 @@ internal interface LocalPhotosDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrReplace(photo: LocalPhoto)
 
+    /** Keyset paged, so that linking the photos of a page doesn't shift the next one. */
+    @Query(
+        """
+        SELECT * FROM local_photo lp WHERE networkPhotoId = 0
+        AND EXISTS (SELECT 1 FROM backup_local_folders b WHERE b.name = lp.folder) = :inBackupFolders
+        AND (timeCreated < :beforeTime OR (timeCreated = :beforeTime AND id < :beforeId))
+        ORDER BY timeCreated DESC, id DESC LIMIT :limit"""
+    )
+    suspend fun getUnlinkedPhotos(inBackupFolders: Boolean, beforeTime: Long, beforeId: Long, limit: Int): List<LocalPhoto>
+
+    /** Only to a synced network photo: [replaceAll] drops the other references anyway. */
+    @Query(
+        """
+        UPDATE local_photo SET networkPhotoId = :networkPhotoId
+        WHERE id = :localPhotoId AND EXISTS (SELECT 1 FROM network_photo WHERE id = :networkPhotoId)"""
+    )
+    suspend fun linkToNetworkPhoto(localPhotoId: Long, networkPhotoId: Long): Int
+
     @Insert
     suspend fun insert(list: Collection<LocalPhoto>)
 

@@ -1,5 +1,7 @@
 package net.theluckycoder.familyphotos.core.data.remote
 
+import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesRequest
+import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesResponse
 import net.theluckycoder.familyphotos.core.data.model.network.ExifFieldDto
 import net.theluckycoder.familyphotos.core.data.model.network.NetworkPhotoDto
 import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
@@ -42,6 +44,11 @@ internal interface PhotosService {
         @Query("hash") hash: String?,
         @Part file: MultipartBody.Part,
     ): Response<NetworkPhotoDto>
+
+    @POST("/api/upload/check-hashes")
+    suspend fun checkHashes(
+        @Body request: CheckHashesRequest,
+    ): Response<CheckHashesResponse>
 
     @POST("/api/trash")
     suspend fun trashPhotos(

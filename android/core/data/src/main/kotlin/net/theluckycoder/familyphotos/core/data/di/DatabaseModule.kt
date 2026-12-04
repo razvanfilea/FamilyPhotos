@@ -8,6 +8,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import net.theluckycoder.familyphotos.core.data.local.db.FavoritePhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.LocalFolderBackupDao
+import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotoHashDao
 import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkFoldersDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
@@ -45,4 +46,8 @@ internal class DatabaseModule {
     @Provides
     fun provideNetworkFoldersDao(photosDatabase: PhotosDatabase): NetworkFoldersDao =
         photosDatabase.networkFoldersDao()
+
+    @Provides
+    fun provideLocalPhotoHashDao(photosDatabase: PhotosDatabase): LocalPhotoHashDao =
+        photosDatabase.localPhotoHashDao()
 }

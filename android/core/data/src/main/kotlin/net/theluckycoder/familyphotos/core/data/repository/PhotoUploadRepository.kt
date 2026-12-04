@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
-import blake.hash.BLAKE3
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -44,6 +43,7 @@ class PhotoUploadRepository @Inject internal constructor(
     private val localPhotosDao: LocalPhotosDao,
     private val uploadQueueDao: UploadQueueDao,
     private val sharedUploadsRepository: SharedUploadsRepository,
+    private val photoHashRepository: PhotoHashRepository,
 ) {
 
     // Upload Queue Operations
@@ -199,7 +199,8 @@ class PhotoUploadRepository @Inject internal constructor(
             }
         }
 
-        val hash = calculateBlake3Hash(uri)
+        val hash = source.localPhoto?.let { photoHashRepository.getHash(it) }
+            ?: photoHashRepository.computeHash(uri)
 
         val requestBody = object : RequestBody() {
             override fun contentType() = mediaType
@@ -251,24 +252,6 @@ class PhotoUploadRepository @Inject internal constructor(
         Log.e("Error uploading ${source.name}", response.errorBody()?.string().orEmpty())
 
         return false
-    }
-
-    @OptIn(ExperimentalStdlibApi::class)
-    private fun calculateBlake3Hash(uri: Uri): String? {
-        return try {
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                val hasher = BLAKE3.Hasher()
-                val buffer = ByteArray(8192)
-                var bytesRead: Int
-                while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-                    hasher.update(buffer, 0, bytesRead)
-                }
-                hasher.finalize().toHexString()
-            }
-        } catch (e: Exception) {
-            Log.e("PhotoUploadRepository", "Failed to compute BLAKE3 hash for $uri", e)
-            null
-        }
     }
 
     private companion object {

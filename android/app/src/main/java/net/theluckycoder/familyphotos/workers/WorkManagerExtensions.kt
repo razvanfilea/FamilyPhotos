@@ -84,6 +84,30 @@ suspend fun WorkManager.cancelBackupRun(workId: UUID, useMobileData: Boolean) {
     }
 }
 
+private val hashConstraints = Constraints.Builder()
+    .setRequiredNetworkType(NetworkType.CONNECTED)
+    .setRequiresCharging(true)
+    .build()
+
+fun WorkManager.enqueueHashWorker() {
+    val periodicWork = PeriodicWorkRequestBuilder<HashWorker>(12, TimeUnit.HOURS)
+        .setConstraints(hashConstraints)
+        .addTag(HashWorker.TAG)
+        .build()
+
+    enqueueUniquePeriodicWork(HashWorker.UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, periodicWork)
+}
+
+/** Runs after the current continuation, if there's one: appending to itself must not cancel it. */
+fun WorkManager.enqueueHashWorkerContinuation() {
+    val request = OneTimeWorkRequestBuilder<HashWorker>()
+        .setConstraints(hashConstraints)
+        .addTag(HashWorker.TAG)
+        .build()
+
+    enqueueUniqueWork(HashWorker.UNIQUE_WORK_NAME_CONTINUATION, ExistingWorkPolicy.APPEND_OR_REPLACE, request)
+}
+
 fun WorkManager.enqueueSharedActivityWorker(
     policy: ExistingPeriodicWorkPolicy = ExistingPeriodicWorkPolicy.KEEP,
 ) {

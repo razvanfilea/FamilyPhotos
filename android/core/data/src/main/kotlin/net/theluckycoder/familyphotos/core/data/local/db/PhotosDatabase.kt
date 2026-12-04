@@ -14,13 +14,14 @@ import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
 import net.theluckycoder.familyphotos.core.data.model.ThumbHashBytes
 import net.theluckycoder.familyphotos.core.data.model.db.FavoriteNetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.db.LocalFolderToBackup
+import net.theluckycoder.familyphotos.core.data.model.db.LocalPhotoHash
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.ServerState
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
 
 @Database(
-    entities = [LocalPhoto::class, NetworkPhoto::class, NetworkFolderEntity::class, LocalFolderToBackup::class, FavoriteNetworkPhoto::class, ServerState::class, UploadQueueEntry::class, SharedUploadFile::class],
-    version = 16,
+    entities = [LocalPhoto::class, NetworkPhoto::class, NetworkFolderEntity::class, LocalFolderToBackup::class, FavoriteNetworkPhoto::class, ServerState::class, UploadQueueEntry::class, SharedUploadFile::class, LocalPhotoHash::class],
+    version = 17,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -38,47 +39,11 @@ internal abstract class PhotosDatabase : RoomDatabase() {
 
     abstract fun networkFoldersDao(): NetworkFoldersDao
 
+    abstract fun localPhotoHashDao(): LocalPhotoHashDao
+
     companion object {
         @Volatile
         private var INSTANCE: PhotosDatabase? = null
-
-        private val MIGRATION_12 = object : Migration(11, 12) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    """CREATE TABLE upload_queue (
-                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-                        localPhotoId INTEGER NOT NULL,
-                        makePublic INTEGER NOT NULL,
-                        uploadFolder TEXT,
-                        retryCount INTEGER NOT NULL DEFAULT 0,
-                        maxRetries INTEGER NOT NULL DEFAULT 3,
-                        createdAt INTEGER NOT NULL
-                    )"""
-                )
-                db.execSQL("CREATE UNIQUE INDEX index_upload_queue_localPhotoId ON upload_queue(localPhotoId)")
-            }
-        }
-
-        private val MIGRATION_13 = object : Migration(12, 13) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("ALTER TABLE upload_queue ADD COLUMN isManualUpload INTEGER NOT NULL DEFAULT 0")
-            }
-        }
-
-        private val MIGRATION_14 = object : Migration(13, 14) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL("CREATE TABLE network_folder (id INTEGER NOT NULL PRIMARY KEY, ownerId TEXT, name TEXT NOT NULL, createdAt INTEGER NOT NULL, latestEventId INTEGER NOT NULL DEFAULT 0, canUpload INTEGER NOT NULL DEFAULT 1, canDelete INTEGER NOT NULL DEFAULT 1)")
-
-                db.execSQL("CREATE TABLE network_photo_new (id INTEGER NOT NULL PRIMARY KEY, userId TEXT, name TEXT NOT NULL, timeCreated INTEGER NOT NULL, fileSize INTEGER NOT NULL, folderId INTEGER, trashedOn INTEGER, thumbHash TEXT)")
-                db.execSQL("INSERT INTO network_photo_new (id, userId, name, timeCreated, fileSize, trashedOn, thumbHash) SELECT id, userId, name, timeCreated, fileSize, trashedOn, thumbHash FROM network_photo")
-                db.execSQL("DROP TABLE network_photo")
-                db.execSQL("ALTER TABLE network_photo_new RENAME TO network_photo")
-                db.execSQL("CREATE INDEX index_network_photo_timeCreated ON network_photo(timeCreated DESC)")
-                db.execSQL("CREATE INDEX index_network_photo_folderId ON network_photo(folderId)")
-
-                db.execSQL("UPDATE server_state SET eventLogId = 0")
-            }
-        }
 
         private val MIGRATION_15 = object : Migration(14, 15) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -155,6 +120,12 @@ internal abstract class PhotosDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_17 = object : Migration(16, 17) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE local_photo_hash (localPhotoId INTEGER NOT NULL PRIMARY KEY, hash TEXT NOT NULL, dateModified INTEGER NOT NULL, size INTEGER NOT NULL)")
+            }
+        }
+
         fun getDatabase(context: Context): PhotosDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE?.let { return it }
@@ -164,11 +135,9 @@ internal abstract class PhotosDatabase : RoomDatabase() {
                     PhotosDatabase::class.java,
                     "photos_database"
                 ).addMigrations(
-                    MIGRATION_12,
-                    MIGRATION_13,
-                    MIGRATION_14,
                     MIGRATION_15,
-                    MIGRATION_16
+                    MIGRATION_16,
+                    MIGRATION_17,
                 ).addCallback(object : Callback() {
                     override fun onCreate(db: SupportSQLiteDatabase) {
                         super.onCreate(db)
