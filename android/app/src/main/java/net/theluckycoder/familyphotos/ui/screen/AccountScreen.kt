@@ -65,6 +65,7 @@ import net.theluckycoder.familyphotos.core.data.repository.ServerRepository.Cach
 import net.theluckycoder.familyphotos.ui.AccountNav
 import net.theluckycoder.familyphotos.ui.DuplicatesNav
 import net.theluckycoder.familyphotos.ui.FolderNav
+import net.theluckycoder.familyphotos.ui.FreeUpSpaceNav
 import net.theluckycoder.familyphotos.ui.LargeFilesNav
 import net.theluckycoder.familyphotos.ui.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.SettingsNav
@@ -143,6 +144,12 @@ fun AccountScreen(
                 text = stringResource(R.string.title_large_files),
                 iconTint = Color(0xFF42A5F5), // Blue
                 onClick = { backStack.add(LargeFilesNav) },
+            )
+            AccountAction(
+                iconId = R.drawable.ic_free_up_space,
+                text = stringResource(R.string.title_free_up_space),
+                iconTint = Color(0xFF66BB6A),
+                onClick = { backStack.add(FreeUpSpaceNav) },
             )
             AccountAction(
                 iconId = R.drawable.ic_action_delete,

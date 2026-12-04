@@ -83,7 +83,10 @@ class SettingsViewModel @Inject constructor(
     fun setBackupOverMobileData(value: Boolean) {
         viewModelScope.launch {
             settingsDataStore.setBackupOverMobileData(value)
-            workManager.enqueuePeriodBackupWorker(settingsDataStore, ExistingPeriodicWorkPolicy.UPDATE)
+            workManager.enqueuePeriodBackupWorker(
+                settingsDataStore,
+                ExistingPeriodicWorkPolicy.UPDATE
+            )
         }
     }
 
@@ -94,7 +97,10 @@ class SettingsViewModel @Inject constructor(
     fun setBackupOnlyWhileCharging(value: Boolean) {
         viewModelScope.launch {
             settingsDataStore.setBackupOnlyWhileCharging(value)
-            workManager.enqueuePeriodBackupWorker(settingsDataStore, ExistingPeriodicWorkPolicy.UPDATE)
+            workManager.enqueuePeriodBackupWorker(
+                settingsDataStore,
+                ExistingPeriodicWorkPolicy.UPDATE
+            )
         }
     }
 

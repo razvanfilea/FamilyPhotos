@@ -122,6 +122,9 @@ object DuplicatesNav : NavKey
 object LargeFilesNav : NavKey
 
 @Serializable
+object FreeUpSpaceNav : NavKey
+
+@Serializable
 object AccountNav : NavKey
 
 @Serializable

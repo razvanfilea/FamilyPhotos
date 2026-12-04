@@ -71,6 +71,7 @@ import net.theluckycoder.familyphotos.ui.composables.TypedSnackbar
 import net.theluckycoder.familyphotos.ui.screen.AccountScreen
 import net.theluckycoder.familyphotos.ui.screen.DuplicatesScreen
 import net.theluckycoder.familyphotos.ui.screen.FolderScreen
+import net.theluckycoder.familyphotos.ui.screen.FreeUpSpaceScreen
 import net.theluckycoder.familyphotos.ui.screen.LargeFilesScreen
 import net.theluckycoder.familyphotos.ui.screen.LoginScreen
 import net.theluckycoder.familyphotos.ui.screen.MemoryStoryScreen
@@ -525,6 +526,10 @@ private fun Content(
 
                 is LargeFilesNav -> navEntry(key) {
                     LargeFilesScreen()
+                }
+
+                is FreeUpSpaceNav -> navEntry(key) {
+                    FreeUpSpaceScreen()
                 }
 
                 is AccountNav -> navEntry(key) {

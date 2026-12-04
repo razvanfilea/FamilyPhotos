@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.core.data.di.DefaultCoroutineScope
 import net.theluckycoder.familyphotos.core.data.model.FolderSortOrder
+import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceSettings
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -88,7 +90,8 @@ class SettingsDataStore @Inject constructor(
     }
 
     val backupVideosOnWifiOnly: Flow<Boolean> =
-        settingsDataStore.data.map { it[BACKUP_VIDEOS_ON_WIFI_ONLY] != false }.distinctUntilChanged()
+        settingsDataStore.data.map { it[BACKUP_VIDEOS_ON_WIFI_ONLY] != false }
+            .distinctUntilChanged()
 
     suspend fun setBackupVideosOnWifiOnly(value: Boolean) {
         settingsDataStore.edit { it[BACKUP_VIDEOS_ON_WIFI_ONLY] = value }
@@ -146,6 +149,64 @@ class SettingsDataStore @Inject constructor(
         }
     }
 
+    val freeUpSpaceSettings: Flow<FreeUpSpaceSettings> = settingsDataStore.data.map { prefs ->
+        FreeUpSpaceSettings(
+            keepFavorites = prefs[FREE_UP_SPACE_KEEP_FAVORITES] != false,
+            keepMediaType = FreeUpSpaceSettings.KeepMediaType.fromId(prefs[FREE_UP_SPACE_KEEP_MEDIA_TYPE]),
+            keptFolders = prefs[FREE_UP_SPACE_KEEP_FOLDERS].orEmpty(),
+            cutoff = prefs[FREE_UP_SPACE_CUTOFF_DATE]?.let {
+                FreeUpSpaceSettings.Cutoff.TakenBefore(
+                    it
+                )
+            }
+                ?: prefs[FREE_UP_SPACE_CUTOFF_DAYS]?.let {
+                    FreeUpSpaceSettings.Cutoff.OlderThanDays(
+                        it
+                    )
+                },
+        )
+    }.distinctUntilChanged()
+
+    suspend fun setFreeUpSpaceKeepFavorites(value: Boolean) {
+        settingsDataStore.edit { it[FREE_UP_SPACE_KEEP_FAVORITES] = value }
+    }
+
+    suspend fun setFreeUpSpaceKeepMediaType(value: FreeUpSpaceSettings.KeepMediaType) {
+        settingsDataStore.edit { it[FREE_UP_SPACE_KEEP_MEDIA_TYPE] = value.id }
+    }
+
+    suspend fun setFreeUpSpaceKeepFolder(folder: String, keep: Boolean) {
+        settingsDataStore.edit {
+            val folders = it[FREE_UP_SPACE_KEEP_FOLDERS].orEmpty()
+            it[FREE_UP_SPACE_KEEP_FOLDERS] = if (keep) folders + folder else folders - folder
+        }
+    }
+
+    suspend fun setFreeUpSpaceCutoff(value: FreeUpSpaceSettings.Cutoff) {
+        settingsDataStore.edit {
+            when (value) {
+                is FreeUpSpaceSettings.Cutoff.OlderThanDays -> {
+                    it[FREE_UP_SPACE_CUTOFF_DAYS] = value.days
+                    it.remove(FREE_UP_SPACE_CUTOFF_DATE)
+                }
+
+                is FreeUpSpaceSettings.Cutoff.TakenBefore -> {
+                    it[FREE_UP_SPACE_CUTOFF_DATE] = value.epochDay
+                    it.remove(FREE_UP_SPACE_CUTOFF_DAYS)
+                }
+            }
+        }
+    }
+
+    suspend fun initFreeUpSpaceKeptFolders(folders: Collection<String>) {
+        settingsDataStore.edit {
+            if (it[FREE_UP_SPACE_DEFAULTS_SET] == true) return@edit
+            it[FREE_UP_SPACE_KEEP_FOLDERS] = it[FREE_UP_SPACE_KEEP_FOLDERS].orEmpty() +
+                    FreeUpSpaceSettings.defaultKeptFolders(folders)
+            it[FREE_UP_SPACE_DEFAULTS_SET] = true
+        }
+    }
+
     fun setLocalFolderSortOrder(order: FolderSortOrder) = scope.launch {
         settingsDataStore.edit { it[LOCAL_FOLDERS_SORT_ORDER] = order.id }
     }
@@ -185,6 +246,12 @@ class SettingsDataStore @Inject constructor(
         val NOTIFIED_MEMORY_IDS = stringPreferencesKey("notified_memory_ids")
         val NOTIFY_MEMORIES = booleanPreferencesKey("notify_memories")
         val NOTIFY_SHARED_FOLDERS = booleanPreferencesKey("notify_shared_folders")
+        val FREE_UP_SPACE_KEEP_FAVORITES = booleanPreferencesKey("free_up_space_keep_favorites")
+        val FREE_UP_SPACE_KEEP_MEDIA_TYPE = intPreferencesKey("free_up_space_keep_media_type")
+        val FREE_UP_SPACE_KEEP_FOLDERS = stringSetPreferencesKey("free_up_space_keep_folders")
+        val FREE_UP_SPACE_CUTOFF_DAYS = intPreferencesKey("free_up_space_cutoff_days")
+        val FREE_UP_SPACE_CUTOFF_DATE = longPreferencesKey("free_up_space_cutoff_date")
+        val FREE_UP_SPACE_DEFAULTS_SET = booleanPreferencesKey("free_up_space_defaults_set")
 
         const val DEFAULT_CACHE_SIZE = 1024
         const val DEFAULT_ZOOM_LEVEL = 1

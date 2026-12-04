@@ -58,9 +58,11 @@ fun SlideshowScreen(
 
     val slides = photos
     if (slides.isNullOrEmpty()) {
-        Box(Modifier
-            .fillMaxSize()
-            .background(Color.Black))
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        )
         return
     }
 

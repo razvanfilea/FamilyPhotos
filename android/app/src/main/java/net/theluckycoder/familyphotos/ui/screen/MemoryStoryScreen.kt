@@ -79,9 +79,11 @@ fun MemoryStoryScreen(
             photoViewerViewModel
         )
 
-        else -> Box(Modifier
-            .fillMaxSize()
-            .background(Color.Black))
+        else -> Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+        )
     }
 }
 
@@ -193,9 +195,10 @@ private fun MemoryTopBar(
     title = {
         // The cover's title card already says it
         val showTitle = state.index > 0 || state.finished
-        Column(Modifier
-            .weight(1f)
-            .graphicsLayer { alpha = if (showTitle) 1f else 0f }) {
+        Column(
+            Modifier
+                .weight(1f)
+                .graphicsLayer { alpha = if (showTitle) 1f else 0f }) {
             Text(
                 pluralStringResource(R.plurals.years_ago, memory.yearsAgo, memory.yearsAgo),
                 color = Color.White,

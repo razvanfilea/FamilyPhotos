@@ -7,6 +7,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
+import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceCandidate
 import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalNetworkReference
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
@@ -83,6 +84,27 @@ internal interface LocalPhotosDao {
         beforeId: Long,
         limit: Int
     ): List<LocalPhoto>
+
+    @Query(
+        """
+        SELECT lp.id, lp.networkPhotoId, lp.name, lp.timeCreated, lp.folder, lp.uri, lp.mimeType, np.fileSize
+        FROM local_photo lp
+        JOIN network_photo np ON np.id = lp.networkPhotoId
+        WHERE np.trashedOn IS NULL
+        AND lp.timeCreated <= :cutoff
+        AND lp.folder IS NOT NULL AND lp.folder NOT IN (:keptFolders)
+        AND (:keepPhotos = 0 OR lp.mimeType LIKE 'video/%')
+        AND (:keepVideos = 0 OR lp.mimeType LIKE 'image/%')
+        AND (:keepFavorites = 0 OR NOT EXISTS (SELECT 1 FROM favorite_network_photo f WHERE f.photoId = np.id))
+        ORDER BY lp.timeCreated DESC, lp.id DESC"""
+    )
+    suspend fun getFreeUpSpaceCandidates(
+        cutoff: Long,
+        keptFolders: Collection<String>,
+        keepPhotos: Boolean,
+        keepVideos: Boolean,
+        keepFavorites: Boolean,
+    ): List<FreeUpSpaceCandidate>
 
     /** Only to a synced network photo: [replaceAll] drops the other references anyway. */
     @Query(

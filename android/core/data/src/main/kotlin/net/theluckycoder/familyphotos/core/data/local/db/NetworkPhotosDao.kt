@@ -273,6 +273,9 @@ internal interface NetworkPhotosDao {
     @Query("SELECT id FROM network_photo WHERE id IN (:photoIds)")
     suspend fun getExistingPhotoIds(photoIds: List<Long>): List<Long>
 
+    @Query("SELECT id FROM network_photo WHERE id IN (:photoIds) AND trashedOn IS NULL")
+    suspend fun getUntrashedPhotoIds(photoIds: List<Long>): List<Long>
+
     @Transaction
     suspend fun applySharedFolderSync(folders: List<FolderSyncDto>) {
         val latestEvents = folders.associate { folder ->

@@ -329,4 +329,53 @@
     <string name="search_filter_videos">Videos</string>
     <string name="search_years">Years</string>
     <string name="search_no_results">No photos found</string>
+
+    <!-- Free Up Space -->
+    <string name="title_free_up_space">Free Up Space</string>
+    <string name="free_up_space_description">Moves the photos and videos that are backed up to the server to this device\'s trash. Android deletes them after 30 days, and you can restore them until then.</string>
+    <plurals name="free_up_space_days">
+        <item quantity="one">Older than %d day</item>
+        <item quantity="other">Older than %d days</item>
+    </plurals>
+    <plurals name="free_up_space_years">
+        <item quantity="one">Older than %d year</item>
+        <item quantity="other">Older than %d years</item>
+    </plurals>
+    <string name="free_up_space_custom_date">Taken before a date…</string>
+    <string name="free_up_space_scan">Scan</string>
+    <string name="free_up_space_syncing">Syncing with the server…</string>
+    <string name="free_up_space_checking" tools:ignore="PluralsCandidate">Checking %1$d of %2$d…</string>
+    <string name="free_up_space_refreshing">Refreshing the device\'s photos…</string>
+    <string name="free_up_space_nothing_found">Nothing to free up: no backed up photos or videos match</string>
+    <plurals name="free_up_space_found">
+        <item quantity="one">%1$d backed up item (%2$s)</item>
+        <item quantity="other">%1$d backed up items (%2$s)</item>
+    </plurals>
+    <string name="free_up_space_trashing" tools:ignore="PluralsCandidate">Confirm in the system dialog (%1$d of %2$d moved)</string>
+    <plurals name="free_up_space_moved">
+        <item quantity="one">%1$d item moved to the device trash (%2$s)</item>
+        <item quantity="other">%1$d items moved to the device trash (%2$s)</item>
+    </plurals>
+    <string name="free_up_space_nothing_moved">Nothing was moved</string>
+    <string name="free_up_space_empty_trash_hint">The space is freed when Android empties its trash, after 30 days. To free it now, empty the trash in your gallery or files app.</string>
+    <string name="free_up_space_failed">Couldn\'t reach the server, so nothing was checked. Try again later.</string>
+    <plurals name="free_up_space_confirm">
+        <item quantity="one">%1$d item (%2$s) will be moved to this device\'s trash. It stays on the server.</item>
+        <item quantity="other">%1$d items (%2$s) will be moved to this device\'s trash. They stay on the server.</item>
+    </plurals>
+    <string name="free_up_space_keep_title">Keep on this device</string>
+    <string name="free_up_space_keep_favorites">Favorites</string>
+    <string name="free_up_space_keep_favorites_summary">On this device or on the server</string>
+    <string name="free_up_space_keep_type">Keep these types</string>
+    <string name="free_up_space_keep_none">None</string>
+    <string name="free_up_space_keep_photos">Photos</string>
+    <string name="free_up_space_keep_videos">Videos</string>
+    <string name="free_up_space_keep_folders">Folders to keep</string>
+    <string name="free_up_space_step">Step %1$d of %2$d</string>
+    <string name="free_up_space_cutoff_title">Which photos and videos?</string>
+    <string name="free_up_space_before_date">Taken before %s</string>
+    <string name="free_up_space_keep_description">These stay on the device even if they\'re backed up</string>
+    <string name="free_up_space_found_description">Only items whose current file is on the server are listed. They stay on the server.</string>
+    <string name="free_up_space_retry">Try again</string>
+    <string name="free_up_space_done">Done</string>
 </resources>

@@ -136,7 +136,9 @@ private fun BackupOnlyWhileChargingItem(viewModel: SettingsViewModel) {
         },
         supportingContent = { Text(stringResource(R.string.settings_backup_charging_only_summary)) },
         trailingContent = {
-            Switch(checked = enabled, onCheckedChange = { viewModel.setBackupOnlyWhileCharging(it) })
+            Switch(
+                checked = enabled,
+                onCheckedChange = { viewModel.setBackupOnlyWhileCharging(it) })
         },
         onClick = { viewModel.setBackupOnlyWhileCharging(!enabled) },
     ) { Text(stringResource(R.string.settings_backup_charging_only)) }

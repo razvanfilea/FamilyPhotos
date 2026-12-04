@@ -163,24 +163,31 @@ fun NavBackTopAppBar(
     navIconOnClick: () -> Unit,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    TopAppBar(
-        modifier = modifier,
-        navigationIcon = {
-            IconButton(onClick = navIconOnClick) {
-                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = null)
-            }
-        },
-        title = {
-            Column {
-                if (title != null)
-                    Text(text = title)
-                if (subtitle != null)
-                    Text(text = subtitle, style = MaterialTheme.typography.titleMedium)
-            }
-        },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-        actions = actions
-    )
+    val navigationIcon = @Composable {
+        IconButton(onClick = navIconOnClick) {
+            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = null)
+        }
+    }
+    val titleContent = @Composable { if (title != null) Text(text = title) }
+    val colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+    if (subtitle != null) {
+        TopAppBar(
+            title = titleContent,
+            subtitle = { Text(text = subtitle) },
+            modifier = modifier,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            colors = colors,
+        )
+    } else {
+        TopAppBar(
+            title = titleContent,
+            modifier = modifier,
+            navigationIcon = navigationIcon,
+            actions = actions,
+            colors = colors,
+        )
+    }
 }
 
 @Composable

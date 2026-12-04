@@ -98,9 +98,9 @@
     <string name="confirm_permanent_delete">Șterge permanent</string>
     <string name="confirm_permanent_delete_detail">Aceste poze vor fi șterse permanent și nu pot fi recuperate.</string>
     <plurals name="trash_days_remaining">
-        <item quantity="one">%d zi</item>
-        <item quantity="few">%d zile</item>
-        <item quantity="other">%d de zile</item>
+        <item quantity="one">Mai vechi de %d zi</item>
+        <item quantity="few">Mai vechi de %d zile</item>
+        <item quantity="other">Mai vechi de %d de zile</item>
     </plurals>
 
     <!-- Large Files -->
@@ -346,4 +346,58 @@
     <string name="search_filter_videos">Videoclipuri</string>
     <string name="search_years">Ani</string>
     <string name="search_no_results">Nu s-au găsit fotografii</string>
+
+    <!-- Free Up Space -->
+    <string name="title_free_up_space">Eliberează spațiu</string>
+    <string name="free_up_space_description">Mută pozele și videoclipurile salvate pe server în coșul de gunoi al acestui dispozitiv. Android le șterge după 30 de zile, iar până atunci le poți restaura.</string>
+    <plurals name="free_up_space_days">
+        <item quantity="one">Mai vechi de %d zi</item>
+        <item quantity="few">Mai vechi de %d zile</item>
+        <item quantity="other">Mai vechi de %d de zile</item>
+    </plurals>
+    <plurals name="free_up_space_years">
+        <item quantity="one">Mai vechi de %d an</item>
+        <item quantity="few">Mai vechi de %d ani</item>
+        <item quantity="other">Mai vechi de %d de ani</item>
+    </plurals>
+    <string name="free_up_space_custom_date">Făcute înainte de o dată…</string>
+    <string name="free_up_space_scan">Caută</string>
+    <string name="free_up_space_syncing">Se sincronizează cu serverul…</string>
+    <string name="free_up_space_checking" tools:ignore="PluralsCandidate">Se verifică %1$d din %2$d…</string>
+    <string name="free_up_space_refreshing">Se actualizează pozele dispozitivului…</string>
+    <string name="free_up_space_nothing_found">Nimic de eliberat: nicio poză sau videoclip salvat nu se potrivește</string>
+    <plurals name="free_up_space_found">
+        <item quantity="one">%1$d element salvat (%2$s)</item>
+        <item quantity="few">%1$d elemente salvate (%2$s)</item>
+        <item quantity="other">%1$d de elemente salvate (%2$s)</item>
+    </plurals>
+    <string name="free_up_space_trashing">Confirmă în fereastra sistemului (%1$d din %2$d mutate)</string>
+    <plurals name="free_up_space_moved">
+        <item quantity="one">%1$d element mutat în coșul dispozitivului (%2$s)</item>
+        <item quantity="few">%1$d elemente mutate în coșul dispozitivului (%2$s)</item>
+        <item quantity="other">%1$d de elemente mutate în coșul dispozitivului (%2$s)</item>
+    </plurals>
+    <string name="free_up_space_nothing_moved">Nu s-a mutat nimic</string>
+    <string name="free_up_space_empty_trash_hint">Spațiul se eliberează când Android golește coșul, după 30 de zile. Ca să-l eliberezi acum, golește coșul din aplicația de galerie sau de fișiere.</string>
+    <string name="free_up_space_failed">Serverul nu a putut fi contactat, deci nu s-a verificat nimic. Încearcă mai târziu.</string>
+    <plurals name="free_up_space_confirm">
+        <item quantity="one">%1$d element (%2$s) va fi mutat în coșul acestui dispozitiv. Rămâne pe server.</item>
+        <item quantity="few">%1$d elemente (%2$s) vor fi mutate în coșul acestui dispozitiv. Rămân pe server.</item>
+        <item quantity="other">%1$d de elemente (%2$s) vor fi mutate în coșul acestui dispozitiv. Rămân pe server.</item>
+    </plurals>
+    <string name="free_up_space_keep_title">Păstrează pe acest dispozitiv</string>
+    <string name="free_up_space_keep_favorites">Favorite</string>
+    <string name="free_up_space_keep_favorites_summary">Pe acest dispozitiv sau pe server</string>
+    <string name="free_up_space_keep_type">Păstrează aceste tipuri</string>
+    <string name="free_up_space_keep_none">Niciunul</string>
+    <string name="free_up_space_keep_photos">Poze</string>
+    <string name="free_up_space_keep_videos">Videoclipuri</string>
+    <string name="free_up_space_keep_folders">Foldere de păstrat</string>
+    <string name="free_up_space_step">Pasul %1$d din %2$d</string>
+    <string name="free_up_space_cutoff_title">Care poze și videoclipuri?</string>
+    <string name="free_up_space_before_date">Făcute înainte de %s</string>
+    <string name="free_up_space_keep_description">Acestea rămân pe dispozitiv chiar dacă sunt salvate pe server</string>
+    <string name="free_up_space_found_description">Apar doar elementele al căror fișier actual e pe server. Ele rămân pe server.</string>
+    <string name="free_up_space_retry">Încearcă din nou</string>
+    <string name="free_up_space_done">Gata</string>
 </resources>

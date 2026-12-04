@@ -51,6 +51,7 @@ class FoldersRepository @Inject internal constructor(
 
     companion object {
         private const val TAG = "MediaStoreObserver"
+        private const val MAX_QUERY_IDS = 900
     }
 
     fun localFoldersFlow(sortOrder: FolderSortOrder): Flow<List<LocalFolder>> =
@@ -95,6 +96,10 @@ class FoldersRepository @Inject internal constructor(
 
         if (!photos.isNullOrEmpty())
             localPhotosDao.replaceAll(photos)
+    }
+
+    suspend fun removeLocalPhotos(ids: Collection<Long>) {
+        ids.chunked(MAX_QUERY_IDS).forEach { localPhotosDao.deleteByIds(it) }
     }
 
     // Backup folder operations
