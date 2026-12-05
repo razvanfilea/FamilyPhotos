@@ -1,5 +1,6 @@
 package net.theluckycoder.familyphotos.utils
 
+import androidx.paging.PagingConfig
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toJavaMonth
@@ -32,3 +33,10 @@ internal fun buildDateString(
             append(' ').append(year)
     }.replaceFirstChar { if (it.isLowerCase()) it.titlecase(locale) else it.toString() }
 }
+
+val PAGING_CONFIG = PagingConfig(
+    pageSize = 299,
+    initialLoadSize = 299,
+    enablePlaceholders = true,
+    jumpThreshold = 299
+)

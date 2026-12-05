@@ -44,10 +44,12 @@ class SettingsDataStore @Inject constructor(
         }
     }
 
-    fun dataStore() = settingsDataStore
-
     val cacheSizeMbFlow: Flow<Int> =
         settingsDataStore.data.map { it[CACHE_SIZE] ?: DEFAULT_CACHE_SIZE }.distinctUntilChanged()
+
+    suspend fun setCacheSize(value: Int) {
+        settingsDataStore.edit { it[CACHE_SIZE] = value }
+    }
 
     val localFolderSortOrder: StateFlow<FolderSortOrder> = settingsDataStore.data
         .map { prefs ->
@@ -231,27 +233,27 @@ class SettingsDataStore @Inject constructor(
     companion object {
         private val Context.settingsDataStore by preferencesDataStore("settings_prefs")
 
-        val CACHE_SIZE = intPreferencesKey("cache_size")
-        val SHOW_FOLDERS_ASCENDING = booleanPreferencesKey("show_folders_ascending")
-        val LOCAL_FOLDERS_SORT_ORDER = intPreferencesKey("local_folders_sort_order")
-        val NETWORK_FOLDERS_SORT_ORDER = intPreferencesKey("network_folders_sort_order")
-        val SHOW_FOLDERS_AS_GRID = booleanPreferencesKey("show_folders_as_grid")
-        val FOLDERS_FILTER_TYPE = intPreferencesKey("folders_filter_type")
-        val PHOTOS_ZOOM_LEVEL = intPreferencesKey("photos_zoom_level")
-        val BACKUP_OVER_MOBILE_DATA = booleanPreferencesKey("backup_over_mobile_data")
-        val BACKUP_VIDEOS_ON_WIFI_ONLY = booleanPreferencesKey("backup_videos_on_wifi_only")
-        val BACKUP_ONLY_WHILE_CHARGING = booleanPreferencesKey("backup_only_while_charging")
-        val LAST_MEMORIES_DAY = longPreferencesKey("last_memories_day")
-        val LAST_BACKUP_TIME = longPreferencesKey("last_backup_time")
-        val NOTIFIED_MEMORY_IDS = stringPreferencesKey("notified_memory_ids")
-        val NOTIFY_MEMORIES = booleanPreferencesKey("notify_memories")
-        val NOTIFY_SHARED_FOLDERS = booleanPreferencesKey("notify_shared_folders")
-        val FREE_UP_SPACE_KEEP_FAVORITES = booleanPreferencesKey("free_up_space_keep_favorites")
-        val FREE_UP_SPACE_KEEP_MEDIA_TYPE = intPreferencesKey("free_up_space_keep_media_type")
-        val FREE_UP_SPACE_KEEP_FOLDERS = stringSetPreferencesKey("free_up_space_keep_folders")
-        val FREE_UP_SPACE_CUTOFF_DAYS = intPreferencesKey("free_up_space_cutoff_days")
-        val FREE_UP_SPACE_CUTOFF_DATE = longPreferencesKey("free_up_space_cutoff_date")
-        val FREE_UP_SPACE_DEFAULTS_SET = booleanPreferencesKey("free_up_space_defaults_set")
+        private val CACHE_SIZE = intPreferencesKey("cache_size")
+        private val SHOW_FOLDERS_ASCENDING = booleanPreferencesKey("show_folders_ascending")
+        private val LOCAL_FOLDERS_SORT_ORDER = intPreferencesKey("local_folders_sort_order")
+        private val NETWORK_FOLDERS_SORT_ORDER = intPreferencesKey("network_folders_sort_order")
+        private val SHOW_FOLDERS_AS_GRID = booleanPreferencesKey("show_folders_as_grid")
+        private val FOLDERS_FILTER_TYPE = intPreferencesKey("folders_filter_type")
+        private val PHOTOS_ZOOM_LEVEL = intPreferencesKey("photos_zoom_level")
+        private val BACKUP_OVER_MOBILE_DATA = booleanPreferencesKey("backup_over_mobile_data")
+        private val BACKUP_VIDEOS_ON_WIFI_ONLY = booleanPreferencesKey("backup_videos_on_wifi_only")
+        private val BACKUP_ONLY_WHILE_CHARGING = booleanPreferencesKey("backup_only_while_charging")
+        private val LAST_MEMORIES_DAY = longPreferencesKey("last_memories_day")
+        private val LAST_BACKUP_TIME = longPreferencesKey("last_backup_time")
+        private val NOTIFIED_MEMORY_IDS = stringPreferencesKey("notified_memory_ids")
+        private val NOTIFY_MEMORIES = booleanPreferencesKey("notify_memories")
+        private val NOTIFY_SHARED_FOLDERS = booleanPreferencesKey("notify_shared_folders")
+        private val FREE_UP_SPACE_KEEP_FAVORITES = booleanPreferencesKey("free_up_space_keep_favorites")
+        private val FREE_UP_SPACE_KEEP_MEDIA_TYPE = intPreferencesKey("free_up_space_keep_media_type")
+        private val FREE_UP_SPACE_KEEP_FOLDERS = stringSetPreferencesKey("free_up_space_keep_folders")
+        private val FREE_UP_SPACE_CUTOFF_DAYS = intPreferencesKey("free_up_space_cutoff_days")
+        private val FREE_UP_SPACE_CUTOFF_DATE = longPreferencesKey("free_up_space_cutoff_date")
+        private val FREE_UP_SPACE_DEFAULTS_SET = booleanPreferencesKey("free_up_space_defaults_set")
 
         const val DEFAULT_CACHE_SIZE = 1024
         const val DEFAULT_ZOOM_LEVEL = 1

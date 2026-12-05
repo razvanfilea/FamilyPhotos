@@ -1,0 +1,257 @@
+package net.theluckycoder.familyphotos.ui.feature.settings
+
+import android.text.format.Formatter
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import net.theluckycoder.familyphotos.R
+import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
+import kotlin.math.roundToInt
+
+@Composable
+fun SettingsScreen(
+    settingsViewModel: SettingsViewModel = viewModel(),
+) {
+    val backStack = LocalNavBackStack.current
+    val serverAddress by settingsViewModel.serverAddress.collectAsStateWithLifecycle()
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(text = stringResource(id = R.string.title_settings)) },
+                navigationIcon = {
+                    IconButton(onClick = { backStack.removeLastOrNull() }) {
+                        Icon(
+                            painter = painterResource(id = R.drawable.ic_arrow_back),
+                            contentDescription = null
+                        )
+                    }
+                }
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .verticalScroll(rememberScrollState())
+        ) {
+            // Backup
+            SectionHeader(stringResource(R.string.backup_title))
+            BackupMobileDataItem(settingsViewModel)
+            BackupVideosOnWifiOnlyItem(settingsViewModel)
+            BackupOnlyWhileChargingItem(settingsViewModel)
+
+            // Notifications
+            SectionHeader(stringResource(R.string.settings_notifications))
+            NotifySharedFoldersItem(settingsViewModel)
+            NotifyMemoriesItem(settingsViewModel)
+
+            // Storage
+            SectionHeader(stringResource(R.string.settings_storage))
+            CacheSizeItem(settingsViewModel)
+            ClearCacheItem(settingsViewModel)
+            ResyncItem(settingsViewModel)
+
+            // About
+            SectionHeader(stringResource(R.string.settings_about))
+            AppVersionItem(settingsViewModel.appVersion)
+            ServerAddressItem(serverAddress)
+        }
+    }
+}
+
+@Composable
+private fun SectionHeader(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 72.dp, top = 24.dp, bottom = 8.dp)
+    )
+}
+
+@Composable
+private fun BackupMobileDataItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.backupOverMobileData.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_cloud_upload_outline), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_backup_mobile_data_summary)) },
+        trailingContent = {
+            Switch(checked = enabled, onCheckedChange = viewModel::setBackupOverMobileData)
+        },
+        onClick = { viewModel.setBackupOverMobileData(!enabled) },
+    ) { Text(stringResource(R.string.settings_backup_mobile_data)) }
+}
+
+@Composable
+private fun BackupVideosOnWifiOnlyItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.backupVideosOnWifiOnly.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_video_play), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_backup_videos_wifi_only_summary)) },
+        trailingContent = {
+            Switch(checked = enabled, onCheckedChange = viewModel::setBackupVideosOnWifiOnly)
+        },
+        onClick = { viewModel.setBackupVideosOnWifiOnly(!enabled) },
+    ) { Text(stringResource(R.string.settings_backup_videos_wifi_only)) }
+}
+
+@Composable
+private fun BackupOnlyWhileChargingItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.backupOnlyWhileCharging.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_battery_charging), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_backup_charging_only_summary)) },
+        trailingContent = {
+            Switch(
+                checked = enabled,
+                onCheckedChange = viewModel::setBackupOnlyWhileCharging
+            )
+        },
+        onClick = { viewModel.setBackupOnlyWhileCharging(!enabled) },
+    ) { Text(stringResource(R.string.settings_backup_charging_only)) }
+}
+
+@Composable
+private fun NotifySharedFoldersItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.notifySharedFolders.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_folder_outlined), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_notify_shared_folders_summary)) },
+        trailingContent = {
+            Switch(checked = enabled, onCheckedChange = viewModel::setNotifySharedFolders)
+        },
+        onClick = { viewModel.setNotifySharedFolders(!enabled) },
+    ) { Text(stringResource(R.string.settings_notify_shared_folders)) }
+}
+
+@Composable
+private fun NotifyMemoriesItem(viewModel: SettingsViewModel) {
+    val enabled by viewModel.notifyMemories.collectAsStateWithLifecycle()
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_large_photos), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_notify_memories_summary)) },
+        trailingContent = {
+            Switch(checked = enabled, onCheckedChange = viewModel::setNotifyMemories)
+        },
+        onClick = { viewModel.setNotifyMemories(!enabled) },
+    ) { Text(stringResource(R.string.settings_notify_memories)) }
+}
+
+@Composable
+private fun CacheSizeItem(viewModel: SettingsViewModel) {
+    val cacheSizeMb by viewModel.cacheSizeMb.collectAsStateWithLifecycle()
+    val sliderState =
+        remember(cacheSizeMb) { SliderState(cacheSizeMb.toFloat(), trackRange = 512f..4096f) }
+    val sliderValue = sliderState.value.roundToInt()
+    val context = LocalContext.current
+    val formattedSize = remember(sliderValue) {
+        Formatter.formatShortFileSize(context, sliderValue * 1024L * 1024L)
+    }
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_cloud_download_outline), contentDescription = null)
+        },
+        supportingContent = {
+            Column {
+                Text(stringResource(R.string.settings_cache_size_summary))
+                Slider(
+                    state = sliderState,
+                    onValueChange = { sliderState.value = it },
+                    onValueChangeFinished = { viewModel.setCacheSize(sliderState.value.roundToInt()) },
+                )
+            }
+        },
+    ) { Text(stringResource(R.string.settings_cache_size) + " ($formattedSize)") }
+}
+
+@Composable
+private fun ClearCacheItem(viewModel: SettingsViewModel) {
+    val cacheUsage by viewModel.cacheUsageBytes.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val usageText = remember(cacheUsage) { Formatter.formatShortFileSize(context, cacheUsage) }
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_action_delete), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(R.string.settings_cache_usage, usageText)) },
+        onClick = { viewModel.clearCache() },
+    ) { Text(stringResource(R.string.settings_clear_cache)) }
+}
+
+@Composable
+private fun ResyncItem(viewModel: SettingsViewModel) {
+    val state by viewModel.resyncState.collectAsStateWithLifecycle()
+    val summary = when (state) {
+        SettingsViewModel.ResyncState.Idle -> R.string.settings_resync_summary
+        SettingsViewModel.ResyncState.Running -> R.string.settings_resync_running
+        SettingsViewModel.ResyncState.Done -> R.string.settings_resync_done
+        SettingsViewModel.ResyncState.Failed -> R.string.settings_resync_failed
+    }
+
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_restore), contentDescription = null)
+        },
+        supportingContent = { Text(stringResource(summary)) },
+        onClick = { viewModel.resync() },
+        enabled = state != SettingsViewModel.ResyncState.Running,
+    ) { Text(stringResource(R.string.settings_resync)) }
+}
+
+@Composable
+private fun AppVersionItem(version: String) {
+    ListItem(
+        leadingContent = {
+            Icon(painterResource(R.drawable.ic_outline_info), contentDescription = null)
+        },
+        supportingContent = { Text(version) }
+    ) { Text(stringResource(R.string.settings_app_version)) }
+}
+
+@Composable
+private fun ServerAddressItem(address: String) {
+    ListItem(
+        supportingContent = { Text(address) }
+    ) { Text(stringResource(R.string.settings_server_address)) }
+}

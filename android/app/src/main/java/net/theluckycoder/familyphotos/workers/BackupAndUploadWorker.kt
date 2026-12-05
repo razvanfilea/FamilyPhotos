@@ -37,8 +37,8 @@ import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.canPostNotifications
 import net.theluckycoder.familyphotos.receivers.CancelUploadReceiver
 import net.theluckycoder.familyphotos.ui.MainActivity
-import net.theluckycoder.familyphotos.utils.MediaAccess
-import net.theluckycoder.familyphotos.utils.mediaAccess
+import net.theluckycoder.familyphotos.utils.media.MediaAccess
+import net.theluckycoder.familyphotos.utils.media.mediaAccess
 
 @HiltWorker
 class BackupAndUploadWorker @AssistedInject constructor(

@@ -68,7 +68,7 @@ import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.core.data.model.mostMemorable
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.ui.MainActivity
-import net.theluckycoder.familyphotos.ui.composables.memoryDateText
+import net.theluckycoder.familyphotos.ui.common.memoryDateText
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.seconds

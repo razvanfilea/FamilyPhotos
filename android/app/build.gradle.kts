@@ -79,13 +79,6 @@ android {
     }
 }
 
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
-    arg("room.incremental", true.toString())
-    arg("room.expandProjection", true.toString())
-    arg("room.generateKotlin", true.toString())
-}
-
 dependencies {
     implementation(project(":core:data"))
     implementation(project(":camera"))
@@ -101,7 +94,6 @@ dependencies {
     implementation(libs.kotlin.collections)
 
     // AndroidX
-    implementation(libs.androidx.dataStore)
     implementation(libs.androidx.exif)
 
     // Media 3
@@ -109,11 +101,6 @@ dependencies {
     implementation(libs.media.okhttp)
     implementation(libs.media.compose)
     implementation(libs.media.compose.material3)
-
-    // Room
-    implementation(libs.room.runtime)
-    implementation(libs.room.paging)
-    ksp(libs.room.compiler)
 
     // Compose
     val composeBom = platform(libs.compose.bom)
@@ -142,8 +129,6 @@ dependencies {
     implementation(libs.paging.compose)
 
     // Networking
-    implementation(libs.retrofit)
-    implementation(libs.retrofitSerializer)
     implementation(libs.okhttp.logging)
     implementation(libs.okhttp.brotli)
 

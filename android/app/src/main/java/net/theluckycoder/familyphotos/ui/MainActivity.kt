@@ -1,37 +1,21 @@
 package net.theluckycoder.familyphotos.ui
 
 import android.Manifest
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
-import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
-import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.EaseOutCubic
-import androidx.compose.animation.core.EaseOutQuart
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -39,22 +23,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.core.net.toUri
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
-import androidx.navigation3.runtime.NavBackStack
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
-import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
-import androidx.navigation3.ui.NavDisplay
-import androidx.paging.compose.collectAsLazyPagingItems
 import coil3.ImageLoader
 import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
@@ -63,33 +35,28 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.BuildConfig
-import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
-import net.theluckycoder.familyphotos.ui.composables.PhotosViewer
-import net.theluckycoder.familyphotos.ui.composables.TypedSnackbar
-import net.theluckycoder.familyphotos.ui.screen.AccountScreen
-import net.theluckycoder.familyphotos.ui.screen.DuplicatesScreen
-import net.theluckycoder.familyphotos.ui.screen.FolderScreen
-import net.theluckycoder.familyphotos.ui.screen.FreeUpSpaceScreen
-import net.theluckycoder.familyphotos.ui.screen.LargeFilesScreen
-import net.theluckycoder.familyphotos.ui.screen.LoginScreen
-import net.theluckycoder.familyphotos.ui.screen.MemoryStoryScreen
-import net.theluckycoder.familyphotos.ui.screen.MovePhotosScreen
-import net.theluckycoder.familyphotos.ui.screen.SearchScreen
-import net.theluckycoder.familyphotos.ui.screen.SettingsScreen
-import net.theluckycoder.familyphotos.ui.screen.SlideshowScreen
-import net.theluckycoder.familyphotos.ui.screen.TopLevelScreen
-import net.theluckycoder.familyphotos.ui.screen.TrashScreen
-import net.theluckycoder.familyphotos.ui.screen.UploadPhotosScreen
+import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
+import net.theluckycoder.familyphotos.ui.feature.auth.LoginScreen
+import net.theluckycoder.familyphotos.ui.feature.folders.FoldersTabViewModel
+import net.theluckycoder.familyphotos.ui.feature.home.HomeSection
+import net.theluckycoder.familyphotos.ui.feature.timeline.TimelineViewModel
+import net.theluckycoder.familyphotos.ui.navigation.AppNavigationContent
+import net.theluckycoder.familyphotos.ui.navigation.FolderNav
+import net.theluckycoder.familyphotos.ui.navigation.HomeNav
+import net.theluckycoder.familyphotos.ui.navigation.LocalImageLoader
+import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
+import net.theluckycoder.familyphotos.ui.navigation.LocalOpeningPhotoId
+import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.ui.navigation.LocalSharedTransitionScope
+import net.theluckycoder.familyphotos.ui.navigation.LocalSnackbarHostState
+import net.theluckycoder.familyphotos.ui.navigation.MemoryNav
 import net.theluckycoder.familyphotos.ui.theme.AppTheme
 import net.theluckycoder.familyphotos.ui.theme.StatusBarScrim
-import net.theluckycoder.familyphotos.ui.viewmodel.FoldersTabViewModel
-import net.theluckycoder.familyphotos.ui.viewmodel.MainViewModel
-import net.theluckycoder.familyphotos.ui.viewmodel.TimelineViewModel
-import net.theluckycoder.familyphotos.utils.MEDIA_PERMISSIONS
-import net.theluckycoder.familyphotos.utils.MediaAccess
-import net.theluckycoder.familyphotos.utils.mediaAccess
+import net.theluckycoder.familyphotos.utils.media.MEDIA_PERMISSIONS
+import net.theluckycoder.familyphotos.utils.media.MediaAccess
+import net.theluckycoder.familyphotos.utils.media.mediaAccess
 import javax.inject.Inject
 import android.graphics.Color as AndroidColor
 
@@ -214,7 +181,7 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val backStack = rememberNavBackStack(TopLevelNav)
+            val backStack = rememberNavBackStack(HomeNav)
             val snackbarHostState = remember { SnackbarHostState() }
             val openingPhotoId = remember { mutableStateOf<Long?>(null) }
 
@@ -261,14 +228,13 @@ class MainActivity : ComponentActivity() {
                         if (!backupStatusRequested) return@LaunchedEffect
                         openBackupStatus.value = false
                         while (backStack.size > 1) backStack.removeLastOrNull()
-                        mainViewModel.selectedTabState.value = TopLevelTab.Device
+                        mainViewModel.selectedSectionState.value = HomeSection.Device
                     }
 
                     val benchmarkModifier = if (isBenchmark) {
                         Modifier.semantics { testTagsAsResourceId = true }
                     } else Modifier
 
-                    // Compose has to perform lookahead node instantiation for each newly composed items
                     SharedTransitionLayout(benchmarkModifier) {
                         CompositionLocalProvider(
                             LocalImageLoader provides imageLoaderLazy,
@@ -278,7 +244,7 @@ class MainActivity : ComponentActivity() {
                             LocalSettingsDataStore provides settingsDataStore,
                             LocalOpeningPhotoId provides openingPhotoId,
                         ) {
-                            Content(
+                            AppNavigationContent(
                                 backStack,
                                 mainViewModel,
                                 foldersTabViewModel,
@@ -329,231 +295,4 @@ class MainActivity : ComponentActivity() {
             deletePhotoLauncher.launch(request)
         }
     }
-}
-
-private val viewerEnterTransitionSpec =
-    (fadeIn(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
-            scaleIn(initialScale = 0.96f, animationSpec = tween(150, easing = FastOutSlowInEasing)))
-        .togetherWith(fadeOut(animationSpec = tween(150)))
-
-private val viewerExitTransitionSpec =
-    (fadeIn(animationSpec = tween(150)) +
-            scaleIn(initialScale = 0.96f, animationSpec = tween(150, easing = FastOutSlowInEasing)))
-        .togetherWith(
-            fadeOut(animationSpec = tween(150, easing = FastOutSlowInEasing)) +
-                    scaleOut(
-                        targetScale = 0.96f,
-                        animationSpec = tween(150, easing = FastOutSlowInEasing)
-                    )
-        )
-
-private val forwardSlideTransitionSpec =
-    (fadeIn(animationSpec = tween(450, easing = EaseOutQuart)) +
-            slideInHorizontally(
-                initialOffsetX = { it },
-                animationSpec = tween(450, easing = EaseOutQuart)
-            ))
-        .togetherWith(
-            fadeOut(animationSpec = tween(400, easing = EaseOutCubic)) +
-                    slideOutHorizontally(
-                        targetOffsetX = { -it / 6 },
-                        animationSpec = tween(400, easing = EaseOutCubic)
-                    )
-        )
-
-private val backwardSlideTransitionSpec =
-    (fadeIn(animationSpec = tween(400, easing = EaseOutQuart)) +
-            slideInHorizontally(
-                initialOffsetX = { -it / 6 },
-                animationSpec = tween(400, easing = EaseOutQuart)
-            ))
-        .togetherWith(
-            fadeOut(animationSpec = tween(450, easing = EaseOutCubic)) +
-                    slideOutHorizontally(
-                        targetOffsetX = { it },
-                        animationSpec = tween(450, easing = EaseOutCubic)
-                    )
-        )
-
-private fun NavKey?.isViewer(): Boolean =
-    this is PhotoViewerFlowNav || this is PhotoViewerListNav || this is MemoryNav ||
-            this is SlideshowNav
-
-private fun <T : NavKey> navEntry(
-    key: T,
-    content: @Composable (T) -> Unit
-): NavEntry<NavKey> = NavEntry(
-    key = key,
-    metadata = mapOf("key" to key),
-    content = { @Suppress("UNCHECKED_CAST") content(it as T) }
-)
-
-@Composable
-private fun Content(
-    backStack: NavBackStack<NavKey>,
-    mainViewModel: MainViewModel,
-    foldersTabViewModel: FoldersTabViewModel,
-    timelineViewModel: TimelineViewModel,
-    snackbarManager: SnackbarManager,
-) = Box(Modifier.fillMaxSize()) {
-
-    val timelinePagingItems = timelineViewModel.timelinePager.collectAsLazyPagingItems()
-    val folderPagingItems = foldersTabViewModel.folderPhotosPager.collectAsLazyPagingItems()
-
-    if (backStack.isEmpty()) {
-        backStack.add(TopLevelNav)
-    }
-
-    val context = LocalContext.current
-    // Once "Install unknown apps" is granted, go on to the installer (the cached APK is reused)
-    val unknownSourcesLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) {
-        if (context.packageManager.canRequestPackageInstalls()) mainViewModel.downloadUpdate()
-    }
-    val lifecycleOwner = LocalLifecycleOwner.current
-    LaunchedEffect(lifecycleOwner) {
-        // Only while started: a background activity can't launch the installer, and the
-        // conflated channel keeps the intent until the user returns
-        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            mainViewModel.installUpdate.collect { intent ->
-                if (!context.packageManager.canRequestPackageInstalls()) {
-                    unknownSourcesLauncher.launch(
-                        Intent(
-                            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                            "package:${context.packageName}".toUri()
-                        )
-                    )
-                    return@collect
-                }
-                try {
-                    context.startActivity(intent)
-                } catch (_: ActivityNotFoundException) {
-                    snackbarManager.showMessage(R.string.update_no_installer, UiMessageType.Error)
-                }
-            }
-        }
-    }
-
-    NavDisplay(
-        backStack = backStack,
-        transitionSpec = {
-            val targetKey = targetState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            val initialKey = initialState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            if (targetKey.isViewer() || targetKey is AccountNav) {
-                viewerEnterTransitionSpec
-            } else if (initialKey.isViewer()) {
-                viewerExitTransitionSpec
-            } else {
-                forwardSlideTransitionSpec
-            }
-        },
-        popTransitionSpec = {
-            val targetKey = targetState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            val initialKey = initialState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            if (targetKey.isViewer() || initialKey.isViewer() || initialKey is AccountNav) {
-                viewerExitTransitionSpec
-            } else {
-                backwardSlideTransitionSpec
-            }
-        },
-        predictivePopTransitionSpec = {
-            val targetKey = targetState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            val initialKey = initialState.entries.lastOrNull()?.metadata?.get("key") as? NavKey
-            if (targetKey.isViewer() || initialKey.isViewer() || initialKey is AccountNav) {
-                viewerExitTransitionSpec
-            } else {
-                backwardSlideTransitionSpec
-            }
-        },
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator()
-        ),
-        entryProvider = { key ->
-            when (key) {
-                is TopLevelNav -> navEntry(key) {
-                    TopLevelScreen(
-                        timelinePagingItems,
-                        mainViewModel,
-                        timelineViewModel,
-                        foldersTabViewModel,
-                    )
-                }
-
-                is PhotoViewerFlowNav -> navEntry(key) {
-                    val lazyPagingItems = when (key.source) {
-                        PhotoViewerFlowNav.Source.Timeline -> timelinePagingItems
-                        PhotoViewerFlowNav.Source.Network,
-                        PhotoViewerFlowNav.Source.Local,
-                        PhotoViewerFlowNav.Source.Favorites -> folderPagingItems
-                    }
-
-                    PhotosViewer(
-                        lazyPagingItems = lazyPagingItems,
-                        initialPhotoIndex = key.initialPhotoIndex,
-                        mainViewModel = mainViewModel
-                    )
-                }
-
-                is FolderNav -> navEntry(key) {
-                    FolderScreen(key.source, foldersTabViewModel, mainViewModel = mainViewModel)
-                }
-
-                is PhotoViewerListNav -> navEntry(key) {
-                    PhotosViewer(key.photos, key.initialPhotoIndex, mainViewModel = mainViewModel)
-                }
-
-                is MemoryNav -> navEntry(key) {
-                    MemoryStoryScreen(key, mainViewModel)
-                }
-
-                is SlideshowNav -> navEntry(key) {
-                    SlideshowScreen(key, mainViewModel)
-                }
-
-                is MovePhotosNav -> navEntry(key) {
-                    MovePhotosScreen(key.photoIds)
-                }
-
-                is UploadPhotosNav -> navEntry(key) {
-                    UploadPhotosScreen(key.photoIds)
-                }
-
-                is DuplicatesNav -> navEntry(key) {
-                    DuplicatesScreen()
-                }
-
-                is LargeFilesNav -> navEntry(key) {
-                    LargeFilesScreen()
-                }
-
-                is FreeUpSpaceNav -> navEntry(key) {
-                    FreeUpSpaceScreen()
-                }
-
-                is AccountNav -> navEntry(key) {
-                    AccountScreen()
-                }
-
-                is SettingsNav -> navEntry(key) {
-                    SettingsScreen()
-                }
-
-                is TrashNav -> navEntry(key) {
-                    TrashScreen()
-                }
-
-                is SearchNav -> navEntry(key) {
-                    SearchScreen(mainViewModel)
-                }
-
-                else -> navEntry(key) {
-                    Text("Invalid route: $key")
-                }
-            }
-        }
-    )
-
-    TypedSnackbar(snackbarManager)
 }
