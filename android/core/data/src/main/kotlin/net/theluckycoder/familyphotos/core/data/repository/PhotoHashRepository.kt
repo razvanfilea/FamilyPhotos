@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
-import blake.hash.BLAKE3
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -159,18 +158,9 @@ class PhotoHashRepository @Inject internal constructor(
         return versions
     }
 
-    @OptIn(ExperimentalStdlibApi::class)
     fun computeHash(uri: Uri): String? {
         return try {
-            context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                val hasher = BLAKE3.Hasher()
-                val buffer = ByteArray(HASH_BUFFER_SIZE)
-                var bytesRead: Int
-                while (inputStream.read(buffer).also { bytesRead = it } != -1) {
-                    hasher.update(buffer, 0, bytesRead)
-                }
-                hasher.finalize().toHexString()
-            }
+            context.contentResolver.openFileDescriptor(uri, "r")?.use { Blake3.hashFd(it.fd) }
         } catch (e: Exception) {
             Log.e(TAG, "Failed to compute BLAKE3 hash for $uri", e)
             null
@@ -180,10 +170,18 @@ class PhotoHashRepository @Inject internal constructor(
     private companion object {
         const val TAG = "PhotoHasher"
         const val BATCH_SIZE = 64
-        const val HASH_BUFFER_SIZE = 256 * 1024
 
         const val MAX_CHECKED_HASHES = 1000 // Server's limit
 
         val hashDispatcher = Dispatchers.IO.limitedParallelism(4)
     }
+}
+
+internal object Blake3 {
+    init {
+        System.loadLibrary("blake3jni")
+    }
+
+    /** Hashes the rest of the file, returning the hash in hex. */
+    external fun hashFd(fd: Int): String
 }

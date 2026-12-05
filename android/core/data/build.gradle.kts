@@ -14,6 +14,12 @@ android {
     defaultConfig {
         minSdk = 30
     }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+        }
+    }
 }
 
 ksp {
@@ -57,9 +63,6 @@ dependencies {
     // Compose (for @Immutable annotation only)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
-
-    // Cryptography / Hash Functions
-    implementation(libs.blake.hash)
 
     testImplementation(libs.junit4)
 }
