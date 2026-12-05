@@ -1,7 +1,7 @@
 package net.theluckycoder.familyphotos.ui.common.photos
 
 import androidx.compose.runtime.Immutable
-import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
 
 /**
  * Represents the virtual grid layout for a photo timeline.

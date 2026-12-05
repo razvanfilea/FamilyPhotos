@@ -10,7 +10,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.repository.PhotoHashRepository
-import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TimeSource
 

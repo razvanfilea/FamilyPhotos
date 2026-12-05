@@ -13,6 +13,7 @@ import android.provider.MediaStore
 import android.util.Log
 import androidx.core.database.getLongOrNull
 import androidx.core.database.getStringOrNull
+import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -31,8 +32,13 @@ import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
+import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.db.LocalFolderToBackup
-import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.network.CreateFolderRequest
+import net.theluckycoder.familyphotos.core.data.model.network.FolderSyncDto
+import net.theluckycoder.familyphotos.core.data.remote.FolderService
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.ExperimentalTime
@@ -46,6 +52,7 @@ class FoldersRepository @Inject internal constructor(
     private val networkFoldersDao: NetworkFoldersDao,
     private val localFolderBackupDao: LocalFolderBackupDao,
     private val userDataStore: UserDataStore,
+    private val folderService: Lazy<FolderService>,
 ) {
     private val currentUserId: String get() = userDataStore.user.value?.userId ?: ""
 
@@ -121,6 +128,53 @@ class FoldersRepository @Inject internal constructor(
         folderIds.distinct().chunked(500)
             .flatMap { networkFoldersDao.getFolderNames(it) }
             .associate { it.id to it.name }
+
+    /** Creates a [UploadChoice.NewFolder], or reuses a folder with the same name. Null for [UploadChoice.NoFolder]. */
+    suspend fun resolveUploadChoiceToFolderId(uploadChoice: UploadChoice): Result<Long?> =
+        when (uploadChoice) {
+            is UploadChoice.NoFolder -> Result.success(null)
+            is UploadChoice.Folder -> Result.success(uploadChoice.folderId)
+            is UploadChoice.NewFolder -> {
+                val existingFolder = networkFoldersDao.findByName(uploadChoice.name)
+                if (existingFolder != null) {
+                    Result.success(existingFolder.id)
+                } else {
+                    val response = folderService.get()
+                        .createFolder(CreateFolderRequest(uploadChoice.name, uploadChoice.isPublic))
+                    val folderDto = response.body()
+                    if (folderDto == null) {
+                        Log.e(
+                            "FoldersRepository",
+                            "Failed to create folder `${uploadChoice.name}` (public: ${uploadChoice.isPublic}): ${response.errorBody()?.string()}"
+                        )
+                        Result.failure(IllegalStateException("Failed to create folder"))
+                    } else {
+                        insertFolder(folderDto)
+                        Result.success(folderDto.id)
+                    }
+                }
+            }
+        }
+
+    suspend fun renameFolder(folderId: Long, newName: String, isPublic: Boolean): Boolean {
+        val response =
+            folderService.get().updateFolder(folderId, CreateFolderRequest(newName, isPublic))
+        if (!response.isSuccessful) return false
+        val dto = response.body() ?: return false
+        insertFolder(dto)
+        return true
+    }
+
+    private suspend fun insertFolder(dto: FolderSyncDto) =
+        networkFoldersDao.insert(
+            NetworkFolderEntity(
+                id = dto.id,
+                ownerId = dto.ownerId,
+                name = dto.name,
+                latestEventId = 0L,
+                createdAt = 0L,
+            )
+        )
 
     @OptIn(ExperimentalTime::class, FlowPreview::class)
     fun observeMediaStoreChanges(): Flow<Unit> = callbackFlow {

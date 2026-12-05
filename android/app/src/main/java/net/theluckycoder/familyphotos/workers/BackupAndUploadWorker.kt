@@ -33,7 +33,7 @@ import net.theluckycoder.familyphotos.core.data.model.toUploadSource
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.canPostNotifications
 import net.theluckycoder.familyphotos.receivers.CancelUploadReceiver
 import net.theluckycoder.familyphotos.ui.MainActivity
@@ -430,7 +430,7 @@ class BackupAndUploadWorker @AssistedInject constructor(
         }
     }
 
-    enum class FailReason {
+    private enum class FailReason {
         Cancelled,
         NoInternet,
         Other

@@ -1,5 +1,7 @@
 package net.theluckycoder.familyphotos.core.data.repository
 
+import android.util.Log
+import dagger.Lazy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -12,11 +14,18 @@ import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.local.db.FavoritePhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
-import net.theluckycoder.familyphotos.core.data.model.MemoriesBuilder
+import net.theluckycoder.familyphotos.core.data.domain.DuplicateGroups
+import net.theluckycoder.familyphotos.core.data.domain.MemoriesBuilder
+import net.theluckycoder.familyphotos.core.data.model.ExifData
 import net.theluckycoder.familyphotos.core.data.model.Memory
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
+import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.mostMemorable
+import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
+import net.theluckycoder.familyphotos.core.data.model.network.toEntity
+import net.theluckycoder.familyphotos.core.data.remote.PhotosService
+import java.io.IOException
 import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
@@ -29,6 +38,8 @@ class PhotosRepository @Inject internal constructor(
     private val networkPhotosDao: NetworkPhotosDao,
     private val favoritePhotosDao: FavoritePhotosDao,
     private val userDataStore: UserDataStore,
+    private val photosService: Lazy<PhotosService>,
+    private val foldersRepository: FoldersRepository,
 ) {
     private val currentUserId: String get() = userDataStore.user.value?.userId ?: ""
 
@@ -116,6 +127,112 @@ class PhotosRepository @Inject internal constructor(
 
     fun getLargePhotos(minSizeBytes: Long = 52_428_800L) =
         networkPhotosDao.getLargePhotos(minSizeBytes)
+
+    suspend fun trashNetworkPhoto(photoIds: LongArray, trash: Boolean): Boolean {
+        val service = photosService.get()
+        val response =
+            if (trash) service.trashPhotos(photoIds.toList()) else service.restorePhotos(photoIds.toList())
+        val successful = response.isSuccessful
+
+        if (successful) {
+            Log.d(TAG, "Trashed photo ($trash): ${photoIds.contentToString()}")
+            networkPhotosDao.insert(response.body()!!.map { it.toEntity() })
+        } else {
+            Log.e(
+                TAG,
+                "Failed to trash photo ($trash): ${photoIds.contentToString()}, code=${response.code()}, error=${
+                    response.errorBody()?.string()
+                }"
+            )
+        }
+
+        return successful
+    }
+
+    suspend fun deleteNetworkPhoto(photoId: Long): Boolean {
+        val response = photosService.get().deletePhoto(photoId)
+        val successful = response.isSuccessful
+
+        if (successful) {
+            Log.d(TAG, "Deleting photo $photoId")
+            networkPhotosDao.delete(photoId)
+        }
+
+        return successful
+    }
+
+    suspend fun getExifData(photo: NetworkPhoto): ExifData? =
+        photosService.get().getPhotoExif(photo.id).body()?.let { ExifData(it) }
+
+    suspend fun movePhotos(photos: List<NetworkPhoto>, uploadChoice: UploadChoice): Boolean {
+        val targetFolderId =
+            foldersRepository.resolveUploadChoiceToFolderId(uploadChoice).getOrElse { return false }
+
+        val response = photosService.get().movePhotos(
+            makePublic = uploadChoice.isPublic,
+            targetFolderId = targetFolderId,
+            photoId = photos.map { it.id },
+        )
+
+        val changedPhotos = response.body()
+        if (!response.isSuccessful || changedPhotos == null) {
+            Log.e(TAG, "Failed to move photos: ${response.errorBody()?.string()}")
+            return false
+        }
+
+        networkPhotosDao.insert(changedPhotos.map { it.toEntity() })
+        return true
+    }
+
+    suspend fun updatePhotosDate(photoIds: List<Long>, epochSeconds: Long): Int? {
+        val response = try {
+            photosService.get().updatePhotosDate(UpdatePhotosDateRequest(photoIds, epochSeconds))
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to change the date", e)
+            return null
+        }
+        val changedPhotos = response.body()
+        if (!response.isSuccessful || changedPhotos == null) {
+            Log.e(
+                TAG,
+                "Failed to change the date: code=${response.code()}, error=${
+                    response.errorBody()?.string()
+                }"
+            )
+            return null
+        }
+
+        networkPhotosDao.insert(changedPhotos.map { it.toEntity() })
+        return changedPhotos.size
+    }
+
+    suspend fun updateFavorite(photo: NetworkPhoto, add: Boolean) {
+        val response = if (add) {
+            photosService.get().addFavorite(photo.id)
+        } else {
+            photosService.get().removeFavorite(photo.id)
+        }
+
+        if (response.isSuccessful) {
+            if (add)
+                favoritePhotosDao.addFavorite(photo.id)
+            else
+                favoritePhotosDao.removeFavorite(photo.id)
+        } else {
+            Log.e(TAG, "Failed to add/remove favorite: " + response.errorBody()?.string())
+        }
+    }
+
+    suspend fun getDuplicates(): List<List<NetworkPhoto>>? {
+        val list = photosService.get().getDuplicates().body() ?: return null
+        return DuplicateGroups.sanitize(
+            list.map { ids -> ids.map { id -> networkPhotosDao.findById(id) } }
+        )
+    }
+
+    private companion object {
+        const val TAG = "PhotosRepository"
+    }
 }
 
 /** Under SQLite's limit of variables in a query (999 before 3.32). */

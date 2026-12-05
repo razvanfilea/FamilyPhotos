@@ -28,8 +28,8 @@ import kotlinx.coroutines.flow.stateIn
 import net.theluckycoder.familyphotos.core.data.model.PhotoSearchQuery
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.repository.SearchRepository
-import net.theluckycoder.familyphotos.utils.PAGING_CONFIG
 import net.theluckycoder.familyphotos.ui.common.photos.TimelineLayout
+import net.theluckycoder.familyphotos.utils.PAGING_CONFIG
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)

@@ -46,7 +46,7 @@ import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.Photo
 import net.theluckycoder.familyphotos.ui.common.NavBackTopAppBar
-import net.theluckycoder.familyphotos.ui.common.photoGridDrag
+import net.theluckycoder.familyphotos.ui.common.photos.photoGridDrag
 import net.theluckycoder.familyphotos.ui.common.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.ui.common.photos.PhotoListItem
 import net.theluckycoder.familyphotos.ui.common.photos.PhotosSelectionBar

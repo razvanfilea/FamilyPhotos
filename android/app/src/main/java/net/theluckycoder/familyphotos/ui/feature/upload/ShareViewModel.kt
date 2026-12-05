@@ -30,7 +30,7 @@ import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.SharedUploadsRepository
-import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
 import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import net.theluckycoder.familyphotos.workers.enqueueBackupAndUploadWorker

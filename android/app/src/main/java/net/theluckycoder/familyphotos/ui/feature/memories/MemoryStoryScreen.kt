@@ -38,7 +38,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.Memory
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.memoryDateText
+import net.theluckycoder.familyphotos.utils.memoryDateText
 import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
 import net.theluckycoder.familyphotos.ui.feature.viewer.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack

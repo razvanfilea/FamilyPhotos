@@ -26,7 +26,6 @@ import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
 import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import net.theluckycoder.familyphotos.workers.enqueueBackupAndUploadWorker
@@ -37,7 +36,6 @@ import javax.inject.Inject
 class UploadPhotosViewModel @Inject constructor(
     private val photosRepository: PhotosRepository,
     private val foldersRepository: FoldersRepository,
-    private val serverRepository: ServerRepository,
     private val photoUploadRepository: PhotoUploadRepository,
     settingsStore: SettingsDataStore,
     userDataStore: UserDataStore,
@@ -85,7 +83,7 @@ class UploadPhotosViewModel @Inject constructor(
                 photosRepository.getNetworkPhoto(id)
             }.filterNotNull()
 
-            val result = serverRepository.movePhotos(photos = photos, uploadChoice = uploadChoice)
+            val result = photosRepository.movePhotos(photos = photos, uploadChoice = uploadChoice)
             if (result) {
                 snackbarManager.showPluralMessage(
                     R.plurals.status_move_success,

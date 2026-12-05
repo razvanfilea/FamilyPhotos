@@ -63,7 +63,7 @@ import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.Photo
-import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.ui.navigation.LocalOpeningPhotoId
 import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore

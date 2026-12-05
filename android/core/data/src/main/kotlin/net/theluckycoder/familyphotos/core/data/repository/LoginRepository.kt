@@ -10,6 +10,8 @@ import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
+import net.theluckycoder.familyphotos.core.data.model.ConnectionTestResult
+import net.theluckycoder.familyphotos.core.data.model.LoginResult
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.network.UserLoginDto
 import net.theluckycoder.familyphotos.core.data.remote.UserService
@@ -18,25 +20,13 @@ import okhttp3.Request
 import java.time.Duration
 import javax.inject.Inject
 
-sealed interface ConnectionTestResult {
-    data object Success : ConnectionTestResult
-    data object Unreachable : ConnectionTestResult
-    data object InvalidAddress : ConnectionTestResult
-}
-
-sealed interface LoginResult {
-    data object Success : LoginResult
-    data object ServerUnreachable : LoginResult
-    data object InvalidCredentials : LoginResult
-}
-
 class LoginRepository @Inject internal constructor(
     private val userDataStore: UserDataStore,
     private val userService: Lazy<UserService>,
     private val sharedActivityStore: SharedActivityStore,
     private val settingsDataStore: SettingsDataStore,
     private val photoUploadRepository: PhotoUploadRepository,
-    private val serverRepository: ServerRepository,
+    private val storageStatsRepository: StorageStatsRepository,
 ) {
     val isLoggedIn =
         userDataStore.sessionCookie.combine(userDataStore.user) { sessionCookie, userName ->
@@ -108,7 +98,7 @@ class LoginRepository @Inject internal constructor(
         userDataStore.clear()
         // The next login must count as a first sync, or the whole account would look new
         sharedActivityStore.clear()
-        serverRepository.clearStorageStatistics()
+        storageStatsRepository.clearStorageStatistics()
         settingsDataStore.clearMemoriesState()
         photoUploadRepository.clearSharedUploads()
     }

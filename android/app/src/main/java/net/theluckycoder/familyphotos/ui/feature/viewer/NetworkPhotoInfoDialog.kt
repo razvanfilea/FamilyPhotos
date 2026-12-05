@@ -66,7 +66,7 @@ import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.canChangeDate
 import net.theluckycoder.familyphotos.core.data.model.isPublic
 import net.theluckycoder.familyphotos.core.data.model.isVideo
-import net.theluckycoder.familyphotos.ui.common.photoDateText
+import net.theluckycoder.familyphotos.utils.photoDateText
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -108,7 +108,7 @@ private fun DetailItem(title: String, summary: String?, @DrawableRes icon: Int) 
     }
 
 @Composable
-fun NetworkPhotoInfoDialogContent(
+private fun NetworkPhotoInfoDialogContent(
     initialPhoto: NetworkPhoto
 ) = SelectionContainer(state = rememberSelectionState()) {
     val viewModel: PhotoViewerViewModel = viewModel()
@@ -315,7 +315,7 @@ private fun LocationInfoCard(exifData: ExifData) {
     }
 }
 
-fun parseGpsStringToDouble(gpsString: String): Double? {
+private fun parseGpsStringToDouble(gpsString: String): Double? {
     val parts = gpsString.split(",")
     if (parts.size != 3) return null
 
@@ -332,7 +332,7 @@ fun parseGpsStringToDouble(gpsString: String): Double? {
     return degrees + (minutes / 60) + (seconds / 3600)
 }
 
-fun formatExposureTime(exposureTimeStr: String?): String? {
+private fun formatExposureTime(exposureTimeStr: String?): String? {
     if (exposureTimeStr.isNullOrBlank()) return null
     if (exposureTimeStr.contains("/")) return exposureTimeStr + "s"
     val value = exposureTimeStr.toDoubleOrNull() ?: return null
@@ -422,7 +422,7 @@ private fun getCameraDetails(exif: ExifData): Pair<String, String>? {
     return Pair(cameraHeadline.ifEmpty { "Camera" }, cameraSettingsSummary)
 }
 
-fun ExifData.findValue(vararg keys: String): String? {
+private fun ExifData.findValue(vararg keys: String): String? {
     for (key in keys) {
         val value = this[key]
         if (!value.isNullOrBlank()) {

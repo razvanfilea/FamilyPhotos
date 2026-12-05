@@ -11,7 +11,7 @@ import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
 import net.theluckycoder.familyphotos.core.data.model.PhotoSearchQuery
 import net.theluckycoder.familyphotos.core.data.model.VIDEO_EXTENSIONS
-import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
 import net.theluckycoder.familyphotos.core.data.utils.toContainsGlob
 import javax.inject.Inject
 

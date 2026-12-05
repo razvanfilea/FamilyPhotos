@@ -20,7 +20,7 @@ import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
+import net.theluckycoder.familyphotos.core.data.repository.StorageStatsRepository
 import net.theluckycoder.familyphotos.notifications.MemoriesNotifier
 import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
@@ -30,8 +30,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UtilitiesViewModel @Inject constructor(
-    photosRepository: PhotosRepository,
-    private val serverRepository: ServerRepository,
+    private val photosRepository: PhotosRepository,
+    private val storageStatsRepository: StorageStatsRepository,
     private val foldersRepository: FoldersRepository,
     private val snackbarManager: SnackbarManager,
     userDataStore: UserDataStore,
@@ -42,7 +42,7 @@ class UtilitiesViewModel @Inject constructor(
 
     val currentUser: StateFlow<UserDto?> = userDataStore.user
 
-    val storageStatistics = serverRepository.storageStatistics
+    val storageStatistics = storageStatsRepository.storageStatistics
 
     private val _refreshFailed = MutableStateFlow(false)
     val refreshFailed: StateFlow<Boolean> = _refreshFailed.asStateFlow()
@@ -52,7 +52,7 @@ class UtilitiesViewModel @Inject constructor(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            _refreshFailed.value = !serverRepository.refreshStorageStatistics()
+            _refreshFailed.value = !storageStatsRepository.refreshStorageStatistics()
         }
     }
 
@@ -71,7 +71,7 @@ class UtilitiesViewModel @Inject constructor(
         _duplicates.value = DuplicatesState.Loading
         viewModelScope.launch(Dispatchers.IO) {
             val groups = try {
-                serverRepository.getDuplicates()
+                photosRepository.getDuplicates()
             } catch (e: IOException) {
                 Log.e(TAG, "Failed to load duplicates", e)
                 null
@@ -89,7 +89,7 @@ class UtilitiesViewModel @Inject constructor(
     suspend fun trashPhotos(photoIds: List<Long>, trash: Boolean = true): Boolean {
         val success = try {
             withContext(Dispatchers.IO) {
-                serverRepository.trashNetworkPhoto(
+                photosRepository.trashNetworkPhoto(
                     photoIds.toLongArray(),
                     trash
                 )

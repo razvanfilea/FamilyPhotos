@@ -30,9 +30,8 @@ import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
 import net.theluckycoder.familyphotos.domain.GetPhotoUrisUseCase
-import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
 import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import net.theluckycoder.familyphotos.ui.feature.home.HomeSection
@@ -46,7 +45,6 @@ class MainViewModel @Inject constructor(
     private val foldersRepository: FoldersRepository,
     private val refreshPhotosUseCase: RefreshPhotosUseCase,
     private val getPhotoUrisUseCase: GetPhotoUrisUseCase,
-    private val serverRepository: ServerRepository,
     val loginRepository: LoginRepository,
     private val snackbarManager: SnackbarManager,
     private val photoUploadRepository: PhotoUploadRepository,
@@ -68,7 +66,7 @@ class MainViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
     val isRefreshing = MutableStateFlow(false)
-    val isOnline = refreshPhotosUseCase.isOnlineState.asStateFlow()
+    val isOnline = refreshPhotosUseCase.isOnline
 
     val isUpdateAvailable: StateFlow<Boolean> = appUpdateRepository.latestVersion
         .map { latest -> latest != null && latest > BuildConfig.VERSION_CODE }
@@ -172,7 +170,7 @@ class MainViewModel @Inject constructor(
 
     suspend fun trashNetworkPhotos(photoIds: LongArray): Boolean {
         val result = withContext(Dispatchers.IO) {
-            serverRepository.trashNetworkPhoto(photoIds, true)
+            photosRepository.trashNetworkPhoto(photoIds, true)
         }
         if (result) {
             snackbarManager.showPluralMessage(R.plurals.status_photos_trashed, photoIds.size)

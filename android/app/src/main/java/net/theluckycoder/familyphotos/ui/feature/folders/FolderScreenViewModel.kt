@@ -29,14 +29,13 @@ import net.theluckycoder.familyphotos.core.data.model.SharedFolderAccess
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
 import net.theluckycoder.familyphotos.core.data.repository.SharingRepository
 import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
-import net.theluckycoder.familyphotos.utils.PAGING_CONFIG
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
 import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import net.theluckycoder.familyphotos.ui.common.photos.TimelineLayout
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav
+import net.theluckycoder.familyphotos.utils.PAGING_CONFIG
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,7 +44,6 @@ class FolderScreenViewModel @Inject constructor(
     private val photosRepository: PhotosRepository,
     private val foldersRepository: FoldersRepository,
     private val photoUploadRepository: PhotoUploadRepository,
-    private val serverRepository: ServerRepository,
     private val sharingRepository: SharingRepository,
     userDataStore: UserDataStore,
     private val snackbarManager: SnackbarManager,
@@ -206,7 +204,7 @@ class FolderScreenViewModel @Inject constructor(
 
     fun renameFolder(folderId: Long, newName: String, isPublic: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = serverRepository.renameFolder(folderId, newName, isPublic)
+            val result = foldersRepository.renameFolder(folderId, newName, isPublic)
             if (result) {
                 snackbarManager.showMessage(R.string.status_folder_renamed, UiMessageType.Success)
             } else {

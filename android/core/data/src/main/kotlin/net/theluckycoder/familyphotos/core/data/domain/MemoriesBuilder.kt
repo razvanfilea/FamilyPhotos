@@ -1,6 +1,9 @@
-package net.theluckycoder.familyphotos.core.data.model
+package net.theluckycoder.familyphotos.core.data.domain
 
-import net.theluckycoder.familyphotos.core.data.model.db.MemoryCandidate
+import net.theluckycoder.familyphotos.core.data.model.Memory
+import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MemoryCandidate
+import net.theluckycoder.familyphotos.core.data.model.isVideo
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

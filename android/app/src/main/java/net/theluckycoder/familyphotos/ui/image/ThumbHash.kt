@@ -272,15 +272,6 @@ object ThumbHash {
         return bitmap
     }
 
-    fun thumbHashToApproximateAspectRatio(hash: ByteArray): Float {
-        val header = hash[3]
-        val hasAlpha = (hash[2].toInt() and 0x80) != 0
-        val isLandscape = (hash[4].toInt() and 0x80) != 0
-        val lx = if (isLandscape) (if (hasAlpha) 5 else 7) else header.toInt() and 7
-        val ly = if (isLandscape) header.toInt() and 7 else (if (hasAlpha) 5 else 7)
-        return lx.toFloat() / ly.toFloat()
-    }
-
     /**
      * Fill [out] starting at [offset] with cos(freq * (i + 0.5)) for i in 0..<len
      * using Chebyshev recurrence: only 2 cos() calls + (len-2) multiply-subtracts.

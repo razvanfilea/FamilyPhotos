@@ -18,7 +18,7 @@ import net.theluckycoder.familyphotos.BuildConfig
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
-import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import net.theluckycoder.familyphotos.notifications.MemoriesNotifier
 import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
 import net.theluckycoder.familyphotos.workers.cancelMemoriesWorker

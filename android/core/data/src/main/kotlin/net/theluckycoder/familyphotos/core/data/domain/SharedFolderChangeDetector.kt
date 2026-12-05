@@ -1,4 +1,7 @@
-package net.theluckycoder.familyphotos.core.data.model.sharing
+package net.theluckycoder.familyphotos.core.data.domain
+
+import net.theluckycoder.familyphotos.core.data.model.sharing.PhotosAddedBy
+import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderChange
 
 /**
  * [present] is false for removals (null `data`) and for trashed photos. There is no uploader: the

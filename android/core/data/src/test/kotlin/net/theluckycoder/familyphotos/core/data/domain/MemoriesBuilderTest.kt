@@ -1,6 +1,8 @@
-package net.theluckycoder.familyphotos.core.data.model
+package net.theluckycoder.familyphotos.core.data.domain
 
-import net.theluckycoder.familyphotos.core.data.model.db.MemoryCandidate
+import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MemoryCandidate
+import net.theluckycoder.familyphotos.core.data.model.mostMemorable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

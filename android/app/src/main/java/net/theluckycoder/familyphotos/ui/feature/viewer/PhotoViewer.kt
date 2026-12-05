@@ -5,16 +5,12 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,8 +22,6 @@ import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
@@ -47,9 +41,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.LazyPagingItems
 import coil3.request.ImageRequest
@@ -71,11 +63,11 @@ import net.theluckycoder.familyphotos.core.data.model.isNetwork
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.core.data.model.thumbHash
 import net.theluckycoder.familyphotos.ui.MainViewModel
+import net.theluckycoder.familyphotos.ui.common.IconButtonText
 import net.theluckycoder.familyphotos.ui.common.NavBackTopAppBar
 import net.theluckycoder.familyphotos.ui.common.SharePhotoIconButton
-import net.theluckycoder.familyphotos.ui.common.photoDateText
-import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.common.photos.DeletePhotosDialog
+import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.VideoPlayer
 import net.theluckycoder.familyphotos.ui.image.thumbHashPainter
 import net.theluckycoder.familyphotos.ui.navigation.LocalImageLoader
@@ -83,7 +75,7 @@ import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.navigation.LocalOpeningPhotoId
 import net.theluckycoder.familyphotos.ui.navigation.MovePhotosNav
 import net.theluckycoder.familyphotos.ui.navigation.UploadPhotosNav
-
+import net.theluckycoder.familyphotos.utils.photoDateText
 
 @Composable
 fun <T : Photo> PhotosViewer(
@@ -534,33 +526,4 @@ fun ZoomableImage(
             onDoubleClick = DoubleClickToZoomListener.cycle(0.8f)
         )
     }
-}
-
-@Composable
-private fun IconButtonText(
-    onClick: () -> Unit,
-    text: String,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-    content: @Composable () -> Unit
-) = Column(
-    modifier = modifier
-        .clickable(
-            onClick = onClick,
-            role = Role.Button,
-            enabled = enabled,
-            interactionSource = interactionSource,
-            indication = ripple(bounded = false, radius = 24.dp)
-        )
-        .defaultMinSize(48.dp, 48.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally
-) {
-    content()
-    Text(
-        modifier = Modifier.padding(top = 2.dp),
-        text = text,
-        fontSize = 12.sp,
-    )
 }

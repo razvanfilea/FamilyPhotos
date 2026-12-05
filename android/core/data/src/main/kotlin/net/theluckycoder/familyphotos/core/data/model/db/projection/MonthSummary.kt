@@ -1,4 +1,4 @@
-package net.theluckycoder.familyphotos.core.data.model.db
+package net.theluckycoder.familyphotos.core.data.model.db.projection
 
 import androidx.compose.runtime.Immutable
 

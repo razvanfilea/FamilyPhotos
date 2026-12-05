@@ -1,5 +1,7 @@
-package net.theluckycoder.familyphotos.core.data.model
+package net.theluckycoder.familyphotos.core.data.domain
 
+import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
+import net.theluckycoder.familyphotos.core.data.model.isPublic
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

@@ -1,5 +1,6 @@
 package net.theluckycoder.familyphotos.core.data.model
 
+import net.theluckycoder.familyphotos.core.data.domain.MemoriesBuilder
 import java.time.LocalDate
 
 /**

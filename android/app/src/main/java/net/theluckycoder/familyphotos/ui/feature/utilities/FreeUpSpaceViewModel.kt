@@ -23,7 +23,7 @@ import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.FreeUpSpaceRepository
-import net.theluckycoder.familyphotos.domain.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import java.io.IOException
 import javax.inject.Inject
 
@@ -152,7 +152,7 @@ class FreeUpSpaceViewModel @Inject constructor(
         _state.value = FreeUpSpaceState.Working(FreeUpSpaceState.Step.Syncing)
 
         val synced = refreshPhotosUseCase() is RefreshPhotosUseCase.Result.Success &&
-                refreshPhotosUseCase.isOnlineState.value
+                refreshPhotosUseCase.isOnline.value
         if (!synced) {
             _state.value = FreeUpSpaceState.Failed
             return null

@@ -9,17 +9,13 @@ import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
-import net.theluckycoder.familyphotos.core.data.local.db.NetworkFoldersDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.UploadQueueDao
 import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
 import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.UploadSource
-import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
-import net.theluckycoder.familyphotos.core.data.model.network.CreateFolderRequest
 import net.theluckycoder.familyphotos.core.data.model.network.toEntity
-import net.theluckycoder.familyphotos.core.data.remote.FolderService
 import net.theluckycoder.familyphotos.core.data.remote.PhotosService
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -37,13 +33,12 @@ class PhotoUploadRepository @Inject internal constructor(
     @param:ApplicationContext
     private val context: Context,
     private val photosService: Lazy<PhotosService>,
-    private val folderService: Lazy<FolderService>,
     private val networkPhotosDao: NetworkPhotosDao,
-    private val networkFoldersDao: NetworkFoldersDao,
     private val localPhotosDao: LocalPhotosDao,
     private val uploadQueueDao: UploadQueueDao,
     private val sharedUploadsRepository: SharedUploadsRepository,
     private val photoHashRepository: PhotoHashRepository,
+    private val foldersRepository: FoldersRepository,
 ) {
 
     // Upload Queue Operations
@@ -162,41 +157,10 @@ class PhotoUploadRepository @Inject internal constructor(
             return false
         }
 
-        val folderId = when (uploadChoice) {
-            is UploadChoice.NoFolder -> null
-            is UploadChoice.Folder -> uploadChoice.folderId
-            is UploadChoice.NewFolder -> {
-                val existingFolder = networkFoldersDao.findByName(uploadChoice.name)
-                if (existingFolder != null) {
-                    uploadQueueDao.convertNewFolderToExisting(uploadChoice.name, existingFolder.id)
-                    existingFolder.id
-                } else {
-                    val response = folderService.get()
-                        .createFolder(CreateFolderRequest(uploadChoice.name, uploadChoice.isPublic))
-
-                    val folderDto = response.body()
-                    if (folderDto == null) {
-                        Log.e(
-                            "Error creating folder",
-                            "Folder with name: `${uploadChoice.name}` public: `${uploadChoice.isPublic}`. ${response.errorBody()}"
-                        )
-                        return false
-                    }
-
-                    networkFoldersDao.insert(
-                        NetworkFolderEntity(
-                            id = folderDto.id,
-                            ownerId = folderDto.ownerId,
-                            name = folderDto.name,
-                            latestEventId = 0L,
-                            createdAt = 0L,
-                        )
-                    )
-                    uploadQueueDao.convertNewFolderToExisting(uploadChoice.name, folderDto.id)
-
-                    folderDto.id
-                }
-            }
+        val folderId = foldersRepository.resolveUploadChoiceToFolderId(uploadChoice)
+            .getOrElse { return false }
+        if (uploadChoice is UploadChoice.NewFolder && folderId != null) {
+            uploadQueueDao.convertNewFolderToExisting(uploadChoice.name, folderId)
         }
 
         val hash = source.localPhoto?.let { photoHashRepository.getHash(it) }

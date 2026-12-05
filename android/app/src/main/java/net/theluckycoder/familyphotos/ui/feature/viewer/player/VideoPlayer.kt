@@ -234,7 +234,7 @@ private fun TimeProgressBar(
 }
 
 @Composable
-internal fun rememberPlayerError(player: Player): State<PlaybackException?> {
+private fun rememberPlayerError(player: Player): State<PlaybackException?> {
     val error = remember(player) { mutableStateOf(player.playerError) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {

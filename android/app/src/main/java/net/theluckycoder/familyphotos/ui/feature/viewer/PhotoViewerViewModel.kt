@@ -21,7 +21,7 @@ import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
+import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
 import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import okhttp3.OkHttpClient
@@ -33,7 +33,7 @@ class PhotoViewerViewModel @Inject constructor(
     okHttpClient: OkHttpClient,
     userDataStore: UserDataStore,
     private val photosRepository: PhotosRepository,
-    private val serverRepository: ServerRepository,
+    private val foldersRepository: FoldersRepository,
     private val snackbarManager: SnackbarManager,
 ) : ViewModel() {
 
@@ -56,13 +56,13 @@ class PhotoViewerViewModel @Inject constructor(
     fun updateFavorite(photoId: Long, add: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             val photo = photosRepository.getNetworkPhoto(photoId) ?: return@launch
-            serverRepository.updateFavorite(photo, add)
+            photosRepository.updateFavorite(photo, add)
         }
     }
 
     fun updatePhotoDate(photoId: Long, epochSeconds: Long) {
         viewModelScope.launch(Dispatchers.IO) {
-            when (serverRepository.updatePhotosDate(listOf(photoId), epochSeconds)) {
+            when (photosRepository.updatePhotosDate(listOf(photoId), epochSeconds)) {
                 null -> snackbarManager.showMessage(
                     R.string.error_date_change_failed,
                     UiMessageType.Error
@@ -91,10 +91,10 @@ class PhotoViewerViewModel @Inject constructor(
         photosRepository.getLocalPhotoFromNetwork(photoId)?.uri
 
     suspend fun getExifData(photo: NetworkPhoto): ExifData? = withContext(Dispatchers.IO) {
-        serverRepository.getExifData(photo)
+        photosRepository.getExifData(photo)
     }
 
     suspend fun getFolderName(folderId: Long): String? = withContext(Dispatchers.IO) {
-        serverRepository.getFolderName(folderId)
+        foldersRepository.getFolderName(folderId)
     }
 }

@@ -91,8 +91,8 @@ import net.theluckycoder.familyphotos.core.data.model.isNetwork
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.common.SharePhotoIconButton
-import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
+import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.feature.viewer.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesExtractorsFactory
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesRenderersFactory

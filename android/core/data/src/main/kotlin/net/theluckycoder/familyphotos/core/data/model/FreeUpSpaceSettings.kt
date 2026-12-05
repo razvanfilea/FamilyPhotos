@@ -1,7 +1,6 @@
 package net.theluckycoder.familyphotos.core.data.model
 
 import androidx.compose.runtime.Immutable
-import androidx.room.Embedded
 
 @Immutable
 data class FreeUpSpaceSettings(
@@ -36,9 +35,3 @@ data class FreeUpSpaceSettings(
             }
     }
 }
-
-data class FreeUpSpaceCandidate(
-    @Embedded
-    val photo: LocalPhoto,
-    val fileSize: Long,
-)

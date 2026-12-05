@@ -68,7 +68,7 @@ import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.core.data.model.mostMemorable
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.ui.MainActivity
-import net.theluckycoder.familyphotos.ui.common.memoryDateText
+import net.theluckycoder.familyphotos.utils.memoryDateText
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlin.time.Duration.Companion.seconds
@@ -185,7 +185,7 @@ abstract class MemoriesWidget(
          * highlights. The same for the whole [REFRESH_HOURS] slot, so that redraws (a resize, a
          * reboot) don't change it.
          */
-        internal fun pickPhoto(
+        private fun pickPhoto(
             memories: List<Memory>,
             now: LocalDateTime
         ): Pair<Memory, NetworkPhotoThumbnail>? {

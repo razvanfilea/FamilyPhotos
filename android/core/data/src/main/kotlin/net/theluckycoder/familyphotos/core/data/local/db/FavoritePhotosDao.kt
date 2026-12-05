@@ -8,7 +8,7 @@ import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
 import net.theluckycoder.familyphotos.core.data.model.db.FavoriteNetworkPhoto
-import net.theluckycoder.familyphotos.core.data.model.db.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
 
 /** Shared by the favorites grid and its slideshow, which must show the same photos in the same order. */
 private const val FAVORITE_PHOTOS_QUERY =

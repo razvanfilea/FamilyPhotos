@@ -11,7 +11,6 @@ import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
 import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
 import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import javax.inject.Inject
@@ -19,7 +18,6 @@ import javax.inject.Inject
 @HiltViewModel
 class TrashViewModel @Inject constructor(
     private val photosRepository: PhotosRepository,
-    private val serverRepository: ServerRepository,
     private val snackbarManager: SnackbarManager,
 ) : ViewModel() {
 
@@ -30,7 +28,7 @@ class TrashViewModel @Inject constructor(
             photoIds.map { photoId ->
                 async {
                     val networkPhoto = photosRepository.getNetworkPhoto(photoId)
-                    if (networkPhoto != null && serverRepository.deleteNetworkPhoto(photoId)) {
+                    if (networkPhoto != null && photosRepository.deleteNetworkPhoto(photoId)) {
                         photosRepository.removeNetworkReference(networkPhoto)
                         true
                     } else {
@@ -55,7 +53,7 @@ class TrashViewModel @Inject constructor(
 
     fun restorePhotos(photoIds: LongArray) {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = serverRepository.trashNetworkPhoto(photoIds, false)
+            val result = photosRepository.trashNetworkPhoto(photoIds, false)
             if (result) {
                 snackbarManager.showPluralMessage(
                     R.plurals.status_photos_restored,

@@ -1,23 +1,27 @@
-package net.theluckycoder.familyphotos.domain
+package net.theluckycoder.familyphotos.core.data.sync
 
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
-import net.theluckycoder.familyphotos.core.data.repository.ServerRepository
+import net.theluckycoder.familyphotos.core.data.repository.SyncRepository
+import net.theluckycoder.familyphotos.core.data.repository.SyncRepository.DownloadResponse
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class RefreshPhotosUseCase @Inject constructor(
-    private val serverRepository: ServerRepository,
+class RefreshPhotosUseCase @Inject internal constructor(
+    private val syncRepository: SyncRepository,
     private val foldersRepository: FoldersRepository,
 ) {
-    val isOnlineState = MutableStateFlow(true)
+    private val _isOnline = MutableStateFlow(true)
+    val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
     // Callers (screens, workers) can overlap; two syncs at once would consume the same event delta
     private val mutex = Mutex()
@@ -35,42 +39,42 @@ class RefreshPhotosUseCase @Inject constructor(
             }
 
             val foldersSynced = try {
-                serverRepository.syncFolders(fullLists = fullResync)
+                syncRepository.syncFoldersWithChanges(fullLists = fullResync) != null
             } catch (e: Exception) {
-                Log.e("RefreshPhotosUseCase", "Failed to sync folders: ${e.message}", e)
+                Log.e(TAG, "Failed to sync folders: ${e.message}", e)
                 localPhotosJob.await()
                 return@coroutineScope Result.Error(e)
             }
 
             var response = if (fullResync) {
-                ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED
+                DownloadResponse.FULL_DOWNLOAD_NEEDED
             } else try {
-                serverRepository.downloadPartialPhotos()
+                syncRepository.downloadPartialPhotos()
             } catch (e: Exception) {
-                Log.e("RefreshPhotosUseCase", "Failed to download partial photos: ${e.message}", e)
-                ServerRepository.DownloadResponse.UNSUCCESSFUL
+                Log.e(TAG, "Failed to download partial photos: ${e.message}", e)
+                DownloadResponse.UNSUCCESSFUL
             }
 
-            if (response == ServerRepository.DownloadResponse.NOT_LOGGED_IN) {
+            if (response == DownloadResponse.NOT_LOGGED_IN) {
                 localPhotosJob.await()
                 return@coroutineScope Result.NotLoggedIn
             }
 
-            if (response == ServerRepository.DownloadResponse.FULL_DOWNLOAD_NEEDED || response == ServerRepository.DownloadResponse.UNSUCCESSFUL) {
+            if (response == DownloadResponse.FULL_DOWNLOAD_NEEDED || response == DownloadResponse.UNSUCCESSFUL) {
                 try {
-                    response = serverRepository.downloadUserPhotos()
+                    response = syncRepository.downloadUserPhotos()
                 } catch (e: Exception) {
-                    Log.e("RefreshPhotosUseCase", "Failed to download photos", e)
+                    Log.e(TAG, "Failed to download photos", e)
                     localPhotosJob.await()
                     return@coroutineScope Result.Error(e)
                 }
             }
 
-            isOnlineState.value = response == ServerRepository.DownloadResponse.SUCCESSFUL
+            _isOnline.value = response == DownloadResponse.SUCCESSFUL
 
             localPhotosJob.await()
 
-            if (fullResync && !(foldersSynced && response == ServerRepository.DownloadResponse.SUCCESSFUL)) {
+            if (fullResync && !(foldersSynced && response == DownloadResponse.SUCCESSFUL)) {
                 Result.Error()
             } else {
                 Result.Success
@@ -81,5 +85,9 @@ class RefreshPhotosUseCase @Inject constructor(
         object Success : Result()
         object NotLoggedIn : Result()
         data class Error(val throwable: Throwable? = null) : Result()
+    }
+
+    private companion object {
+        const val TAG = "RefreshPhotosUseCase"
     }
 }
