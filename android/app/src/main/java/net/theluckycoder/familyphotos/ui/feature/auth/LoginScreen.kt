@@ -58,9 +58,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
@@ -93,13 +91,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.window.core.layout.WindowSizeClass
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.auth.ConnectionTestResult
 import net.theluckycoder.familyphotos.core.data.model.auth.LoginResult
-import net.theluckycoder.familyphotos.core.data.model.network.UserLoginDto
 import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
 import kotlin.math.PI
 import kotlin.math.ceil
@@ -108,62 +104,13 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 @Composable
-fun LoginScreen(
-    initialServerAddress: String,
-    testConnection: suspend (String) -> ConnectionTestResult,
-    loginAction: suspend (String, UserLoginDto) -> LoginResult
-) {
-    var serverAddress by remember(initialServerAddress) { mutableStateOf(initialServerAddress) }
-    var userName by remember { mutableStateOf("") }
-    val password = remember { TextFieldState() }
-
-    var passwordVisible by remember { mutableStateOf(false) }
-    var isLoading by remember { mutableStateOf(false) }
-    var isCheckingConnection by remember { mutableStateOf(false) }
-    var connectionStatus by remember { mutableStateOf<ConnectionTestResult?>(null) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-
-    val scope = rememberCoroutineScope()
+fun LoginScreen(viewModel: LoginViewModel = viewModel()) {
     val focusManager = LocalFocusManager.current
 
-    val isFormValid =
-        serverAddress.isNotBlank() && userName.isNotBlank() && password.text.isNotBlank()
-
-    LaunchedEffect(password) {
-        snapshotFlow { password.text.toString() }.drop(1).collect { errorMessage = null }
-    }
-
-    val invalidCredentialsMessage = stringResource(R.string.login_error_invalid_credentials)
-    val serverUnreachableMessage = stringResource(R.string.login_error_server_unreachable)
-
-    val onCheckConnection: () -> Unit = {
-        focusManager.clearFocus()
-        isCheckingConnection = true
-        errorMessage = null
-        scope.launch {
-            connectionStatus = testConnection(serverAddress)
-            isCheckingConnection = false
-        }
-    }
-
-    val onLogin: () -> Unit = {
-        focusManager.clearFocus()
-        if (isFormValid && !isLoading && !isCheckingConnection) {
-            isLoading = true
-            errorMessage = null
-            scope.launch {
-                val result = loginAction(
-                    serverAddress,
-                    UserLoginDto(userName.lowercase().trim(), password.text.trim().toString())
-                )
-                isLoading = false
-                errorMessage = when (result) {
-                    LoginResult.Success -> null
-                    LoginResult.InvalidCredentials -> invalidCredentialsMessage
-                    LoginResult.ServerUnreachable -> serverUnreachableMessage
-                }
-            }
-        }
+    val errorMessage = when (viewModel.loginError) {
+        LoginResult.InvalidCredentials -> stringResource(R.string.login_error_invalid_credentials)
+        LoginResult.ServerUnreachable -> stringResource(R.string.login_error_server_unreachable)
+        LoginResult.Success, null -> null
     }
 
     val isWide = currentWindowAdaptiveInfoV2().windowSizeClass
@@ -171,29 +118,28 @@ fun LoginScreen(
 
     LoginContent(
         form = LoginFormState(
-            serverAddress = serverAddress,
-            userName = userName,
-            password = password,
-            passwordVisible = passwordVisible,
-            isLoading = isLoading,
-            isCheckingConnection = isCheckingConnection,
-            connectionStatus = connectionStatus,
+            serverAddress = viewModel.serverAddress,
+            userName = viewModel.userName,
+            password = viewModel.password,
+            passwordVisible = viewModel.passwordVisible,
+            isLoading = viewModel.isLoading,
+            isCheckingConnection = viewModel.isCheckingConnection,
+            connectionStatus = viewModel.connectionStatus,
             errorMessage = errorMessage,
-            isFormValid = isFormValid,
+            isFormValid = viewModel.isFormValid,
         ),
         actions = LoginActions(
-            onServerAddressChange = {
-                serverAddress = it
-                errorMessage = null
-                connectionStatus = null
+            onServerAddressChange = viewModel::onServerAddressChange,
+            onUserNameChange = viewModel::onUserNameChange,
+            onPasswordVisibleChange = { viewModel.passwordVisible = it },
+            onCheckConnection = {
+                focusManager.clearFocus()
+                viewModel.checkConnection()
             },
-            onUserNameChange = {
-                userName = it
-                errorMessage = null
+            onLogin = {
+                focusManager.clearFocus()
+                viewModel.login()
             },
-            onPasswordVisibleChange = { passwordVisible = it },
-            onCheckConnection = onCheckConnection,
-            onLogin = onLogin,
         ),
         isWide = isWide,
     )

@@ -45,7 +45,7 @@ class MainViewModel @Inject constructor(
     private val foldersRepository: FoldersRepository,
     private val refreshPhotosUseCase: RefreshPhotosUseCase,
     private val getPhotoUrisUseCase: GetPhotoUrisUseCase,
-    val loginRepository: LoginRepository,
+    private val loginRepository: LoginRepository,
     private val snackbarManager: SnackbarManager,
     private val photoUploadRepository: PhotoUploadRepository,
     private val appUpdateRepository: AppUpdateRepository,
@@ -128,6 +128,14 @@ class MainViewModel @Inject constructor(
 
         viewModelScope.launch {
             foldersRepository.observeMediaStoreChanges().collect {}
+        }
+    }
+
+    fun applyBenchmarkCredentials(sessionCookie: String, username: String, serverAddress: String) {
+        viewModelScope.launch {
+            loginRepository.setBenchmarkCredentials(sessionCookie, username, serverAddress)
+            // The initial sync ran before the credentials existed
+            refreshPhotos()
         }
     }
 

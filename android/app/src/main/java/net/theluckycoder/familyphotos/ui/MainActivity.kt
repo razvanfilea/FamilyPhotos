@@ -34,7 +34,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.BuildConfig
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
@@ -166,17 +165,7 @@ class MainActivity : ComponentActivity() {
             val username = intent.getStringExtra(EXTRA_BENCHMARK_USERNAME)
             val serverAddress = intent.getStringExtra(EXTRA_BENCHMARK_SERVER_ADDRESS)
             if (sessionCookie != null && username != null && serverAddress != null) {
-                lifecycleScope.launch(Dispatchers.Main.immediate) {
-                    withContext(Dispatchers.IO) {
-                        viewModel.loginRepository.setBenchmarkCredentials(
-                            sessionCookie,
-                            username,
-                            serverAddress
-                        )
-                    }
-                    // Trigger refresh after credentials are set (initial sync ran before credentials existed)
-                    viewModel.refreshPhotos()
-                }
+                viewModel.applyBenchmarkCredentials(sessionCookie, username, serverAddress)
             }
         }
 
@@ -189,18 +178,7 @@ class MainActivity : ComponentActivity() {
                 AppTheme {
                     val isLoggedIn = mainViewModel.isLoggedIn.collectAsState()
                     if (!isLoggedIn.value && !isBenchmark) {
-                        val initialServerAddress by mainViewModel.loginRepository.serverAddress.collectAsState(
-                            initial = ""
-                        )
-                        LoginScreen(
-                            initialServerAddress = initialServerAddress ?: "",
-                            testConnection = { address ->
-                                mainViewModel.loginRepository.testServerConnection(address)
-                            },
-                            loginAction = { address, userLogin ->
-                                mainViewModel.loginRepository.login(address, userLogin)
-                            }
-                        )
+                        LoginScreen()
                         return@AppTheme
                     }
 

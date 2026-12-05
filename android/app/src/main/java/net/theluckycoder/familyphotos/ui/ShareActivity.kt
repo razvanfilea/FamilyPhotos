@@ -104,17 +104,7 @@ class ShareActivity : ComponentActivity() {
             null -> {}
 
             false -> {
-                val initialServerAddress by viewModel.loginRepository.serverAddress
-                    .collectAsState(initial = "")
-                LoginScreen(
-                    initialServerAddress = initialServerAddress ?: "",
-                    testConnection = { address ->
-                        viewModel.loginRepository.testServerConnection(address)
-                    },
-                    loginAction = { address, userLogin ->
-                        viewModel.loginRepository.login(address, userLogin)
-                    }
-                )
+                LoginScreen()
             }
 
             true -> {

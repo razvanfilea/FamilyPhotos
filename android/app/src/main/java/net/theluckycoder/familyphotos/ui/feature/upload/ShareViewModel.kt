@@ -51,7 +51,7 @@ class ShareViewModel @Inject constructor(
     private val refreshPhotosUseCase: RefreshPhotosUseCase,
     private val workManager: WorkManager,
     private val ioScope: IOCoroutineScope,
-    val loginRepository: LoginRepository,
+    loginRepository: LoginRepository,
 ) : ViewModel() {
 
     // Not the singleton: MainActivity collects that one too and would repeat these messages
