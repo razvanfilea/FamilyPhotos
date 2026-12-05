@@ -45,12 +45,12 @@ import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.Photo
-import net.theluckycoder.familyphotos.ui.common.NavBackTopAppBar
-import net.theluckycoder.familyphotos.ui.common.photos.photoGridDrag
-import net.theluckycoder.familyphotos.ui.common.photos.DeletePhotosDialog
-import net.theluckycoder.familyphotos.ui.common.photos.PhotoListItem
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosSelectionBar
-import net.theluckycoder.familyphotos.ui.common.photos.TimelineLayout
+import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
+import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
+import net.theluckycoder.familyphotos.core.ui.photos.PhotoListItem
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
+import net.theluckycoder.familyphotos.core.ui.photos.TimelineLayout
+import net.theluckycoder.familyphotos.core.ui.photos.photoGridDrag
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import java.util.concurrent.TimeUnit
 

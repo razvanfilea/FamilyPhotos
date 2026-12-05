@@ -22,6 +22,7 @@ rootProject.name = "FamilyPhotos"
 include(
     ":app",
     ":core:data",
+    ":core:ui",
     ":camera",
     ":baselineprofile",
 )

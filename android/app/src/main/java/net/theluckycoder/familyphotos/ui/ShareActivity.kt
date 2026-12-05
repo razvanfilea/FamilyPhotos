@@ -1,6 +1,7 @@
 package net.theluckycoder.familyphotos.ui
 
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -31,17 +32,16 @@ import dagger.Lazy
 import dagger.hilt.android.AndroidEntryPoint
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
-import net.theluckycoder.familyphotos.ui.common.message.TypedSnackbar
+import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.LocalSnackbarHostState
+import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbar
+import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
+import net.theluckycoder.familyphotos.core.ui.theme.StatusBarScrim
 import net.theluckycoder.familyphotos.ui.feature.auth.LoginScreen
 import net.theluckycoder.familyphotos.ui.feature.upload.ShareViewModel
 import net.theluckycoder.familyphotos.ui.feature.upload.UploadSharedScreen
-import net.theluckycoder.familyphotos.ui.navigation.LocalImageLoader
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
-import net.theluckycoder.familyphotos.ui.navigation.LocalSnackbarHostState
-import net.theluckycoder.familyphotos.ui.theme.AppTheme
-import net.theluckycoder.familyphotos.ui.theme.StatusBarScrim
 import javax.inject.Inject
-import android.graphics.Color as AndroidColor
 
 /**
  * Target of "Share to FamilyPhotos". Runs in the sender's task and only shows the upload step

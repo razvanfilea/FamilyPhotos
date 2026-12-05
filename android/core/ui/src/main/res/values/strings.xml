@@ -1,0 +1,17 @@
+<resources>
+    <string name="confirm_delete">Delete photos</string>
+    <string name="confirm_delete_detail">Are you sure you want to delete these photos?</string>
+    <string name="confirm_permanent_delete">Delete permanently</string>
+    <string name="confirm_permanent_delete_detail">These photos will be permanently deleted and cannot be recovered.</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="cd_select_all">Select all</string>
+    <string name="cd_scroll_timeline">Scroll Timeline</string>
+    <string name="photo_type_all">All</string>
+    <string name="photo_type_personal">Personal</string>
+    <string name="photo_type_family">Family</string>
+    <string name="photo_type_shared">Shared</string>
+    <string name="action_share">Share</string>
+    <string name="send_to">Send to:</string>
+    <string name="failed_download_image">Failed to download image</string>
+</resources>

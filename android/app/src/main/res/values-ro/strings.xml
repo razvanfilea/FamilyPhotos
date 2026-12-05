@@ -33,8 +33,6 @@
 
     <!-- Actions -->
     <string name="action_info">Info</string>
-    <string name="action_share">Partajează</string>
-    <string name="action_delete">Șterge</string>
     <string name="action_restore">Restaurează</string>
     <string name="action_upload">Încarcă</string>
     <string name="action_upload_photos">Încarcă pozele</string>
@@ -43,21 +41,14 @@
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Schimbă locația</string>
     <string name="action_rename_folder">Redenumește folderul</string>
-    <string name="action_cancel">Anulează</string>
     <string name="action_next">Următorul</string>
     <string name="action_previous">Anterior</string>
     <string name="action_into_personal_gallery">În galeria personală</string>
     <string name="action_into_family_gallery">În galeria familiei</string>
     <string name="action_filter_folders">Filtrează folderele…</string>
     <string name="action_create_folder">Creează folder nou</string>
-    <string name="confirm_delete">Șterge pozele?</string>
-    <string name="confirm_delete_detail">Ești sigur că vrei să ștergi aceste poze?</string>
 
     <!-- Photo Types / Filters -->
-    <string name="photo_type_all">Toate</string>
-    <string name="photo_type_personal">Personale</string>
-    <string name="photo_type_family">Familie</string>
-    <string name="photo_type_shared">Partajate</string>
 
     <!-- Folders -->
     <string name="folder_name">Nume folder</string>
@@ -95,8 +86,6 @@
     <!-- Trash -->
     <string name="trash_is_empty">Coșul de gunoi este gol</string>
     <string name="trash_auto_delete_info">Pozele din coș sunt șterse automat după 30 de zile</string>
-    <string name="confirm_permanent_delete">Șterge permanent</string>
-    <string name="confirm_permanent_delete_detail">Aceste poze vor fi șterse permanent și nu pot fi recuperate.</string>
     <plurals name="trash_days_remaining">
         <item quantity="one">Mai vechi de %d zi</item>
         <item quantity="few">Mai vechi de %d zile</item>
@@ -114,7 +103,6 @@
     <string name="photo_detail_visibility">Vizibilitate</string>
     <string name="photo_detail_visibility_public">Public</string>
     <string name="photo_detail_visibility_private">Privat</string>
-    <string name="send_to">Trimite la:</string>
 
     <!-- Statistics -->
     <string name="statistics_server_title">Spațiu pe server</string>
@@ -239,7 +227,6 @@
     <string name="error_permissions_update_failed">Nu s-au putut actualiza permisiunile</string>
     <string name="error_member_remove_failed">Nu s-a putut elimina membrul</string>
     <string name="error_folder_rename_failed">Nu s-a putut redenumi folderul</string>
-    <string name="failed_download_image">Nu s-a putut descărca imaginea</string>
     <plurals name="status_move_failure">
         <item quantity="one">Nu s-a putut muta %d poză</item>
         <item quantity="few">Nu s-au putut muta %d poze</item>
@@ -333,8 +320,6 @@
     </plurals>
 
     <!-- Content Descriptions -->
-    <string name="cd_select_all">Selectează tot</string>
-    <string name="cd_scroll_timeline">Derulează cronologia</string>
     <string name="cd_edit_permissions">Editează permisiunile</string>
     <string name="update_available">O versiune nouă a aplicației este disponibilă</string>
     <string name="update_tap_to_install">Atinge pentru a o descărca și instala</string>

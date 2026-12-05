@@ -2,6 +2,7 @@ package net.theluckycoder.familyphotos.ui
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.Color as AndroidColor
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
@@ -37,7 +38,14 @@ import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.BuildConfig
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
-import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
+import net.theluckycoder.familyphotos.core.ui.LocalOpeningPhotoId
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.LocalSharedTransitionScope
+import net.theluckycoder.familyphotos.core.ui.LocalSnackbarHostState
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
+import net.theluckycoder.familyphotos.core.ui.theme.StatusBarScrim
 import net.theluckycoder.familyphotos.ui.feature.auth.LoginScreen
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.feature.home.HomeSection
@@ -45,20 +53,12 @@ import net.theluckycoder.familyphotos.ui.feature.timeline.TimelineViewModel
 import net.theluckycoder.familyphotos.ui.navigation.AppNavigationContent
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav
 import net.theluckycoder.familyphotos.ui.navigation.HomeNav
-import net.theluckycoder.familyphotos.ui.navigation.LocalImageLoader
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
-import net.theluckycoder.familyphotos.ui.navigation.LocalOpeningPhotoId
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
-import net.theluckycoder.familyphotos.ui.navigation.LocalSharedTransitionScope
-import net.theluckycoder.familyphotos.ui.navigation.LocalSnackbarHostState
 import net.theluckycoder.familyphotos.ui.navigation.MemoryNav
-import net.theluckycoder.familyphotos.ui.theme.AppTheme
-import net.theluckycoder.familyphotos.ui.theme.StatusBarScrim
 import net.theluckycoder.familyphotos.utils.media.MEDIA_PERMISSIONS
 import net.theluckycoder.familyphotos.utils.media.MediaAccess
 import net.theluckycoder.familyphotos.utils.media.mediaAccess
 import javax.inject.Inject
-import android.graphics.Color as AndroidColor
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

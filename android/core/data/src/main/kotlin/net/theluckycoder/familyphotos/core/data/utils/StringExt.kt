@@ -8,7 +8,7 @@ private val diacritics = Regex("\\p{M}+")
 fun String.removeDiacritics(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD).replace(diacritics, "")
 
-fun String.foldForSearch(): String = removeDiacritics().lowercase(Locale.ROOT)
+internal fun String.foldForSearch(): String = removeDiacritics().lowercase(Locale.ROOT)
 
 private val accentedVariants: Map<Char, String> by lazy {
     val ranges = listOf('\u00C0'..'\u024F', '\u1E00'..'\u1EFF')
@@ -26,7 +26,7 @@ private val accentedVariants: Map<Char, String> by lazy {
  * A GLOB pattern matching the strings that contain [this], ignoring case and diacritics:
  * SQLite's LIKE only ignores the case of ASCII letters.
  */
-fun String.toContainsGlob(): String? {
+internal fun String.toContainsGlob(): String? {
     val folded = foldForSearch()
     if (folded.isEmpty()) return null
 

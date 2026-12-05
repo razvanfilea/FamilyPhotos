@@ -22,8 +22,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.core.data.di.DefaultCoroutineScope
 import net.theluckycoder.familyphotos.core.data.model.FolderSortOrder
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceSettings
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSettings
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -248,9 +248,12 @@ class SettingsDataStore @Inject constructor(
         private val NOTIFIED_MEMORY_IDS = stringPreferencesKey("notified_memory_ids")
         private val NOTIFY_MEMORIES = booleanPreferencesKey("notify_memories")
         private val NOTIFY_SHARED_FOLDERS = booleanPreferencesKey("notify_shared_folders")
-        private val FREE_UP_SPACE_KEEP_FAVORITES = booleanPreferencesKey("free_up_space_keep_favorites")
-        private val FREE_UP_SPACE_KEEP_MEDIA_TYPE = intPreferencesKey("free_up_space_keep_media_type")
-        private val FREE_UP_SPACE_KEEP_FOLDERS = stringSetPreferencesKey("free_up_space_keep_folders")
+        private val FREE_UP_SPACE_KEEP_FAVORITES =
+            booleanPreferencesKey("free_up_space_keep_favorites")
+        private val FREE_UP_SPACE_KEEP_MEDIA_TYPE =
+            intPreferencesKey("free_up_space_keep_media_type")
+        private val FREE_UP_SPACE_KEEP_FOLDERS =
+            stringSetPreferencesKey("free_up_space_keep_folders")
         private val FREE_UP_SPACE_CUTOFF_DAYS = intPreferencesKey("free_up_space_cutoff_days")
         private val FREE_UP_SPACE_CUTOFF_DATE = longPreferencesKey("free_up_space_cutoff_date")
         private val FREE_UP_SPACE_DEFAULTS_SET = booleanPreferencesKey("free_up_space_defaults_set")

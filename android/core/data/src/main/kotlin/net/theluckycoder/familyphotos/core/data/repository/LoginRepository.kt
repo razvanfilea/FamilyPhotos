@@ -10,8 +10,8 @@ import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
-import net.theluckycoder.familyphotos.core.data.model.ConnectionTestResult
-import net.theluckycoder.familyphotos.core.data.model.LoginResult
+import net.theluckycoder.familyphotos.core.data.model.auth.ConnectionTestResult
+import net.theluckycoder.familyphotos.core.data.model.auth.LoginResult
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.network.UserLoginDto
 import net.theluckycoder.familyphotos.core.data.remote.UserService

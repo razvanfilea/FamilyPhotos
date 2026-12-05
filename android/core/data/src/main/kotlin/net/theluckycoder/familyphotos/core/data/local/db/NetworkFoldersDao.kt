@@ -8,9 +8,9 @@ import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
+import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.projection.FolderCursor
 import net.theluckycoder.familyphotos.core.data.model.db.projection.FolderName
-import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 
 @Dao
 internal interface NetworkFoldersDao {

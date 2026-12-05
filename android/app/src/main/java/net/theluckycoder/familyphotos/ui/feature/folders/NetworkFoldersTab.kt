@@ -11,10 +11,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import net.theluckycoder.familyphotos.ui.common.PhotoTypeChips
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.common.PhotoTypeChips
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
 
 @Composable
 fun NetworkFoldersTab(foldersTabViewModel: FoldersTabViewModel, contentPadding: PaddingValues) {

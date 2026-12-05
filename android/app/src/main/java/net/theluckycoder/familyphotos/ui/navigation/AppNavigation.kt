@@ -35,10 +35,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import androidx.paging.compose.collectAsLazyPagingItems
 import net.theluckycoder.familyphotos.R
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbar
+import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
-import net.theluckycoder.familyphotos.ui.common.message.TypedSnackbar
-import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
 import net.theluckycoder.familyphotos.ui.feature.folders.FolderScreen
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersTabViewModel
 import net.theluckycoder.familyphotos.ui.feature.home.HomeScreen

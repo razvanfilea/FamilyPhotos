@@ -59,20 +59,20 @@ import androidx.paging.compose.LazyPagingItems
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.common.PhotoTypeChips
+import net.theluckycoder.familyphotos.core.ui.common.UserAvatar
+import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
+import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.PhotoTypeChips
-import net.theluckycoder.familyphotos.ui.common.UserAvatar
-import net.theluckycoder.familyphotos.utils.memoryDateText
-import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosList
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosSelectionBar
-import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.feature.utilities.PhotoUtilitiesActions
 import net.theluckycoder.familyphotos.ui.navigation.AccountNav
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.ui.navigation.MemoryNav
 import net.theluckycoder.familyphotos.ui.navigation.PhotoViewerFlowNav
+import net.theluckycoder.familyphotos.utils.memoryDateText
 
 @Composable
 fun TimelineTab(

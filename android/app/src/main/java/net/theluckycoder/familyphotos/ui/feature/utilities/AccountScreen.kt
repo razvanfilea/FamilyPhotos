@@ -61,8 +61,8 @@ import net.theluckycoder.camera.CameraActivity
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
-import net.theluckycoder.familyphotos.core.data.model.CachedStorageStatistics
-import net.theluckycoder.familyphotos.ui.common.UserAvatar
+import net.theluckycoder.familyphotos.core.data.model.utilities.CachedStorageStatistics
+import net.theluckycoder.familyphotos.core.ui.common.UserAvatar
 import net.theluckycoder.familyphotos.ui.navigation.AccountNav
 import net.theluckycoder.familyphotos.ui.navigation.DuplicatesNav
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav

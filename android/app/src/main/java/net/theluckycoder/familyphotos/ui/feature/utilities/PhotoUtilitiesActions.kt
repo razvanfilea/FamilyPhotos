@@ -19,9 +19,9 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.Photo
+import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
+import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.SharePhotoIconButton
-import net.theluckycoder.familyphotos.ui.common.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.navigation.MovePhotosNav
 import net.theluckycoder.familyphotos.ui.navigation.SlideshowNav

@@ -10,7 +10,6 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
 import net.theluckycoder.familyphotos.core.data.model.ThumbHashBytes
 import net.theluckycoder.familyphotos.core.data.model.db.FavoriteNetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.db.LocalFolderToBackup
@@ -18,6 +17,7 @@ import net.theluckycoder.familyphotos.core.data.model.db.LocalPhotoHash
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.ServerState
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
+import net.theluckycoder.familyphotos.core.data.model.upload.SharedUploadFile
 
 @Database(
     entities = [LocalPhoto::class, NetworkPhoto::class, NetworkFolderEntity::class, LocalFolderToBackup::class, FavoriteNetworkPhoto::class, ServerState::class, UploadQueueEntry::class, SharedUploadFile::class, LocalPhotoHash::class],

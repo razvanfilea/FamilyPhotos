@@ -7,11 +7,11 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceCandidate
 import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalNetworkReference
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceCandidate
 
 /** Shared by the folder grid and the folder slideshow, which must show the same photos in the same order. */
 private const val FOLDER_PHOTOS_QUERY =

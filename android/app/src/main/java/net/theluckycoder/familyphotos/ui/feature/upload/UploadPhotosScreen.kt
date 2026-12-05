@@ -11,7 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.Photo
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 
 

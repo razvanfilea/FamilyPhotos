@@ -1,0 +1,17 @@
+<resources>
+    <string name="confirm_delete">Șterge pozele?</string>
+    <string name="confirm_delete_detail">Ești sigur că vrei să ștergi aceste poze?</string>
+    <string name="confirm_permanent_delete">Șterge permanent</string>
+    <string name="confirm_permanent_delete_detail">Aceste poze vor fi șterse permanent și nu pot fi recuperate.</string>
+    <string name="action_delete">Șterge</string>
+    <string name="action_cancel">Anulează</string>
+    <string name="cd_select_all">Selectează tot</string>
+    <string name="cd_scroll_timeline">Derulează cronologia</string>
+    <string name="photo_type_all">Toate</string>
+    <string name="photo_type_personal">Personale</string>
+    <string name="photo_type_family">Familie</string>
+    <string name="photo_type_shared">Partajate</string>
+    <string name="action_share">Partajează</string>
+    <string name="send_to">Trimite la:</string>
+    <string name="failed_download_image">Nu s-a putut descărca imaginea</string>
+</resources>

@@ -32,12 +32,12 @@ import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.db.LocalFolderToBackup
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
 import net.theluckycoder.familyphotos.core.data.model.network.CreateFolderRequest
 import net.theluckycoder.familyphotos.core.data.model.network.FolderSyncDto
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 import net.theluckycoder.familyphotos.core.data.remote.FolderService
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
@@ -145,7 +145,9 @@ class FoldersRepository @Inject internal constructor(
                     if (folderDto == null) {
                         Log.e(
                             "FoldersRepository",
-                            "Failed to create folder `${uploadChoice.name}` (public: ${uploadChoice.isPublic}): ${response.errorBody()?.string()}"
+                            "Failed to create folder `${uploadChoice.name}` (public: ${uploadChoice.isPublic}): ${
+                                response.errorBody()?.string()
+                            }"
                         )
                         Result.failure(IllegalStateException("Failed to create folder"))
                     } else {
@@ -374,7 +376,7 @@ class FoldersRepository @Inject internal constructor(
 }
 
 @OptIn(ExperimentalTime::class)
-fun Cursor.parseUriToLocalImage(
+internal fun Cursor.parseUriToLocalImage(
     contentUri: Uri,
     idColumn: Int,
     bucketNameColumn: Int,

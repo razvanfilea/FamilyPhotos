@@ -1,7 +1,7 @@
 package net.theluckycoder.familyphotos.core.data.model.db
 
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
+import net.theluckycoder.familyphotos.core.data.model.upload.SharedUploadFile
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

@@ -4,11 +4,11 @@ import android.util.Log
 import dagger.Lazy
 import dagger.Reusable
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
-import net.theluckycoder.familyphotos.core.data.model.SharedFolderAccess
 import net.theluckycoder.familyphotos.core.data.model.network.CreateShareRequest
 import net.theluckycoder.familyphotos.core.data.model.network.SharedNetworkFolderDto
 import net.theluckycoder.familyphotos.core.data.model.network.UpdateShareRequest
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
+import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderAccess
 import net.theluckycoder.familyphotos.core.data.remote.SharingService
 import net.theluckycoder.familyphotos.core.data.remote.UserService
 import javax.inject.Inject

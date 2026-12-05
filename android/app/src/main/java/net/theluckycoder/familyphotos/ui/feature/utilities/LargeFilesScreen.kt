@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.theluckycoder.familyphotos.R
-import net.theluckycoder.familyphotos.ui.common.NavBackTopAppBar
-import net.theluckycoder.familyphotos.ui.common.photos.PhotoListItem
+import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
+import net.theluckycoder.familyphotos.core.ui.photos.PhotoListItem
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.navigation.PhotoViewerListNav
 

@@ -37,13 +37,13 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.Memory
+import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.utils.memoryDateText
-import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
 import net.theluckycoder.familyphotos.ui.feature.viewer.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.navigation.MemoryNav
 import net.theluckycoder.familyphotos.ui.navigation.PhotoViewerListNav
+import net.theluckycoder.familyphotos.utils.memoryDateText
 
 @Composable
 fun MemoryStoryScreen(

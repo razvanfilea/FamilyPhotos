@@ -11,11 +11,11 @@ import kotlinx.coroutines.flow.Flow
 import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.UploadQueueDao
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
-import net.theluckycoder.familyphotos.core.data.model.UploadSource
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
 import net.theluckycoder.familyphotos.core.data.model.network.toEntity
+import net.theluckycoder.familyphotos.core.data.model.upload.SharedUploadFile
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadSource
 import net.theluckycoder.familyphotos.core.data.remote.PhotosService
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody

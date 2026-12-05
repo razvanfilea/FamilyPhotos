@@ -6,8 +6,8 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import kotlinx.coroutines.flow.Flow
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
+import net.theluckycoder.familyphotos.core.data.model.upload.SharedUploadFile
 
 @Dao
 internal interface UploadQueueDao {

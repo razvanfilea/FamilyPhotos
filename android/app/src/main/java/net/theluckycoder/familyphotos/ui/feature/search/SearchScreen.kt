@@ -66,9 +66,9 @@ import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosList
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.ui.feature.folders.GridFolderPreviewItem
 import net.theluckycoder.familyphotos.ui.feature.utilities.PhotoUtilitiesActions
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav

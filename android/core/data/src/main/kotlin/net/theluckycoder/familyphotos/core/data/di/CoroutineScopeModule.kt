@@ -10,7 +10,7 @@ import javax.inject.Singleton
 
 @InstallIn(SingletonComponent::class)
 @Module
-class CoroutineScopeModule {
+internal class CoroutineScopeModule {
 
     @Singleton
     @Provides

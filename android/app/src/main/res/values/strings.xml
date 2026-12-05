@@ -36,8 +36,6 @@
 
     <!-- Actions -->
     <string name="action_info">Info</string>
-    <string name="action_share">Share</string>
-    <string name="action_delete">Delete</string>
     <string name="action_restore">Restore</string>
     <string name="action_upload">Upload</string>
     <string name="action_upload_photos">Upload Photos</string>
@@ -46,21 +44,14 @@
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Move Photos</string>
     <string name="action_rename_folder">Rename Folder</string>
-    <string name="action_cancel">Cancel</string>
     <string name="action_next">Next</string>
     <string name="action_previous">Previous</string>
     <string name="action_into_personal_gallery">Into Personal Gallery</string>
     <string name="action_into_family_gallery">Into Family Gallery</string>
     <string name="action_filter_folders">Filter Folders…</string>
     <string name="action_create_folder">Create new folder</string>
-    <string name="confirm_delete">Delete photos</string>
-    <string name="confirm_delete_detail">Are you sure you want to delete these photos?</string>
 
     <!-- Photo Types / Filters -->
-    <string name="photo_type_all">All</string>
-    <string name="photo_type_personal">Personal</string>
-    <string name="photo_type_family">Family</string>
-    <string name="photo_type_shared">Shared</string>
 
     <!-- Folders -->
     <string name="folder_name">Folder Name</string>
@@ -97,8 +88,6 @@
     <!-- Trash -->
     <string name="trash_is_empty">Trash is empty</string>
     <string name="trash_auto_delete_info">Photos in trash are automatically deleted after 30 days</string>
-    <string name="confirm_permanent_delete">Delete permanently</string>
-    <string name="confirm_permanent_delete_detail">These photos will be permanently deleted and cannot be recovered.</string>
     <plurals name="trash_days_remaining">
         <item quantity="one">%d day</item>
         <item quantity="other">%d days</item>
@@ -115,7 +104,6 @@
     <string name="photo_detail_visibility">Visibility</string>
     <string name="photo_detail_visibility_public">Public</string>
     <string name="photo_detail_visibility_private">Private</string>
-    <string name="send_to">Send to:</string>
 
     <!-- Statistics -->
     <string name="statistics_server_title">Server storage</string>
@@ -235,7 +223,6 @@
     <string name="error_permissions_update_failed">Failed to update permissions</string>
     <string name="error_member_remove_failed">Failed to remove member</string>
     <string name="error_folder_rename_failed">Failed to rename folder</string>
-    <string name="failed_download_image">Failed to download image</string>
     <plurals name="status_move_failure">
         <item quantity="one">Failed to move %d photo</item>
         <item quantity="other">Failed to move %d photos</item>
@@ -316,8 +303,6 @@
     </plurals>
 
     <!-- Content Descriptions -->
-    <string name="cd_select_all">Select all</string>
-    <string name="cd_scroll_timeline">Scroll Timeline</string>
     <string name="cd_edit_permissions">Edit permissions</string>
     <string name="update_available">A new app version is available</string>
     <string name="update_tap_to_install">Tap to download and install it</string>

@@ -43,11 +43,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import net.theluckycoder.familyphotos.R
-import net.theluckycoder.familyphotos.core.data.model.SharedFolderAccess
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.isPublic
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
-import net.theluckycoder.familyphotos.ui.common.rememberExpandedOnlySheetState
+import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderAccess
+import net.theluckycoder.familyphotos.core.ui.common.rememberExpandedOnlySheetState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

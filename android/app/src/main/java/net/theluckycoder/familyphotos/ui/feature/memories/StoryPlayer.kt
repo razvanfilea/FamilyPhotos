@@ -89,14 +89,14 @@ import net.theluckycoder.familyphotos.core.data.model.getScreenUri
 import net.theluckycoder.familyphotos.core.data.model.getUri
 import net.theluckycoder.familyphotos.core.data.model.isNetwork
 import net.theluckycoder.familyphotos.core.data.model.isVideo
+import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
+import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
+import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
+import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.SharePhotoIconButton
-import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
-import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.feature.viewer.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesExtractorsFactory
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesRenderersFactory
-import net.theluckycoder.familyphotos.ui.navigation.LocalImageLoader
 
 private const val PHOTO_DURATION_MS = 5_000
 private const val MAX_VIDEO_DURATION_MS = 15_000L

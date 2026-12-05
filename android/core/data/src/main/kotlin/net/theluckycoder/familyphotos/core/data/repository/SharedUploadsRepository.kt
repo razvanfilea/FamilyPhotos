@@ -14,8 +14,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadMetadata
+import net.theluckycoder.familyphotos.core.data.domain.SharedUploadMetadata
+import net.theluckycoder.familyphotos.core.data.model.upload.SharedUploadFile
 import java.io.File
 import java.time.ZoneId
 import java.util.UUID

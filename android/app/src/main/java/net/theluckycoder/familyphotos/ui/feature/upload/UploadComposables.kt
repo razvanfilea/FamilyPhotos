@@ -56,12 +56,12 @@ import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.Photo
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
-import net.theluckycoder.familyphotos.ui.common.PhotoTypeChips
-import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
-import net.theluckycoder.familyphotos.ui.common.photos.photoSharedBounds
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.common.PhotoTypeChips
+import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
+import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersGridList
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
 
 @Composable
 fun FolderNameDialog(

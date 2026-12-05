@@ -1,10 +1,10 @@
 package net.theluckycoder.familyphotos.core.data.domain
 
-import net.theluckycoder.familyphotos.core.data.model.DuplicateBulkAction
-import net.theluckycoder.familyphotos.core.data.model.DuplicateChoice
-import net.theluckycoder.familyphotos.core.data.model.DuplicateResolution
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.isPublic
+import net.theluckycoder.familyphotos.core.data.model.utilities.DuplicateBulkAction
+import net.theluckycoder.familyphotos.core.data.model.utilities.DuplicateChoice
+import net.theluckycoder.familyphotos.core.data.model.utilities.DuplicateResolution
 
 object DuplicateGroups {
 

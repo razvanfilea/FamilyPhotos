@@ -1,6 +1,5 @@
 package net.theluckycoder.familyphotos.core.data.domain
 
-import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.sharing.PendingSharedActivity
 import net.theluckycoder.familyphotos.core.data.model.sharing.PhotosAddedBy
 import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderChange

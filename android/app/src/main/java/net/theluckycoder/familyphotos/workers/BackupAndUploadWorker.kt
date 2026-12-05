@@ -26,10 +26,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
-import net.theluckycoder.familyphotos.core.data.model.UploadSource
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
-import net.theluckycoder.familyphotos.core.data.model.toUploadSource
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadSource
+import net.theluckycoder.familyphotos.core.data.model.upload.toUploadSource
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository

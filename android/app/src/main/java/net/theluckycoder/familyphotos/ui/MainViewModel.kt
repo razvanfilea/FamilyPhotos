@@ -30,10 +30,10 @@ import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.domain.GetPhotoUrisUseCase
 import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
-import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
-import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
+import net.theluckycoder.familyphotos.domain.GetPhotoUrisUseCase
 import net.theluckycoder.familyphotos.ui.feature.home.HomeSection
 import net.theluckycoder.familyphotos.ui.feature.slideshow.SlideshowSelections
 import javax.inject.Inject

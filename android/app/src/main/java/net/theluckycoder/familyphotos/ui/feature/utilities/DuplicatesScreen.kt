@@ -59,18 +59,18 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.domain.DuplicateGroups
-import net.theluckycoder.familyphotos.core.data.model.DuplicateBulkAction
-import net.theluckycoder.familyphotos.core.data.model.DuplicateChoice
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.isPublic
-import net.theluckycoder.familyphotos.ui.common.NavBackTopAppBar
-import net.theluckycoder.familyphotos.ui.common.message.TypedSnackbarHost
-import net.theluckycoder.familyphotos.ui.common.message.TypedSnackbarVisuals
-import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
-import net.theluckycoder.familyphotos.utils.photoDateText
+import net.theluckycoder.familyphotos.core.data.model.utilities.DuplicateBulkAction
+import net.theluckycoder.familyphotos.core.data.model.utilities.DuplicateChoice
+import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
+import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbarHost
+import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbarVisuals
+import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
 import net.theluckycoder.familyphotos.ui.feature.viewer.NetworkPhotoInfoDialog
 import net.theluckycoder.familyphotos.ui.feature.viewer.ZoomableImage
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
+import net.theluckycoder.familyphotos.utils.photoDateText
 
 private enum class BulkKind { KeepFamily, RemoveExtra }
 

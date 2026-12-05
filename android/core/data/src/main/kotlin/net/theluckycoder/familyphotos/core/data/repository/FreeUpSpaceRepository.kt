@@ -9,10 +9,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceCandidate
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceSettings
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceSettings.KeepMediaType
 import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesRequest
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceCandidate
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSettings
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSettings.KeepMediaType
 import net.theluckycoder.familyphotos.core.data.remote.PhotosService
 import java.time.LocalDate
 import java.time.ZoneId

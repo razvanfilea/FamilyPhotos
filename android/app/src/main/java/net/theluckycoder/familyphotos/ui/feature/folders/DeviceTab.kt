@@ -31,10 +31,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.theluckycoder.familyphotos.R
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersTabViewModel.BackupStatus
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.utils.media.MediaAccess
 import net.theluckycoder.familyphotos.utils.media.rememberMediaAccessState
 import java.util.UUID

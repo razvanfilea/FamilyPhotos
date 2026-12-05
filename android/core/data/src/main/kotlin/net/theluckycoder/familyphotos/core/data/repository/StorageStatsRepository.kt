@@ -5,7 +5,7 @@ import dagger.Lazy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import net.theluckycoder.familyphotos.core.data.model.CachedStorageStatistics
+import net.theluckycoder.familyphotos.core.data.model.utilities.CachedStorageStatistics
 import net.theluckycoder.familyphotos.core.data.remote.PhotosService
 import java.io.IOException
 import javax.inject.Inject

@@ -88,8 +88,8 @@ import net.theluckycoder.familyphotos.core.data.model.PhotoFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
 import net.theluckycoder.familyphotos.core.data.utils.removeDiacritics
-import net.theluckycoder.familyphotos.ui.common.photos.CoilPhoto
-import net.theluckycoder.familyphotos.ui.navigation.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 
 @Composable
 fun <T : PhotoFolder> FoldersGridList(

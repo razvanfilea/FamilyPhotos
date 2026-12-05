@@ -17,10 +17,10 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.data.model.FolderSortOrder
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceCandidate
-import net.theluckycoder.familyphotos.core.data.model.FreeUpSpaceSettings
 import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceCandidate
+import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSettings
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.FreeUpSpaceRepository
 import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase

@@ -47,10 +47,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosList
-import net.theluckycoder.familyphotos.ui.common.rememberExpandedOnlySheetState
+import net.theluckycoder.familyphotos.core.ui.LocalSharedTransitionScope
+import net.theluckycoder.familyphotos.core.ui.common.rememberExpandedOnlySheetState
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersGridList
-import net.theluckycoder.familyphotos.ui.navigation.LocalSharedTransitionScope
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

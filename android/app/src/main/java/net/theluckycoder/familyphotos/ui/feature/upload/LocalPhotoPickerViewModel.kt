@@ -23,12 +23,12 @@ import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStor
 import net.theluckycoder.familyphotos.core.data.model.FolderSortOrder
 import net.theluckycoder.familyphotos.core.data.model.LocalFolder
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
 import net.theluckycoder.familyphotos.core.data.model.db.UploadQueueEntry
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
-import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
-import net.theluckycoder.familyphotos.ui.common.photos.TimelineLayout
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.photos.TimelineLayout
 import net.theluckycoder.familyphotos.workers.enqueueBackupAndUploadWorker
 import javax.inject.Inject
 

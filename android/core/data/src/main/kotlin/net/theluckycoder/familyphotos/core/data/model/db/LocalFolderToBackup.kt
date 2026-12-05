@@ -9,7 +9,7 @@ import androidx.room.PrimaryKey
 @Entity(
     tableName = "backup_local_folders",
 )
-data class LocalFolderToBackup(
+internal data class LocalFolderToBackup(
     @PrimaryKey
     @ColumnInfo("name")
     val name: String

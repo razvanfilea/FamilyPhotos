@@ -19,7 +19,7 @@ import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStor
 import net.theluckycoder.familyphotos.core.data.model.Memory
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.ui.common.photos.TimelineLayout
+import net.theluckycoder.familyphotos.core.ui.photos.TimelineLayout
 import net.theluckycoder.familyphotos.utils.PAGING_CONFIG
 import javax.inject.Inject
 

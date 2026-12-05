@@ -25,7 +25,7 @@ data class PendingSharedActivity(
     val folders: List<PendingFolderActivity> = emptyList(),
 ) {
 
-    fun merge(changes: List<SharedFolderChange>): PendingSharedActivity {
+    internal fun merge(changes: List<SharedFolderChange>): PendingSharedActivity {
         val byId = folders.associateBy { it.folderId }.toMutableMap()
         for (change in changes) {
             val existing = byId[change.folderId]

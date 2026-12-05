@@ -5,8 +5,8 @@ import androidx.room.ForeignKey
 import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import net.theluckycoder.familyphotos.core.data.model.SharedUploadFile
-import net.theluckycoder.familyphotos.core.data.model.UploadChoice
+import net.theluckycoder.familyphotos.core.data.model.upload.SharedUploadFile
+import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 
 /**
  * Uploads either a MediaStore photo ([localPhotoId]) or a file shared from another app

@@ -49,14 +49,14 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
-import net.theluckycoder.familyphotos.core.data.model.SharedFolderAccess
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.isPublic
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
+import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderAccess
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
+import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.ui.MainViewModel
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosList
-import net.theluckycoder.familyphotos.ui.common.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.ui.feature.upload.FolderNameDialog
 import net.theluckycoder.familyphotos.ui.feature.upload.LocalPhotoPickerSheet
 import net.theluckycoder.familyphotos.ui.feature.utilities.PhotoUtilitiesActions

@@ -11,8 +11,8 @@ import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
-import net.theluckycoder.familyphotos.ui.common.message.SnackbarManager
-import net.theluckycoder.familyphotos.ui.common.message.UiMessageType
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
 import javax.inject.Inject
 
 @HiltViewModel

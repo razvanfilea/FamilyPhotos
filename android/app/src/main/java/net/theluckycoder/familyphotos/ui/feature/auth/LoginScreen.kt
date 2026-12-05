@@ -97,10 +97,10 @@ import androidx.window.core.layout.WindowSizeClass
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
-import net.theluckycoder.familyphotos.core.data.model.ConnectionTestResult
-import net.theluckycoder.familyphotos.core.data.model.LoginResult
+import net.theluckycoder.familyphotos.core.data.model.auth.ConnectionTestResult
+import net.theluckycoder.familyphotos.core.data.model.auth.LoginResult
 import net.theluckycoder.familyphotos.core.data.model.network.UserLoginDto
-import net.theluckycoder.familyphotos.ui.theme.AppTheme
+import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
 import kotlin.math.PI
 import kotlin.math.ceil
 import kotlin.math.cos

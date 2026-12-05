@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 data class PhotosAddedBy(val userId: String?, val count: Int)
 
 @Serializable
-data class SharedFolderChange(
+internal data class SharedFolderChange(
     val folderId: Long,
     val ownerId: String?,
     val isNewlyShared: Boolean,
