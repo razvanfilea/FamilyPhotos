@@ -2,6 +2,8 @@ package net.theluckycoder.familyphotos.core.ui.photos
 
 import androidx.compose.runtime.Immutable
 import net.theluckycoder.familyphotos.core.data.model.db.projection.MonthSummary
+import java.time.Instant
+import java.time.ZoneId
 
 /**
  * Represents the virtual grid layout for a photo timeline.
@@ -72,6 +74,22 @@ data class TimelineLayout(
         if (adjusted < 0) return null
         val idx = headerGridIndices.binarySearch(adjusted)
         return if (idx >= 0) monthSummaries[idx] else null
+    }
+
+    private val monthKeys: IntArray = run {
+        val zone = ZoneId.systemDefault()
+        IntArray(monthSummaries.size) { i ->
+            val date = Instant.ofEpochSecond(monthSummaries[i].timeCreated).atZone(zone)
+            date.year * 12 + date.monthValue
+        }
+    }
+
+    /** Stable key of the month header at this grid index: unlike timeCreated, it survives removing the month's newest photo */
+    fun headerKeyAt(gridIndex: Int): Int? {
+        val adjusted = gridIndex - gridOffset
+        if (adjusted < 0) return null
+        val idx = headerGridIndices.binarySearch(adjusted)
+        return if (idx >= 0) monthKeys[idx] else null
     }
 
     val monthCumulativeCounts: IntArray = run {

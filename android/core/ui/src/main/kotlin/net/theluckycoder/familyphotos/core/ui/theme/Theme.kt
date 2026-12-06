@@ -71,7 +71,7 @@ private val StatusBarScrimBrush = Brush.verticalGradient(
     1f to Color.Transparent,
 )
 
-private val StatusBarScrimOverhang = WindowInsets(top = 24.dp)
+private val StatusBarScrimOverhang = WindowInsets(top = 16.dp)
 
 @Composable
 fun StatusBarScrim(modifier: Modifier = Modifier) {

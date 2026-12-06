@@ -163,14 +163,14 @@ fun <T : Photo> PhotosList(
         items(count = layout.totalItemCount, key = { gridIndex ->
             if (gridIndex == 0) "top_header"
             else {
-                val header = layout.getHeaderAt(gridIndex)
-                if (header != null) {
-                    "month_header_${header.timeCreated}_$gridIndex"
+                val monthKey = layout.headerKeyAt(gridIndex)
+                if (monthKey != null) {
+                    "month_header_$monthKey"
                 } else {
                     val pagingIndex = layout.pagingIndexOf(gridIndex)
                     val photoId =
                         if (pagingIndex in 0 until photos.itemCount) photos.peek(pagingIndex)?.id else null
-                    if (photoId != null) "photo_${photoId}_$gridIndex" else "placeholder_$gridIndex"
+                    if (photoId != null) "photo_$photoId" else "placeholder_$gridIndex"
                 }
             }
         }, contentType = { gridIndex ->

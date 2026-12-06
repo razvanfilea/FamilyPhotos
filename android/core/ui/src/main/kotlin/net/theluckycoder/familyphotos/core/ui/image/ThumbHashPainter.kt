@@ -3,6 +3,7 @@ package net.theluckycoder.familyphotos.core.ui.image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
 import net.theluckycoder.familyphotos.core.data.model.ThumbHashBytes
 
 
@@ -19,7 +20,8 @@ fun thumbHashPainter(thumbHash: ThumbHashBytes?): ScaledBitmapPainter {
         }
     }
 
-    return remember(bitmapState) {
-        ScaledBitmapPainter(bitmapState)
+    return remember(bitmapState, thumbHash) {
+        val averageColor = thumbHash?.takeIf { it.bytes.size >= 3 }?.let { Color(ThumbHash.thumbHashToAverageColor(it.bytes)) }
+        ScaledBitmapPainter(bitmapState, averageColor ?: Color.DarkGray)
     }
 }

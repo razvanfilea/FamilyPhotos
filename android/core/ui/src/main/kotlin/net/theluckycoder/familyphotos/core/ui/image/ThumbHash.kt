@@ -36,6 +36,19 @@ object ThumbHash {
 
     private val scratch = ThreadLocal.withInitial { Scratch() }
 
+    fun thumbHashToAverageColor(hash: ByteArray): Int {
+        val header =
+            (hash[0].toInt() and 255) or ((hash[1].toInt() and 255) shl 8) or ((hash[2].toInt() and 255) shl 16)
+        val l = (header and 63).toFloat() / 63.0f
+        val p = ((header shr 6) and 63).toFloat() / 31.5f - 1.0f
+        val q = ((header shr 12) and 63).toFloat() / 31.5f - 1.0f
+        val b = l - 2.0f / 3.0f * p
+        val r = (3.0f * l - b + q) / 2.0f
+        val g = r - q
+        fun channel(v: Float) = (v.coerceIn(0f, 1f) * 255f).roundToInt()
+        return (0xFF shl 24) or (channel(r) shl 16) or (channel(g) shl 8) or channel(b)
+    }
+
     fun thumbHashToRGBA(hash: ByteArray): Bitmap {
         val scratch = scratch.get()!!
         val header24 =

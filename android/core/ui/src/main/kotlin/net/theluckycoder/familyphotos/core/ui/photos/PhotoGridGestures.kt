@@ -65,25 +65,13 @@ private fun <T : Photo> Modifier.photoGridDrag(
     val gestureScope = CoroutineScope(currentCoroutineContext())
 
     fun LazyGridState.hitKeyAt(rawOffset: Offset): Long? {
-        val key = layoutInfo.visibleItemsInfo
+        return layoutInfo.visibleItemsInfo
             .find { info ->
                 info.size.toIntRect()
                     .contains((rawOffset.round() - info.offset))
             }
             ?.key
-
-        return when (key) {
-            is Long -> key
-            is String -> {
-                if (key.startsWith("photo_")) {
-                    key.removePrefix("photo_").substringBefore("_").toLongOrNull()
-                } else {
-                    key.toLongOrNull()
-                }
-            }
-
-            else -> null
-        }
+            ?.let { (it as? String)?.removePrefix("photo_")?.toLongOrNull() }
     }
 
     fun IntRange.mapIndexToId(): List<Long> {
