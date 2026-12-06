@@ -20,7 +20,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -152,8 +151,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(AndroidColor.TRANSPARENT))
         window.isNavigationBarContrastEnforced = false
         super.onCreate(savedInstanceState)
-        val viewModel = mainViewModel
-
         if (savedInstanceState == null) readIntentTarget(intent)
 
         val isBenchmark = BuildConfig.BENCHMARK
@@ -165,7 +162,11 @@ class MainActivity : ComponentActivity() {
             val username = intent.getStringExtra(EXTRA_BENCHMARK_USERNAME)
             val serverAddress = intent.getStringExtra(EXTRA_BENCHMARK_SERVER_ADDRESS)
             if (sessionCookie != null && username != null && serverAddress != null) {
-                viewModel.applyBenchmarkCredentials(sessionCookie, username, serverAddress)
+                lifecycleScope.launch {
+                    mainViewModel.applyBenchmarkCredentials(sessionCookie, username, serverAddress)
+                    // The user may be unchanged, so the sync on login doesn't always run
+                    timelineViewModel.refreshPhotos()
+                }
             }
         }
 

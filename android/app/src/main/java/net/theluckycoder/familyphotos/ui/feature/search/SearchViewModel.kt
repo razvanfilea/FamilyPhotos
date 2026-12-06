@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.model.PhotoSearchQuery
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.repository.SearchRepository
@@ -37,7 +38,10 @@ import javax.inject.Inject
 class SearchViewModel @Inject constructor(
     private val searchRepository: SearchRepository,
     private val savedStateHandle: SavedStateHandle,
+    userDataStore: UserDataStore,
 ) : ViewModel() {
+
+    val currentUser = userDataStore.user
 
     @OptIn(SavedStateHandleSaveableApi::class)
     val textState: TextFieldState =

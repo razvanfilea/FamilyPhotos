@@ -11,7 +11,6 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
@@ -83,9 +82,6 @@ class PhotoViewerViewModel @Inject constructor(
 
     suspend fun getNetworkPhoto(photoId: Long): NetworkPhoto? =
         photosRepository.getNetworkPhoto(photoId)
-
-    fun getEquivalentLocalUriFlow(photoId: Long): Flow<Uri?> =
-        flow { emit(photosRepository.getLocalPhotoFromNetwork(photoId)?.uri) }
 
     suspend fun getEquivalentLocalUri(photoId: Long): Uri? =
         photosRepository.getLocalPhotoFromNetwork(photoId)?.uri

@@ -1,5 +1,6 @@
 package net.theluckycoder.familyphotos.ui.feature.timeline
 
+import android.util.Log
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.lifecycle.ViewModel
@@ -9,16 +10,27 @@ import androidx.paging.cachedIn
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import net.theluckycoder.familyphotos.BuildConfig
+import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
+import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.model.Memory
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
+import net.theluckycoder.familyphotos.core.data.repository.AppUpdateRepository
+import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
+import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
+import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
 import net.theluckycoder.familyphotos.core.ui.photos.TimelineLayout
 import net.theluckycoder.familyphotos.utils.PAGING_CONFIG
 import javax.inject.Inject
@@ -28,7 +40,51 @@ import javax.inject.Inject
 class TimelineViewModel @Inject constructor(
     private val photosRepository: PhotosRepository,
     settingsStore: SettingsDataStore,
+    userDataStore: UserDataStore,
+    private val refreshPhotosUseCase: RefreshPhotosUseCase,
+    private val loginRepository: LoginRepository,
+    private val snackbarManager: SnackbarManager,
+    private val appUpdateRepository: AppUpdateRepository,
 ) : ViewModel() {
+
+    val currentUser = userDataStore.user
+    val isRefreshing = refreshPhotosUseCase.isRefreshing
+    val isOnline = refreshPhotosUseCase.isOnline
+
+    val isUpdateAvailable: StateFlow<Boolean> = appUpdateRepository.latestVersion
+        .map { latest -> latest != null && latest > BuildConfig.VERSION_CODE }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val updateDownload = appUpdateRepository.downloadState
+    val installUpdate = appUpdateRepository.installRequests
+
+    fun downloadUpdate() = appUpdateRepository.downloadUpdate()
+
+    private var refreshJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            userDataStore.user.collectLatest { newUser ->
+                if (newUser != null) refreshPhotos()
+            }
+        }
+    }
+
+    fun refreshPhotos() {
+        if (refreshJob?.isActive == true) return
+
+        refreshJob = viewModelScope.launch(Dispatchers.IO) {
+            when (val result = refreshPhotosUseCase()) {
+                is RefreshPhotosUseCase.Result.Error -> {
+                    Log.e("TimelineViewModel", "Failed to refresh data", result.throwable)
+                    snackbarManager.showMessage(R.string.error_refresh_failed, UiMessageType.Error)
+                }
+
+                RefreshPhotosUseCase.Result.NotLoggedIn -> loginRepository.logout()
+
+                RefreshPhotosUseCase.Result.Success -> {}
+            }
+        }
+    }
 
     val timelinePager = settingsStore.photoType.flatMapLatest { photoType ->
         Pager(PAGING_CONFIG) {
@@ -36,7 +92,6 @@ class TimelineViewModel @Inject constructor(
         }.flow
     }.cachedIn(viewModelScope)
 
-    /** With their type, which a story opened from them needs (see [net.theluckycoder.familyphotos.ui.navigation.MemoryNav]). */
     val memories: StateFlow<TimelineMemories?> = settingsStore.photoType
         .flatMapLatest { photoType ->
             photosRepository.getMemories(photoType).map { TimelineMemories(photoType, it) }

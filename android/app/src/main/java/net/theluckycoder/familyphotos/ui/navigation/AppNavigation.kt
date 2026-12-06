@@ -134,14 +134,14 @@ fun AppNavigationContent(
     val unknownSourcesLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) {
-        if (context.packageManager.canRequestPackageInstalls()) mainViewModel.downloadUpdate()
+        if (context.packageManager.canRequestPackageInstalls()) timelineViewModel.downloadUpdate()
     }
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(lifecycleOwner) {
         // Only while started: a background activity can't launch the installer, and the
         // conflated channel keeps the intent until the user returns
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            mainViewModel.installUpdate.collect { intent ->
+            timelineViewModel.installUpdate.collect { intent ->
                 if (!context.packageManager.canRequestPackageInstalls()) {
                     unknownSourcesLauncher.launch(
                         Intent(

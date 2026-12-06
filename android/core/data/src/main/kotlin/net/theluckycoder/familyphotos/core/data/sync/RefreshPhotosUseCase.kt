@@ -23,14 +23,29 @@ class RefreshPhotosUseCase @Inject internal constructor(
     private val _isOnline = MutableStateFlow(true)
     val isOnline: StateFlow<Boolean> = _isOnline.asStateFlow()
 
-    // Callers (screens, workers) can overlap; two syncs at once would consume the same event delta
+    private val _isRefreshing = MutableStateFlow(false)
+
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
+    private var activeSyncs = 0
+
     private val mutex = Mutex()
 
     suspend operator fun invoke(
         refreshDeviceAlbums: Boolean = true,
         fullResync: Boolean = false
-    ): Result =
-        mutex.withLock { refresh(refreshDeviceAlbums, fullResync) }
+    ): Result {
+        updateActiveSyncs(+1)
+        try {
+            return mutex.withLock { refresh(refreshDeviceAlbums, fullResync) }
+        } finally {
+            updateActiveSyncs(-1)
+        }
+    }
+
+    private fun updateActiveSyncs(delta: Int) = synchronized(this) {
+        activeSyncs += delta
+        _isRefreshing.value = activeSyncs > 0
+    }
 
     private suspend fun refresh(refreshDeviceAlbums: Boolean, fullResync: Boolean): Result =
         coroutineScope {

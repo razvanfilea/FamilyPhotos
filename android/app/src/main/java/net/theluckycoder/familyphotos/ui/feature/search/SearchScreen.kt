@@ -177,7 +177,7 @@ fun SearchScreen(
                     val timelineLayout by viewModel.timelineLayout.collectAsState()
                     val folders by viewModel.folders.collectAsState()
                     val gridState by viewModel.gridState.collectAsState()
-                    val currentUser by mainViewModel.currentUser.collectAsState()
+                    val currentUser by viewModel.currentUser.collectAsState()
 
                     PhotosList(
                         photos = photos,

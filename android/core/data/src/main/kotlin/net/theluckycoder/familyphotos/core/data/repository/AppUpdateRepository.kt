@@ -3,14 +3,20 @@ package net.theluckycoder.familyphotos.core.data.repository
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import androidx.annotation.FloatRange
 import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.theluckycoder.familyphotos.core.data.di.IOCoroutineScope
 import net.theluckycoder.familyphotos.core.data.di.NetworkModule
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -25,7 +31,15 @@ class AppUpdateRepository @Inject internal constructor(
     @param:ApplicationContext
     private val context: Context,
     private val okHttpClient: OkHttpClient,
+    private val scope: IOCoroutineScope,
 ) {
+
+    sealed interface DownloadState {
+        data object Idle : DownloadState
+
+        data class Downloading(@FloatRange(0.0, 1.0) val progress: Float?) : DownloadState
+        data object Failed : DownloadState
+    }
 
     private val _latestVersion = MutableStateFlow<Int?>(null)
 
@@ -39,6 +53,35 @@ class AppUpdateRepository @Inject internal constructor(
         _latestVersion.value = versionCode
     }
 
+    private val _downloadState = MutableStateFlow<DownloadState>(DownloadState.Idle)
+    val downloadState: StateFlow<DownloadState> = _downloadState.asStateFlow()
+
+    private val _installRequests = Channel<Intent>(Channel.CONFLATED)
+
+    /** Installer intents for downloaded updates, kept until collected. */
+    val installRequests: Flow<Intent> = _installRequests.receiveAsFlow()
+
+    /** Downloads the latest announced version, then emits its installer intent. */
+    fun downloadUpdate() {
+        val current = _downloadState.value
+        if (current is DownloadState.Downloading) return
+        if (!_downloadState.compareAndSet(current, DownloadState.Downloading(null))) return
+
+        scope.launch {
+            val apk = latestVersion.value?.let { versionCode ->
+                downloadApk(versionCode) { progress ->
+                    _downloadState.value = DownloadState.Downloading(progress)
+                }
+            }
+            if (apk == null) {
+                _downloadState.value = DownloadState.Failed
+            } else {
+                _downloadState.value = DownloadState.Idle
+                _installRequests.send(installIntent(apk))
+            }
+        }
+    }
+
     private val directory: File
         get() = File(context.cacheDir, DIRECTORY_NAME)
 
@@ -50,7 +93,7 @@ class AppUpdateRepository @Inject internal constructor(
      * valid (e.g. the user backed out of the installer). [onProgress] gets 0..1, or null while the
      * size is unknown. Null if the download failed or the file isn't an update of this app.
      */
-    suspend fun downloadApk(versionCode: Int, onProgress: (Float?) -> Unit): File? =
+    private suspend fun downloadApk(versionCode: Int, onProgress: (Float?) -> Unit): File? =
         withContext(Dispatchers.IO) {
             if (isValidUpdate(apkFile, versionCode)) return@withContext apkFile
 
@@ -114,7 +157,7 @@ class AppUpdateRepository @Inject internal constructor(
         }
 
     /** The system installer for [apk]. Asks for "Install unknown apps" the first time. */
-    fun installIntent(apk: File): Intent {
+    private fun installIntent(apk: File): Intent {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
         return Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")

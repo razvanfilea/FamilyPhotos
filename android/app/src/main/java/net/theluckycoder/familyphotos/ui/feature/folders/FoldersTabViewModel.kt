@@ -57,6 +57,12 @@ class FoldersTabViewModel @Inject constructor(
         data class NextRun(val timeMillis: Long, val wifiOnly: Boolean)
     }
 
+    init {
+        viewModelScope.launch {
+            foldersRepository.observeMediaStoreChanges().collect {}
+        }
+    }
+
     val activeFolderViewModel = MutableStateFlow<FolderScreenViewModel?>(null)
 
     val folderPhotosPager = activeFolderViewModel
@@ -77,7 +83,7 @@ class FoldersTabViewModel @Inject constructor(
 
     val networkFolders: StateFlow<List<NetworkFolder>> = settingsStore.photoType
         .combine(settingsStore.networkFolderSortOrder) { type, sortOrder -> type to sortOrder }
-        .flatMapLatest { (type, sortOrder) ->
+        .flatMapLatest { [type, sortOrder] ->
             foldersRepository.networkFoldersFlow(type, sortOrder)
         }.map {
             it
@@ -121,7 +127,7 @@ class FoldersTabViewModel @Inject constructor(
         photoUploadRepository.getFailedCountFlow(),
         settingsStore.lastBackupTime,
         backupWork,
-    ) { folders, waitingCount, failedCount, lastBackupTime, (running, nextRun) ->
+    ) { folders, waitingCount, failedCount, lastBackupTime, [running, nextRun] ->
         BackupStatus(folders.sorted(), waitingCount, failedCount, lastBackupTime, running, nextRun)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), null)
 

@@ -111,7 +111,7 @@ fun HomeScreen(
             }
         },
     ) {
-        val isRefreshing by mainViewModel.isRefreshing.collectAsState()
+        val isRefreshing by timelineViewModel.isRefreshing.collectAsState()
         var isSelecting by remember { mutableStateOf(false) }
         val toolbarPadding = if (useFloatingToolbar) {
             FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset * 2
@@ -132,7 +132,7 @@ fun HomeScreen(
         ) {
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
-                onRefresh = mainViewModel::refreshPhotos,
+                onRefresh = timelineViewModel::refreshPhotos,
                 modifier = modifier
             ) {
                 when (selectedSectionState.value) {

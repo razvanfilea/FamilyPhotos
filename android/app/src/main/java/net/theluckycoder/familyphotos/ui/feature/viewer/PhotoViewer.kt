@@ -26,11 +26,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -68,6 +70,7 @@ import net.theluckycoder.familyphotos.core.ui.common.IconButtonText
 import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
 import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
 import net.theluckycoder.familyphotos.core.ui.image.thumbHashPainter
+import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.MainViewModel
@@ -139,15 +142,16 @@ fun <T : Photo> PhotosViewer(
                 return@HorizontalPager
             }
 
-            val localUri = remember { mutableStateOf<Uri?>(null) }
-            LaunchedEffect(photo) {
-                if (photo.isNetwork) {
-                    val d = photoViewerViewModel.getEquivalentLocalUri(photo.id)
-                    localUri.value = d
-                }
-            }
+            val localUri by rememberLocalUriLookup(photo, photoViewerViewModel)
 
-            PagerContent(photo, localUri.value, showUi, paddingValues, photoViewerViewModel)
+            PagerContent(
+                photo,
+                localUri,
+                isSettledPage = page == pagerState.settledPage,
+                showUi,
+                paddingValues,
+                photoViewerViewModel
+            )
         }
     }
 }
@@ -217,17 +221,12 @@ fun <T : Photo> PhotosViewer(
                 }
             }
 
-            val localUri = if (photo.isNetwork) {
-                remember(photo) { photoViewerViewModel.getEquivalentLocalUriFlow(photo.id) }.collectAsState(
-                    null
-                )
-            } else {
-                null
-            }
+            val localUri by rememberLocalUriLookup(photo, photoViewerViewModel)
 
             PagerContent(
                 updatedPhoto ?: photo,
-                localUri?.value,
+                localUri,
+                isSettledPage = page == pagerState.settledPage,
                 showUi,
                 paddingValues,
                 photoViewerViewModel
@@ -275,10 +274,26 @@ private fun PhotoViewerScaffold(
 }
 
 
+/** The local copy of a network photo, if any. A null value means the lookup is still running. */
+private class LocalUriLookup(val uri: Uri?)
+
+@Composable
+private fun rememberLocalUriLookup(
+    photo: Photo,
+    photoViewerViewModel: PhotoViewerViewModel,
+): State<LocalUriLookup?> = produceState(
+    initialValue = if (photo.isNetwork) null else LocalUriLookup(null),
+    photo.id,
+    photo.isNetwork,
+) {
+    if (photo.isNetwork) value = LocalUriLookup(photoViewerViewModel.getEquivalentLocalUri(photo.id))
+}
+
 @Composable
 private fun PagerContent(
     photo: Photo,
-    localUri: Uri?,
+    localUri: LocalUriLookup?,
+    isSettledPage: Boolean,
     showUi: MutableState<Boolean>,
     paddingValues: PaddingValues,
     photoViewerViewModel: PhotoViewerViewModel,
@@ -289,12 +304,18 @@ private fun PagerContent(
     if (!isVideo) {
         ZoomableImage(
             modifier = sharedBoundsModifier.fillMaxSize(),
-            localUri = localUri,
+            localUri = localUri?.uri,
             photo = photo
         ) { showUi.value = it }
+    } else if (!isSettledPage || localUri == null) {
+        CoilPhoto(
+            photo = photo,
+            modifier = sharedBoundsModifier.fillMaxSize(),
+            preview = true,
+        )
     } else {
         VideoPlayer(
-            sourceUri = localUri ?: photo.getUri(),
+            sourceUri = localUri.uri ?: photo.getUri(),
             dataSourceFactory = photoViewerViewModel.dataSourceFactory,
             showControls = showUi,
             modifier = sharedBoundsModifier,

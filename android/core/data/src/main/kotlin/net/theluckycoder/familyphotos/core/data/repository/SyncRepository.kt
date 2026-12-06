@@ -24,6 +24,7 @@ import net.theluckycoder.familyphotos.core.data.remote.PhotosService
 import net.theluckycoder.familyphotos.core.data.remote.SyncService
 import net.theluckycoder.familyphotos.core.data.sync.RefreshPhotosUseCase
 import retrofit2.Response
+import java.io.IOException
 import javax.inject.Inject
 
 /**
@@ -50,17 +51,29 @@ internal class SyncRepository @Inject constructor(
         FULL_DOWNLOAD_NEEDED
     }
 
-    suspend fun downloadPartialPhotos(): DownloadResponse {
-        val currentUserId = userDataStore.getUser()?.userId ?: return DownloadResponse.NOT_LOGGED_IN
+    suspend fun downloadPartialPhotos(): DownloadResponse = coroutineScope {
+        val currentUserId = userDataStore.getUser()?.userId
+            ?: return@coroutineScope DownloadResponse.NOT_LOGGED_IN
 
         val lastSyncedEventLogId = networkPhotosDao.getEventLogId()
         Log.i(TAG, "Last synced event id: $lastSyncedEventLogId")
+
+        // The server doesn't log favorite changes, so they are fetched in full on every sync
+        val favoritesAsync = async {
+            try {
+                photosService.get().getFavorites()
+            } catch (e: IOException) {
+                Log.e(TAG, "Failed to get favorites", e)
+                null
+            }
+        }
 
         val response = syncService.get().getEventLogsList(lastSyncedEventLogId)
         recordLatestAppVersion(response)
 
         if (!response.isSuccessful) {
-            return when (response.code()) {
+            favoritesAsync.cancel()
+            return@coroutineScope when (response.code()) {
                 401 -> DownloadResponse.NOT_LOGGED_IN // UNAUTHORIZED
                 409 -> DownloadResponse.FULL_DOWNLOAD_NEEDED // CONFLICT
                 else -> DownloadResponse.UNSUCCESSFUL
@@ -85,7 +98,19 @@ internal class SyncRepository @Inject constructor(
 
         Log.i(TAG, "Downloaded partial photos. EventLogId: ${partialPhotos.eventLogId}")
 
-        return DownloadResponse.SUCCESSFUL
+        // Applied after the events, which may have added the favorited photos
+        favoritesAsync.await()?.let { saveFavorites(it) }
+
+        DownloadResponse.SUCCESSFUL
+    }
+
+    private suspend fun saveFavorites(response: Response<List<Long>>) {
+        val favorites = response.body()
+        if (response.isSuccessful && favorites != null) {
+            favoritePhotosDao.replaceAll(favorites)
+        } else {
+            Log.e(TAG, "Failed to get favorites ${response.errorBody()?.string()}")
+        }
     }
 
     private suspend fun detectOwnFolderChanges(
@@ -111,7 +136,6 @@ internal class SyncRepository @Inject constructor(
             .map { it.photoId }.distinct()
         if (candidates.isEmpty()) return emptyList()
 
-        // Kept under SQLite's bound-parameter limit
         val alreadyKnown = candidates.chunked(500)
             .flatMap { networkPhotosDao.getExistingPhotoIds(it) }
             .toSet()
@@ -124,7 +148,6 @@ internal class SyncRepository @Inject constructor(
         )
     }
 
-    /** The server announces the newest app release in a header of its sync responses. */
     private fun recordLatestAppVersion(response: Response<*>) {
         response.headers()[LATEST_APP_VERSION_HEADER]?.toIntOrNull()
             ?.let { appUpdateRepository.setLatestVersion(it) }
@@ -138,8 +161,6 @@ internal class SyncRepository @Inject constructor(
         val photosAsync = async { service.getFullPhotosList() }
 
         val favoritePhotosResponse = photosService.get().getFavorites()
-        favoritePhotosResponse.errorBody()
-            ?.let { Log.e(TAG, "Failed to get favorites ${it.string()}") }
 
         val photosResponse = photosAsync.await()
         recordLatestAppVersion(photosResponse)
@@ -155,9 +176,7 @@ internal class SyncRepository @Inject constructor(
                 )
                 Log.i(TAG, "Downloaded all user photos. EventLogId: ${fullPhotos.eventLogId}")
 
-                favoritePhotosResponse.body()?.let { favoritePhotos ->
-                    favoritePhotosDao.replaceAll(favoritePhotos)
-                }
+                saveFavorites(favoritePhotosResponse)
 
                 return@coroutineScope DownloadResponse.SUCCESSFUL
             }
@@ -177,7 +196,6 @@ internal class SyncRepository @Inject constructor(
      * @return null if the sync failed
      */
     suspend fun syncFoldersWithChanges(fullLists: Boolean = false): List<SharedFolderChange>? {
-        // `user` is still null right after a cold start, which is when background workers run
         val currentUserId = userDataStore.getUser()?.userId ?: return null
 
         val localCursors = networkFoldersDao.getSharedFolderCursors(currentUserId)

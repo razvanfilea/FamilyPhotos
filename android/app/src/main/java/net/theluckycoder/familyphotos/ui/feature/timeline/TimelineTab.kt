@@ -66,6 +66,7 @@ import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
+import net.theluckycoder.familyphotos.core.data.repository.AppUpdateRepository
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.utilities.PhotoUtilitiesActions
 import net.theluckycoder.familyphotos.ui.navigation.AccountNav
@@ -87,9 +88,9 @@ fun TimelineTab(
     val selectedPhotoType by settingsDataStore.photoType.collectAsState()
     val backStack = LocalNavBackStack.current
 
-    val isOnline by mainViewModel.isOnline.collectAsState()
-    val isRefreshing by mainViewModel.isRefreshing.collectAsState()
-    val isUpdateAvailable by mainViewModel.isUpdateAvailable.collectAsState()
+    val isOnline by timelineViewModel.isOnline.collectAsState()
+    val isRefreshing by timelineViewModel.isRefreshing.collectAsState()
+    val isUpdateAvailable by timelineViewModel.isUpdateAvailable.collectAsState()
     val selectedPhotoIds = remember { mutableStateSetOf<Long>() }
     val hasNoSelection by remember { computedStateOf { selectedPhotoIds.isEmpty() } }
 
@@ -108,7 +109,7 @@ fun TimelineTab(
                 backStack.add(PhotoViewerFlowNav(index, PhotoViewerFlowNav.Source.Timeline))
             },
             headerContent = {
-                val user by mainViewModel.currentUser.collectAsState()
+                val user by timelineViewModel.currentUser.collectAsState()
                 TimelineTopBar(
                     user = user,
                     visible = hasNoSelection,
@@ -129,12 +130,12 @@ fun TimelineTab(
                 MemoriesList(memories, timelineViewModel.memoriesListState)
 
                 if (!isOnline && !isRefreshing) {
-                    FailedConnectionCard(mainViewModel)
+                    FailedConnectionCard(onClick = timelineViewModel::refreshPhotos)
                 }
 
                 if (isUpdateAvailable) {
-                    val updateDownload by mainViewModel.updateDownload.collectAsState()
-                    UpdateAvailableCard(updateDownload, onClick = mainViewModel::downloadUpdate)
+                    val updateDownload by timelineViewModel.updateDownload.collectAsState()
+                    UpdateAvailableCard(updateDownload, onClick = timelineViewModel::downloadUpdate)
                 }
             },
         )
@@ -271,7 +272,7 @@ private fun MemoriesList(
 
 @Composable
 private fun UpdateAvailableCard(
-    download: MainViewModel.UpdateDownload,
+    download: AppUpdateRepository.DownloadState,
     onClick: () -> Unit,
 ) = Card(
     modifier = Modifier
@@ -299,7 +300,7 @@ private fun UpdateAvailableCard(
             )
 
             when (download) {
-                is MainViewModel.UpdateDownload.Downloading -> {
+                is AppUpdateRepository.DownloadState.Downloading -> {
                     Text(
                         stringResource(R.string.update_downloading),
                         style = MaterialTheme.typography.bodyMedium
@@ -307,9 +308,10 @@ private fun UpdateAvailableCard(
                     val progressModifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
-                    if (download.progress != null) {
+                    val progress = download.progress
+                    if (progress != null) {
                         LinearProgressIndicator(
-                            progress = { download.progress },
+                            progress = { progress },
                             modifier = progressModifier
                         )
                     } else {
@@ -317,13 +319,13 @@ private fun UpdateAvailableCard(
                     }
                 }
 
-                MainViewModel.UpdateDownload.Failed ->
+                AppUpdateRepository.DownloadState.Failed ->
                     Text(
                         stringResource(R.string.update_download_failed),
                         style = MaterialTheme.typography.bodyMedium
                     )
 
-                MainViewModel.UpdateDownload.Idle ->
+                AppUpdateRepository.DownloadState.Idle ->
                     Text(
                         stringResource(R.string.update_tap_to_install),
                         style = MaterialTheme.typography.bodyMedium
@@ -334,13 +336,13 @@ private fun UpdateAvailableCard(
 }
 
 @Composable
-private fun FailedConnectionCard(mainViewModel: MainViewModel) = Card(
+private fun FailedConnectionCard(onClick: () -> Unit) = Card(
     modifier = Modifier
         .fillMaxWidth()
         .padding(16.dp)
         .height(64.dp),
     colors = CardDefaults.cardColors(MaterialTheme.colorScheme.errorContainer),
-    onClick = { mainViewModel.refreshPhotos() }
+    onClick = onClick,
 ) {
     Row(
         modifier = Modifier
