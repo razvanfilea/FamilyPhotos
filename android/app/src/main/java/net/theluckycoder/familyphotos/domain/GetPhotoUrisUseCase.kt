@@ -2,36 +2,24 @@ package net.theluckycoder.familyphotos.domain
 
 import android.net.Uri
 import dagger.hilt.android.scopes.ViewModelScoped
-import net.theluckycoder.familyphotos.core.data.repository.MediaStoreRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
+import net.theluckycoder.familyphotos.core.data.repository.ShareCacheRepository
 import javax.inject.Inject
 
-/**
- * Use case for retrieving photo URIs for sharing.
- * Handles both network and local photos.
- */
 @ViewModelScoped
 class GetPhotoUrisUseCase @Inject constructor(
     private val photosRepository: PhotosRepository,
-    private val mediaStoreRepository: MediaStoreRepository,
+    private val shareCacheRepository: ShareCacheRepository,
 ) {
-    /**
-     * Gets URIs for network photos, downloading them to local storage if needed.
-     */
     suspend fun getNetworkPhotoUris(photoIds: LongArray): List<Uri> {
-        return photoIds.map { photoId ->
-            val photo = photosRepository.getNetworkPhoto(photoId) ?: return@map null
-            val localPhoto = photosRepository.getLocalPhotoFromNetwork(photo.id)
-                ?: mediaStoreRepository.saveNetworkPhotoToStorage(photo)
-
-            localPhoto?.uri
-        }.filterNotNull()
+        return photoIds.toList().mapNotNull { photoId ->
+            val photo = photosRepository.getNetworkPhoto(photoId) ?: return@mapNotNull null
+            photosRepository.getLocalPhotoFromNetwork(photo.id)?.uri
+                ?: shareCacheRepository.getShareUri(photo)
+        }
     }
 
-    /**
-     * Gets URIs for local photos.
-     */
-    suspend fun getLocalPhotoUris(photoIds: LongArray): List<Uri> {
-        return photoIds.map { photosRepository.getLocalPhoto(it)?.uri }.filterNotNull()
+    fun getLocalPhotoUris(photoIds: LongArray): List<Uri> {
+        return photoIds.toList().mapNotNull { photosRepository.getLocalPhoto(it)?.uri }
     }
 }

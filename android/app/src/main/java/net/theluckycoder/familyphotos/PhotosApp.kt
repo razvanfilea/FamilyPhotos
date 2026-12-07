@@ -25,6 +25,7 @@ import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.repository.AppUpdateRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotoUploadRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
+import net.theluckycoder.familyphotos.core.data.repository.ShareCacheRepository
 import net.theluckycoder.familyphotos.notifications.AppForegroundTracker
 import net.theluckycoder.familyphotos.notifications.MemoriesNotifier
 import net.theluckycoder.familyphotos.notifications.SharedFolderNotifier
@@ -69,6 +70,9 @@ class PhotosApp : Application(), Configuration.Provider {
     @Inject
     lateinit var appUpdateRepository: AppUpdateRepository
 
+    @Inject
+    lateinit var shareCacheRepository: ShareCacheRepository
+
     override fun onCreate() {
         /*if (BuildConfig.DEBUG) {
            android.os.StrictMode.setThreadPolicy(
@@ -101,6 +105,7 @@ class PhotosApp : Application(), Configuration.Provider {
 
         coroutineScope.launch { photoUploadRepository.deleteOrphanedSharedFiles() }
         coroutineScope.launch { appUpdateRepository.deleteDownloadedApk() }
+        coroutineScope.launch { shareCacheRepository.deleteStaleCopies() }
     }
 
     override val workManagerConfiguration: Configuration

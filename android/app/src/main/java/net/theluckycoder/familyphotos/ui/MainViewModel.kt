@@ -7,9 +7,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
@@ -19,6 +22,7 @@ import net.theluckycoder.familyphotos.core.data.repository.LoginRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
 import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
 import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
+import net.theluckycoder.familyphotos.domain.DownloadPhotosUseCase
 import net.theluckycoder.familyphotos.domain.GetPhotoUrisUseCase
 import net.theluckycoder.familyphotos.ui.feature.home.HomeSection
 import net.theluckycoder.familyphotos.ui.feature.slideshow.SlideshowSelections
@@ -28,6 +32,7 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val photosRepository: PhotosRepository,
     private val getPhotoUrisUseCase: GetPhotoUrisUseCase,
+    private val downloadPhotosUseCase: DownloadPhotosUseCase,
     private val loginRepository: LoginRepository,
     private val snackbarManager: SnackbarManager,
     private val slideshowSelections: SlideshowSelections,
@@ -57,6 +62,34 @@ class MainViewModel @Inject constructor(
     suspend fun getNetworkPhotos(photoIds: LongArray): List<NetworkPhoto> {
         return withContext(Dispatchers.IO) {
             photoIds.map { photosRepository.getNetworkPhoto(it) }.filterNotNull()
+        }
+    }
+
+    private val _downloadingPhotoIds = MutableStateFlow(emptySet<Long>())
+    val downloadingPhotoIds = _downloadingPhotoIds.asStateFlow()
+
+    fun downloadNetworkPhotos(photoIds: LongArray) {
+        val newIds = photoIds.filterNot { it in _downloadingPhotoIds.value }.toLongArray()
+        if (newIds.isEmpty()) return
+        _downloadingPhotoIds.update { it + newIds.toSet() }
+
+        viewModelScope.launch(Dispatchers.IO) {
+            val failed = downloadPhotosUseCase(newIds) { photoId ->
+                _downloadingPhotoIds.update { it - photoId }
+            }
+            if (failed == 0) {
+                snackbarManager.showPluralMessage(
+                    R.plurals.status_photos_downloaded,
+                    newIds.size,
+                    UiMessageType.Success
+                )
+            } else {
+                snackbarManager.showPluralMessage(
+                    R.plurals.error_photos_download_failed,
+                    failed,
+                    UiMessageType.Error
+                )
+            }
         }
     }
 

@@ -14,6 +14,7 @@ import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.core.data.remote.PhotosService
+import retrofit2.HttpException
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
@@ -29,11 +30,15 @@ class MediaStoreRepository @Inject internal constructor(
 ) {
 
     suspend fun saveNetworkPhotoToStorage(networkPhoto: NetworkPhoto): LocalPhoto? {
-        val body = photosService.get().downloadPhoto(networkPhoto.id)
-            ?: run {
-                Log.d("Share NetworkPhoto", "Failed to download file")
-                return null
-            }
+        val body = try {
+            photosService.get().downloadPhoto(networkPhoto.id)
+        } catch (e: IOException) {
+            Log.e(TAG, "Failed to download photo ${networkPhoto.id}", e)
+            null
+        } catch (e: HttpException) {
+            Log.e(TAG, "Failed to download photo ${networkPhoto.id}", e)
+            null
+        } ?: return null
 
         // Create an entry in MediaStore
         val values = ContentValues().apply {
@@ -48,7 +53,7 @@ class MediaStoreRepository @Inject internal constructor(
 
         var uri: Uri? = null
 
-        runCatching {
+        try {
             with(context.contentResolver) {
                 val contentUri =
                     if (networkPhoto.isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -63,13 +68,13 @@ class MediaStoreRepository @Inject internal constructor(
 
                 } ?: throw IOException("Failed to create new MediaStore record.")
             }
-        }.getOrElse {
-            uri?.let { orphanUri ->
-                // Don't leave an orphan entry in the MediaStore
-                context.contentResolver.delete(orphanUri, null, null)
-            }
-
-            throw it
+        } catch (e: Exception) {
+            uri?.let { context.contentResolver.delete(it, null, null) }
+            if (e !is IOException) throw e
+            Log.e(TAG, "Failed to save photo ${networkPhoto.id}", e)
+            return null
+        } finally {
+            body.close()
         }
 
         // Parse the entry to a LocalPhoto
@@ -119,5 +124,9 @@ class MediaStoreRepository @Inject internal constructor(
             localPhotosDao.insertOrReplace(localPhoto)
 
         return localPhoto
+    }
+
+    private companion object {
+        const val TAG = "MediaStoreRepository"
     }
 }

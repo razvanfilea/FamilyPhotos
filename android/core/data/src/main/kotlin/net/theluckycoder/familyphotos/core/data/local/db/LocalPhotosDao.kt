@@ -67,6 +67,9 @@ internal interface LocalPhotosDao {
     @Query("SELECT * FROM local_photo WHERE local_photo.networkPhotoId = :networkPhotoId")
     suspend fun findByNetworkId(networkPhotoId: Long): LocalPhoto?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM local_photo WHERE networkPhotoId = :networkPhotoId)")
+    fun hasLocalCopy(networkPhotoId: Long): Flow<Boolean>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertOrReplace(photo: LocalPhoto)
 

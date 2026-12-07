@@ -365,6 +365,37 @@ private fun TopBar(
 }
 
 @Composable
+private fun DownloadButton(
+    photoId: Long,
+    mainViewModel: MainViewModel,
+    photoViewerViewModel: PhotoViewerViewModel,
+) {
+    val hasLocalCopy by remember(photoId) { photoViewerViewModel.hasLocalCopy(photoId) }
+        .collectAsState(false)
+    val downloadingPhotoIds by mainViewModel.downloadingPhotoIds.collectAsState()
+    val isDownloading = photoId in downloadingPhotoIds
+
+    IconButtonText(
+        onClick = { mainViewModel.downloadNetworkPhotos(longArrayOf(photoId)) },
+        text = stringResource(
+            if (hasLocalCopy) R.string.status_downloaded else R.string.action_download
+        ),
+        enabled = !hasLocalCopy && !isDownloading,
+    ) {
+        Icon(
+            painter = painterResource(
+                when {
+                    hasLocalCopy -> R.drawable.ic_download_done
+                    isDownloading -> R.drawable.ic_downloading
+                    else -> R.drawable.ic_cloud_download_outline
+                }
+            ),
+            contentDescription = null
+        )
+    }
+}
+
+@Composable
 private fun BottomBar(
     photo: Photo,
     mainViewModel: MainViewModel,
@@ -445,6 +476,8 @@ private fun BottomBar(
                 }
             }
         } else if (photo.isNetwork) { // Network or NetworkPhotoThumbnail
+            DownloadButton(photo.id, mainViewModel, photoViewerViewModel)
+
             IconButtonText(
                 onClick = { backStack.add(MovePhotosNav(longArrayOf(photo.id))) },
                 text = stringResource(R.string.action_move),

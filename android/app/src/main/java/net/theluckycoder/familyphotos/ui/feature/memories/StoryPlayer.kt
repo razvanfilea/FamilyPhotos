@@ -97,35 +97,29 @@ import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesExtractorsFactory
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesRenderersFactory
+import kotlin.time.Duration.Companion.milliseconds
 
 private const val PHOTO_DURATION_MS = 5_000
 private const val MAX_VIDEO_DURATION_MS = 15_000L
-
-/** How far a photo zooms in over its slide (the "Ken Burns" effect). */
 private const val KEN_BURNS_ZOOM = 0.08f
 
-/** Where a [StoryPlayer] is. The slide and the end are saved; holding and progress aren't. */
 @Stable
 class StoryPlayerState internal constructor(index: Int, finished: Boolean) {
 
     var index by mutableIntStateOf(index)
         private set
 
-    /** Past the last slide. Never for players that loop. */
     var finished by mutableStateOf(finished)
         private set
 
-    /** The current slide's progress, from 0 to 1: a new one for each slide and each restart of a slide. */
     var progress by mutableStateOf(Animatable(if (finished) 1f else 0f))
         private set
 
-    /** Pressed and held, which pauses and hides the chrome. */
     var holding by mutableStateOf(false)
         internal set
 
     internal var dragging by mutableStateOf(false)
 
-    /** Plays slide [index] from its beginning. */
     fun play(index: Int = this.index) {
         finished = false
         this.index = index
@@ -149,11 +143,6 @@ fun rememberStoryPlayerState(): StoryPlayerState =
     rememberSaveable(saver = StoryPlayerState.Saver) { StoryPlayerState(0, false) }
 
 /**
- * Plays [slides] one after another like a story: photos for a few seconds with a slow zoom,
- * videos muted for up to [MAX_VIDEO_DURATION_MS]. Tapping the left third goes back, the rest
- * forward; holding pauses; swiping down closes.
- *
- * @param loop starts over after the last slide instead of finishing
  * @param slideOverlay drawn above the slide, below the controls
  * @param overlay drawn above the controls, below [topBar]
  * @param topBar faded out while holding, like the bottom bar
@@ -187,7 +176,6 @@ fun StoryPlayer(
         when {
             state.index < slides.lastIndex -> state.play(state.index + 1)
             loop -> state.play(0)
-            // Tapping forward at the end closes the player
             state.finished -> onClose()
             else -> state.finish()
         }
@@ -220,7 +208,6 @@ fun StoryPlayer(
         }
     }
 
-    // Swipe down to close
     val density = LocalDensity.current
     val dismissThreshold = with(density) { 120.dp.toPx() }
     var dragOffset by remember { mutableFloatStateOf(0f) }
@@ -319,10 +306,6 @@ fun StoryPlayer(
     }
 }
 
-/**
- * The top of a [StoryPlayer]: [progress] (e.g. [StoryProgressBar]s) above [title] and a close button,
- * on a gradient so they show on any photo.
- */
 @Composable
 fun StoryTopBar(
     onClose: () -> Unit,
@@ -364,7 +347,6 @@ fun StoryTopBar(
     }
 }
 
-/** A thin bar filled to [fill] (0 to 1), read only when drawing. */
 @Composable
 fun StoryProgressBar(
     fill: () -> Float,
@@ -398,7 +380,6 @@ private fun StorySlide(
     onVideoFailed: () -> Unit,
     modifier: Modifier = Modifier,
 ) = Box(modifier.fillMaxSize()) {
-    // Blurred, dimmed copy behind photos that don't fill the screen (blur needs Android 12)
     CoilPhoto(
         photo = photo,
         preview = true,
@@ -407,6 +388,7 @@ private fun StorySlide(
             .fillMaxSize()
             .blur(32.dp)
             .graphicsLayer {
+                // Modifier.blur is a no-op below Android 12, so dim more there
                 alpha = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0.5f else 0.25f
             },
     )
@@ -443,7 +425,6 @@ private fun StorySlide(
                     translationX = direction * size.width * 0.02f * progress.value
                 }
         ) {
-            // Low-res preview first, usually already cached from the timeline
             CoilPhoto(photo = photo, preview = true, modifier = Modifier.fillMaxSize())
             AsyncImage(
                 model = request,
@@ -513,7 +494,6 @@ private fun StoryVideo(
                 if (playbackState == Player.STATE_ENDED) currentOnEnded()
             }
 
-            // Skip videos that can't be played rather than getting stuck on them
             override fun onPlayerError(error: PlaybackException) = currentOnFailed()
         }
         player.addListener(listener)
@@ -535,13 +515,12 @@ private fun StoryVideo(
                 val shown = duration.coerceAtMost(MAX_VIDEO_DURATION_MS)
                 val position = player.currentPosition
                 progress.snapTo((position.toFloat() / shown).coerceIn(0f, 1f))
-                // Long videos only get a slide's worth of time
                 if (position >= MAX_VIDEO_DURATION_MS) {
                     currentOnEnded()
                     return@LaunchedEffect
                 }
             }
-            delay(50)
+            delay(50.milliseconds)
         }
     }
 
@@ -579,7 +558,6 @@ private fun StoryBottomBar(
         .padding(horizontal = 16.dp, vertical = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    // Translucent, to stand out on any photo without hiding much of it
     OutlinedButton(
         onClick = onGoToPhoto,
         colors = ButtonDefaults.outlinedButtonColors(
@@ -600,7 +578,6 @@ private fun StoryBottomBar(
 
     Spacer(Modifier.weight(1f))
 
-    // Only network photos can be favorites
     if (photo.isNetwork) {
         val isFavorite by remember(photo.id) { photoViewerViewModel.isNetworkPhotoFavorite(photo.id) }
             .collectAsState(false)

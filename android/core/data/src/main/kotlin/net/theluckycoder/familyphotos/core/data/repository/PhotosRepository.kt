@@ -54,6 +54,8 @@ class PhotosRepository @Inject internal constructor(
     suspend fun getLocalPhotoFromNetwork(networkPhotoId: Long) =
         localPhotosDao.findByNetworkId(networkPhotoId)
 
+    fun hasLocalCopy(networkPhotoId: Long) = localPhotosDao.hasLocalCopy(networkPhotoId)
+
     /** The memories worth showing, re-computed at midnight: memories are relative to today. */
     fun getMemories(photoType: PhotoType): Flow<List<Memory>> =
         todayFlow().flatMapLatest { today ->

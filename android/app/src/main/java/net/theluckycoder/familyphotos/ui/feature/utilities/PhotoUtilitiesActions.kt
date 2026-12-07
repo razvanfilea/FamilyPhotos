@@ -87,6 +87,19 @@ fun RowScope.PhotoUtilitiesActions(
             }
         } else {
             IconButton(
+                onClick = {
+                    mainViewModel.downloadNetworkPhotos(selectedItems.toLongArray())
+                    selectedItems.clear()
+                }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_cloud_download_outline),
+                    contentDescription = stringResource(R.string.action_download),
+                    modifier = Modifier.size(iconSize),
+                )
+            }
+
+            IconButton(
                 onClick = { backStack.add(MovePhotosNav(selectedItems.toLongArray())) }
             ) {
                 Icon(

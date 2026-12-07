@@ -52,6 +52,9 @@ class PhotoViewerViewModel @Inject constructor(
     fun isNetworkPhotoFavorite(photoId: Long): Flow<Boolean> =
         photosRepository.isNetworkPhotoFavorite(photoId)
 
+    fun hasLocalCopy(networkPhotoId: Long): Flow<Boolean> =
+        photosRepository.hasLocalCopy(networkPhotoId)
+
     fun updateFavorite(photoId: Long, add: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             val photo = photosRepository.getNetworkPhoto(photoId) ?: return@launch

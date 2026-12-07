@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.annotation.FloatRange
-import androidx.core.content.FileProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -18,6 +17,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.core.data.di.IOCoroutineScope
 import net.theluckycoder.familyphotos.core.data.di.NetworkModule
+import net.theluckycoder.familyphotos.core.data.utils.fileProviderUri
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -25,7 +25,6 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Downloads the app's latest APK from the server and hands it to the system installer. */
 @Singleton
 class AppUpdateRepository @Inject internal constructor(
     @param:ApplicationContext
@@ -57,11 +56,8 @@ class AppUpdateRepository @Inject internal constructor(
     val downloadState: StateFlow<DownloadState> = _downloadState.asStateFlow()
 
     private val _installRequests = Channel<Intent>(Channel.CONFLATED)
-
-    /** Installer intents for downloaded updates, kept until collected. */
     val installRequests: Flow<Intent> = _installRequests.receiveAsFlow()
 
-    /** Downloads the latest announced version, then emits its installer intent. */
     fun downloadUpdate() {
         val current = _downloadState.value
         if (current is DownloadState.Downloading) return
@@ -88,11 +84,6 @@ class AppUpdateRepository @Inject internal constructor(
     private val apkFile: File
         get() = File(directory, APK_NAME)
 
-    /**
-     * Returns an APK of at least [versionCode], downloading it unless a previous download is still
-     * valid (e.g. the user backed out of the installer). [onProgress] gets 0..1, or null while the
-     * size is unknown. Null if the download failed or the file isn't an update of this app.
-     */
     private suspend fun downloadApk(versionCode: Int, onProgress: (Float?) -> Unit): File? =
         withContext(Dispatchers.IO) {
             if (isValidUpdate(apkFile, versionCode)) return@withContext apkFile
@@ -156,9 +147,8 @@ class AppUpdateRepository @Inject internal constructor(
             }
         }
 
-    /** The system installer for [apk]. Asks for "Install unknown apps" the first time. */
     private fun installIntent(apk: File): Intent {
-        val uri = FileProvider.getUriForFile(context, "${context.packageName}.updates", apk)
+        val uri = context.fileProviderUri(apk)
         return Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)

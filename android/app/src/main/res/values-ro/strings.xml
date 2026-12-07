@@ -37,6 +37,7 @@
     <string name="action_upload">Încarcă</string>
     <string name="action_upload_photos">Încarcă pozele</string>
     <string name="action_move">Mută</string>
+    <string name="action_download">Descarcă</string>
     <string name="action_change_date">Schimbă data</string>
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Schimbă locația</string>
@@ -187,6 +188,7 @@
     <string name="status_upload_queued_partial">Încărcare programată, dar unele elemente partajate nu au putut fi adăugate</string>
     <string name="status_preparing_shared_items">Se pregătesc elementele partajate…</string>
     <string name="status_saved">Salvată</string>
+    <string name="status_downloaded">Descărcată</string>
     <string name="status_member_added">Membru adăugat</string>
     <string name="status_permissions_updated">Permisiuni actualizate</string>
     <string name="status_member_removed">Membru eliminat</string>
@@ -196,6 +198,11 @@
         <item quantity="one">%d poză mutată în coșul de gunoi</item>
         <item quantity="few">%d poze mutate în coșul de gunoi</item>
         <item quantity="other">%d de poze mutate în coșul de gunoi</item>
+    </plurals>
+    <plurals name="status_photos_downloaded">
+        <item quantity="one">%d poză descărcată</item>
+        <item quantity="few">%d poze descărcate</item>
+        <item quantity="other">%d de poze descărcate</item>
     </plurals>
     <plurals name="status_photos_deleted">
         <item quantity="one">%d poză ștearsă permanent</item>
@@ -221,6 +228,11 @@
     <string name="error_date_change_failed">Nu s-a putut schimba data</string>
     <string name="error_date_change_not_allowed">Nu poți schimba data acestei poze</string>
     <string name="error_trash_failed">Nu s-au putut muta pozele în coșul de gunoi</string>
+    <plurals name="error_photos_download_failed">
+        <item quantity="one">Nu s-a putut descărca %d poză</item>
+        <item quantity="few">Nu s-au putut descărca %d poze</item>
+        <item quantity="other">Nu s-au putut descărca %d de poze</item>
+    </plurals>
     <string name="error_delete_failed">Nu s-au putut șterge pozele</string>
     <string name="error_restore_failed">Nu s-au putut restaura pozele</string>
     <string name="error_member_add_failed">Nu s-a putut adăuga membrul</string>

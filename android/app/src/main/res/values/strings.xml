@@ -40,6 +40,7 @@
     <string name="action_upload">Upload</string>
     <string name="action_upload_photos">Upload Photos</string>
     <string name="action_move">Move</string>
+    <string name="action_download">Download</string>
     <string name="action_change_date">Change date</string>
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Move Photos</string>
@@ -187,6 +188,7 @@
     <string name="status_upload_queued_partial">Upload queued, but some shared items couldn\'t be added</string>
     <string name="status_preparing_shared_items">Preparing shared items…</string>
     <string name="status_saved">Saved</string>
+    <string name="status_downloaded">Downloaded</string>
     <string name="status_member_added">Member added</string>
     <string name="status_permissions_updated">Permissions updated</string>
     <string name="status_member_removed">Member removed</string>
@@ -195,6 +197,10 @@
     <plurals name="status_photos_trashed">
         <item quantity="one">%d photo moved to trash</item>
         <item quantity="other">%d photos moved to trash</item>
+    </plurals>
+    <plurals name="status_photos_downloaded">
+        <item quantity="one">%d photo downloaded</item>
+        <item quantity="other">%d photos downloaded</item>
     </plurals>
     <plurals name="status_photos_deleted">
         <item quantity="one">%d photo deleted permanently</item>
@@ -215,6 +221,10 @@
     <string name="error_shared_items_failed">Couldn\'t add the shared items</string>
     <string name="error_shared_items_partial">Some shared items couldn\'t be added</string>
     <string name="error_trash_failed">Failed to move photos to trash</string>
+    <plurals name="error_photos_download_failed">
+        <item quantity="one">Failed to download %d photo</item>
+        <item quantity="other">Failed to download %d photos</item>
+    </plurals>
     <string name="error_date_change_failed">Failed to change the date</string>
     <string name="error_date_change_not_allowed">You can\'t change the date of this photo</string>
     <string name="error_delete_failed">Failed to delete photos</string>
