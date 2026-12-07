@@ -1,8 +1,13 @@
 package net.theluckycoder.familyphotos.ui.feature.search
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -111,10 +116,13 @@ fun SearchScreen(
             )
         },
         bottomBar = {
-            Box(
-                Modifier
+            AnimatedVisibility(
+                visible = selectedPhotoIds.isEmpty(),
+                modifier = Modifier
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp)
+                    .padding(bottom = 16.dp),
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
             ) {
                 TextField(
                     state = textState,
@@ -215,10 +223,7 @@ fun SearchScreen(
 
     PhotosSelectionBar(
         selectedPhotoIds = selectedPhotoIds,
-        modifier = Modifier
-            .align(Alignment.TopCenter)
-            .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-            .padding(top = 8.dp)
+        modifier = Modifier.align(Alignment.BottomCenter)
     ) {
         PhotoUtilitiesActions(
             isLocalPhoto = false,

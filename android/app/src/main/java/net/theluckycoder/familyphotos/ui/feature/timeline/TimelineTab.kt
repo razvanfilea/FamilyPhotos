@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -142,10 +141,7 @@ fun TimelineTab(
 
         PhotosSelectionBar(
             selectedPhotoIds = selectedPhotoIds,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .padding(top = 8.dp)
+            modifier = Modifier.align(Alignment.BottomCenter)
         ) {
             PhotoUtilitiesActions(
                 isLocalPhoto = false,

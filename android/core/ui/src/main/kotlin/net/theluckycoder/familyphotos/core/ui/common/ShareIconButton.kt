@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -83,13 +82,7 @@ fun SharePhotoIconButton(
             R.drawable.ic_action_share
     )
 
-    val resolvedTint = if (tint != Color.Unspecified) {
-        tint
-    } else if (subtitle) {
-        LocalContentColor.current
-    } else {
-        MaterialTheme.colorScheme.onTertiaryContainer
-    }
+    val resolvedTint = if (tint != Color.Unspecified) tint else LocalContentColor.current
 
     val iconModifier = Modifier.size(iconSize)
 

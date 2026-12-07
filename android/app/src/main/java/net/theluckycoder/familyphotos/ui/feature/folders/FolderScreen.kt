@@ -1,5 +1,10 @@
 package net.theluckycoder.familyphotos.ui.feature.folders
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -82,7 +86,11 @@ fun FolderScreen(
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         floatingActionButton = {
-            if (source is FolderNav.Source.Network) {
+            AnimatedVisibility(
+                visible = source is FolderNav.Source.Network && selectedPhotoIds.isEmpty(),
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
+            ) {
                 UploadButton(
                     onClick = { showLocalPhotoPicker = true },
                     modifier = Modifier.onSizeChanged {
@@ -181,10 +189,7 @@ fun FolderScreen(
 
             PhotosSelectionBar(
                 selectedPhotoIds = selectedPhotoIds,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                    .padding(top = 8.dp)
+                modifier = Modifier.align(Alignment.BottomCenter)
             ) {
                 PhotoUtilitiesActions(
                     isLocalPhoto = source is FolderNav.Source.Local,
