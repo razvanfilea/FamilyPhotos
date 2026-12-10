@@ -25,7 +25,6 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,7 +73,6 @@ import kotlin.time.Duration.Companion.milliseconds
 private val PORTRAIT_ZOOM_LEVELS = intArrayOf(3, 4, 5, 7)
 private val LANDSCAPE_ZOOM_LEVELS = intArrayOf(5, 8, 10, 13)
 private val MAX_ZOOM_LEVEL_INDEX = PORTRAIT_ZOOM_LEVELS.size - 1
-private val PHOTOS_CACHE_WINDOW = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 0.5f)
 
 @Composable
 private fun getZoomColumnCount(zoomIndex: Int): Int {
@@ -156,9 +154,6 @@ fun <T : Photo> PhotosList(
             .testTag("photos_list"),
         columns = GridCells.Fixed(columnCount),
         contentPadding = contentPadding,
-        cacheWindow = remember(columnCount) {
-            object : LazyLayoutCacheWindow by PHOTOS_CACHE_WINDOW {}
-        },
     ) {
         items(count = layout.totalItemCount, key = { gridIndex ->
             if (gridIndex == 0) "top_header"
