@@ -1,5 +1,6 @@
 package net.theluckycoder.familyphotos.ui.feature.timeline
 
+import android.content.pm.PackageInstaller
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -133,8 +134,8 @@ fun TimelineTab(
                 }
 
                 if (isUpdateAvailable) {
-                    val updateDownload by timelineViewModel.updateDownload.collectAsState()
-                    UpdateAvailableCard(updateDownload, onClick = timelineViewModel::downloadUpdate)
+                    val updateState by timelineViewModel.updateState.collectAsState()
+                    UpdateAvailableCard(updateState, onClick = timelineViewModel::downloadUpdate)
                 }
             },
         )
@@ -268,7 +269,7 @@ private fun MemoriesList(
 
 @Composable
 private fun UpdateAvailableCard(
-    download: AppUpdateRepository.DownloadState,
+    state: AppUpdateRepository.UpdateState,
     onClick: () -> Unit,
 ) = Card(
     modifier = Modifier
@@ -295,16 +296,16 @@ private fun UpdateAvailableCard(
                 fontWeight = FontWeight.SemiBold,
             )
 
-            when (download) {
-                is AppUpdateRepository.DownloadState.Downloading -> {
+            val progressModifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+            when (state) {
+                is AppUpdateRepository.UpdateState.Downloading -> {
                     Text(
                         stringResource(R.string.update_downloading),
                         style = MaterialTheme.typography.bodyMedium
                     )
-                    val progressModifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                    val progress = download.progress
+                    val progress = state.progress
                     if (progress != null) {
                         LinearProgressIndicator(
                             progress = { progress },
@@ -315,13 +316,37 @@ private fun UpdateAvailableCard(
                     }
                 }
 
-                AppUpdateRepository.DownloadState.Failed ->
+                AppUpdateRepository.UpdateState.Installing -> {
+                    Text(
+                        stringResource(R.string.update_installing),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    LinearProgressIndicator(modifier = progressModifier)
+                }
+
+                AppUpdateRepository.UpdateState.DownloadFailed ->
                     Text(
                         stringResource(R.string.update_download_failed),
                         style = MaterialTheme.typography.bodyMedium
                     )
 
-                AppUpdateRepository.DownloadState.Idle ->
+                AppUpdateRepository.UpdateState.WrongSignature ->
+                    Text(
+                        stringResource(R.string.update_wrong_signature),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+
+                is AppUpdateRepository.UpdateState.InstallFailed -> {
+                    Text(
+                        stringResource(installFailedMessage(state.status)),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    state.message?.let { message ->
+                        Text(message, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                AppUpdateRepository.UpdateState.Idle ->
                     Text(
                         stringResource(R.string.update_tap_to_install),
                         style = MaterialTheme.typography.bodyMedium
@@ -329,6 +354,14 @@ private fun UpdateAvailableCard(
             }
         }
     }
+}
+
+private fun installFailedMessage(status: Int): Int = when (status) {
+    PackageInstaller.STATUS_FAILURE_STORAGE -> R.string.update_install_failed_storage
+    PackageInstaller.STATUS_FAILURE_CONFLICT,
+    PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> R.string.update_install_failed_incompatible
+    PackageInstaller.STATUS_FAILURE_BLOCKED -> R.string.update_install_failed_blocked
+    else -> R.string.update_install_failed
 }
 
 @Composable

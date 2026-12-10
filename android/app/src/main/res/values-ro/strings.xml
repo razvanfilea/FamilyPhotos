@@ -338,6 +338,12 @@
     <string name="update_downloading">Se descarcă actualizarea…</string>
     <string name="update_download_failed">Descărcarea a eșuat, atinge pentru a reîncerca</string>
     <string name="update_no_installer">Programul de instalare nu a putut fi deschis</string>
+    <string name="update_installing">Se instalează actualizarea…</string>
+    <string name="update_wrong_signature">Actualizarea nu este semnată cu cheia aplicației, așa că nu poate fi instalată</string>
+    <string name="update_install_failed">Actualizarea nu a putut fi instalată, atinge pentru a reîncerca</string>
+    <string name="update_install_failed_storage">Nu este destul spațiu liber pentru actualizare, atinge pentru a reîncerca</string>
+    <string name="update_install_failed_incompatible">Actualizarea nu este compatibilă cu aplicația instalată</string>
+    <string name="update_install_failed_blocked">Instalarea a fost blocată, atinge pentru a reîncerca</string>
 
     <string name="search_hint">Caută dosare, date și nume de fișiere</string>
     <string name="search_filter_videos">Videoclipuri</string>

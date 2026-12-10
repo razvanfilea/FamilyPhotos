@@ -54,7 +54,7 @@ class TimelineViewModel @Inject constructor(
     val isUpdateAvailable: StateFlow<Boolean> = appUpdateRepository.latestVersion
         .map { latest -> latest != null && latest > BuildConfig.VERSION_CODE }
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-    val updateDownload = appUpdateRepository.downloadState
+    val updateState = appUpdateRepository.updateState
     val installUpdate = appUpdateRepository.installRequests
 
     fun downloadUpdate() = appUpdateRepository.downloadUpdate()

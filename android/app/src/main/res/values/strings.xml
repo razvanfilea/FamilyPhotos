@@ -319,6 +319,12 @@
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_download_failed">Download failed, tap to retry</string>
     <string name="update_no_installer">Couldn\'t open the installer</string>
+    <string name="update_installing">Installing the update…</string>
+    <string name="update_wrong_signature">This update isn\'t signed with the app\'s key, so it can\'t be installed</string>
+    <string name="update_install_failed">The update couldn\'t be installed, tap to retry</string>
+    <string name="update_install_failed_storage">Not enough free storage to install the update, tap to retry</string>
+    <string name="update_install_failed_incompatible">The update is incompatible with the installed app</string>
+    <string name="update_install_failed_blocked">The installation was blocked, tap to retry</string>
 
     <string name="search_hint">Search folders, dates and file names</string>
     <string name="search_filter_videos">Videos</string>
