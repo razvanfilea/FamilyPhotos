@@ -266,7 +266,7 @@ abstract class MemoriesWidget(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Image(
-                provider = ImageProvider(R.drawable.ic_large_photos),
+                provider = ImageProvider(R.drawable.ic_notification),
                 contentDescription = null,
                 modifier = GlanceModifier.size(32.dp),
                 colorFilter = ColorFilter.tint(GlanceTheme.colors.primary),

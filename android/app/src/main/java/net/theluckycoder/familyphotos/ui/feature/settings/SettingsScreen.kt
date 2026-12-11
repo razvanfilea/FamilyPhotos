@@ -166,7 +166,7 @@ private fun NotifyMemoriesItem(viewModel: SettingsViewModel) {
 
     ListItem(
         leadingContent = {
-            Icon(painterResource(R.drawable.ic_large_photos), contentDescription = null)
+            Icon(painterResource(R.drawable.ic_notification), contentDescription = null)
         },
         supportingContent = { Text(stringResource(R.string.settings_notify_memories_summary)) },
         trailingContent = {

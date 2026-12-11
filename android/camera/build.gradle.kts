@@ -17,6 +17,8 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:ui"))
+
     implementation(libs.androidx.core)
 
     // Compose

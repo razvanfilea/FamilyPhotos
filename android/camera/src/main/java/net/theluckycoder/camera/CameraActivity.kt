@@ -5,7 +5,6 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.OrientationEventListener
@@ -22,8 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import coil3.ImageLoader
+import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
 
 class CameraActivity : ComponentActivity() {
 
@@ -98,7 +96,7 @@ class CameraActivity : ComponentActivity() {
             CompositionLocalProvider(
                 LocalDeviceRotation provides deviceRotation,
             ) {
-                CameraAppTheme {
+                AppTheme {
                     CompositionLocalProvider(
                         LocalImageLoader provides imageLoader
                     ) {
@@ -130,17 +128,6 @@ class CameraActivity : ComponentActivity() {
         hasCameraPermission = ContextCompat.checkSelfPermission(
             this, Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
-    }
-
-    @Composable
-    private fun CameraAppTheme(content: @Composable () -> Unit) {
-        val colors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            dynamicDarkColorScheme(LocalContext.current)
-        } else {
-            darkColorScheme()
-        }
-
-        MaterialTheme(colorScheme = colors, content = content)
     }
 }
 

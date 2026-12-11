@@ -11,7 +11,7 @@
         android:layout_height="40dp"
         android:layout_gravity="center"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_large_photos"
+        android:src="@drawable/ic_notification"
         android:tint="#CCFFFFFF"
         tools:ignore="UseAppTint" />
 

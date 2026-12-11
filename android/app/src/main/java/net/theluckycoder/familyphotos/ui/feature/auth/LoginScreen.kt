@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.widthIn
@@ -276,15 +277,21 @@ private fun LoginBrand(
     modifier = modifier,
     horizontalAlignment = Alignment.Start
 ) {
-    Icon(
-        painter = painterResource(R.mipmap.ic_launcher_foreground),
-        contentDescription = null,
-        tint = Color.Unspecified,
+    // Like a launcher, show only the middle 72dp of the 108dp adaptive icon
+    Box(
         modifier = Modifier
             .size(72.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(colorResource(R.color.ic_launcher_background))
-    )
+            .background(colorResource(R.color.ic_launcher_background)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_launcher_foreground),
+            contentDescription = null,
+            tint = Color.Unspecified,
+            modifier = Modifier.requiredSize(108.dp)
+        )
+    }
 
     Spacer(Modifier.height(16.dp))
 
