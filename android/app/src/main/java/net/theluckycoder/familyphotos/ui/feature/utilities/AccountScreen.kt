@@ -63,6 +63,7 @@ import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsD
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.utilities.CachedStorageStatistics
 import net.theluckycoder.familyphotos.core.ui.common.UserAvatar
+import net.theluckycoder.familyphotos.core.ui.theme.FavoriteColor
 import net.theluckycoder.familyphotos.ui.navigation.AccountNav
 import net.theluckycoder.familyphotos.ui.navigation.DuplicatesNav
 import net.theluckycoder.familyphotos.ui.navigation.FolderNav
@@ -121,9 +122,9 @@ fun AccountScreen(
 
             Spacer(Modifier.height(8.dp))
             AccountAction(
-                iconId = R.drawable.ic_star_outline,
+                iconId = R.drawable.ic_heart_outline,
                 text = stringResource(R.string.title_favorites),
-                iconTint = Color(0xFFFFB300), // Amber
+                iconTint = FavoriteColor,
                 onClick = { backStack.add(FolderNav(FolderNav.Source.Favorites)) },
             )
             AccountAction(

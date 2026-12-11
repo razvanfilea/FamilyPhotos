@@ -21,6 +21,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.BottomAppBarDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,6 +74,7 @@ import net.theluckycoder.familyphotos.core.ui.image.thumbHashPainter
 import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
+import net.theluckycoder.familyphotos.core.ui.theme.FavoriteColor
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.VideoPlayer
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
@@ -353,9 +355,13 @@ private fun TopBar(
                     )
                 }) {
                     val icon =
-                        if (isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star_outline
+                        if (isFavorite) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline
 
-                    Icon(painterResource(icon), null)
+                    Icon(
+                        painterResource(icon),
+                        null,
+                        tint = if (isFavorite) FavoriteColor else LocalContentColor.current
+                    )
                 }
 
                 Spacer(Modifier.width(12.dp))

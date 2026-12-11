@@ -370,7 +370,7 @@ private fun FolderTopAppBar(
 
     val badgeData: Pair<String, Int>? = remember(source, folderType, sharedWithCount) {
         when {
-            source is FolderNav.Source.Favorites -> Pair(favoritesLabel, R.drawable.ic_star_filled)
+            source is FolderNav.Source.Favorites -> Pair(favoritesLabel, R.drawable.ic_heart_filled)
             source is FolderNav.Source.Local -> Pair(
                 localDeviceLabel,
                 R.drawable.tab_device_outline

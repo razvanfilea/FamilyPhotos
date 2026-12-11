@@ -40,3 +40,6 @@ internal val md_theme_dark_surfaceContainerHigh = Color(0xFF272B26)
 internal val md_theme_dark_surfaceContainerHighest = Color(0xFF313630)
 internal val md_theme_dark_surfaceContainerLow = Color(0xFF181D18)
 internal val md_theme_dark_surfaceContainerLowest = Color(0xFF0B0F0B)
+
+// The app icon's persimmon heart: a photo that is in the favorites
+val FavoriteColor = Color(0xFFE8743B)

@@ -270,7 +270,7 @@ private fun FiltersRow(
         label = { Text(stringResource(R.string.title_favorites)) },
         leadingIcon = {
             Icon(
-                painterResource(if (favoritesOnly) R.drawable.ic_star_filled else R.drawable.ic_star_outline),
+                painterResource(if (favoritesOnly) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline),
                 contentDescription = null,
                 modifier = Modifier.size(FilterChipDefaults.IconSize),
             )

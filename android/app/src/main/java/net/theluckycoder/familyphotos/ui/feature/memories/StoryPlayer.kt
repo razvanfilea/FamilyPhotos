@@ -93,6 +93,7 @@ import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
 import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
 import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
+import net.theluckycoder.familyphotos.core.ui.theme.FavoriteColor
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.PhotoViewerViewModel
 import net.theluckycoder.familyphotos.ui.feature.viewer.player.NoSubtitlesExtractorsFactory
@@ -584,9 +585,9 @@ private fun StoryBottomBar(
 
         IconButton(onClick = { photoViewerViewModel.updateFavorite(photo.id, !isFavorite) }) {
             Icon(
-                painterResource(if (isFavorite) R.drawable.ic_star_filled else R.drawable.ic_star_outline),
+                painterResource(if (isFavorite) R.drawable.ic_heart_filled else R.drawable.ic_heart_outline),
                 contentDescription = stringResource(R.string.title_favorites),
-                tint = Color.White,
+                tint = if (isFavorite) FavoriteColor else Color.White,
             )
         }
 
