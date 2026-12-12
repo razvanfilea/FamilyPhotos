@@ -226,8 +226,12 @@ fun FolderScreen(
                     folder = currentFolder,
                     folderShares = folderShares,
                     currentUser = currentUser,
-                    onAddMember = { user ->
-                        folderScreenViewModel.addMemberToFolder(currentFolder.id, user.userId)
+                    onAddMember = { user, expiresAt ->
+                        folderScreenViewModel.addMemberToFolder(
+                            currentFolder.id,
+                            user.userId,
+                            expiresAt
+                        )
                     },
                     onCreateLink = { canUpload, expiresAt ->
                         folderScreenViewModel.createLink(currentFolder.id, canUpload, expiresAt)

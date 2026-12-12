@@ -151,9 +151,13 @@ class FolderScreenViewModel @Inject constructor(
             }
             .flowOn(Dispatchers.IO)
 
-    fun addMemberToFolder(folderId: Long, userId: String) {
+    fun addMemberToFolder(folderId: Long, userId: String, expiresAt: Long?) {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = sharingRepository.createUserShare(folderId = folderId, granteeId = userId)
+            val result = sharingRepository.createUserShare(
+                folderId = folderId,
+                granteeId = userId,
+                expiresAt = expiresAt,
+            )
             if (result != null) {
                 _sharingRefreshTrigger.update { it + 1 }
                 snackbarManager.showMessage(R.string.status_member_added, UiMessageType.Success)

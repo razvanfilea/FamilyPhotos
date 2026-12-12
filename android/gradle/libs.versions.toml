@@ -104,6 +104,7 @@ retrofit = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit
 retrofitSerializer = { module = "com.squareup.retrofit2:converter-kotlinx-serialization", version.ref = "retrofit" }
 okhttp_logging = { module = "com.squareup.okhttp3:logging-interceptor", version.ref = "okhttp" }
 okhttp_brotli = { module = "com.squareup.okhttp3:okhttp-brotli", version.ref = "okhttp" }
+qrcodegen = { module = "io.nayuki:qrcodegen", version = "1.8.0" }
 telephoto = { module = "me.saket.telephoto:zoomable-image-coil3", version = "0.19.0" }
 
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junit" }

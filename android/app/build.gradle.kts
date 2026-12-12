@@ -154,4 +154,5 @@ dependencies {
 
     // Other
     implementation(libs.telephoto)
+    implementation(libs.qrcodegen)
 }

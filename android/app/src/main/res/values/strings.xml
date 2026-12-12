@@ -183,14 +183,14 @@
     <string name="sharing_links_desc">Anyone with a link can see and download this folder\'s photos, without an account.</string>
     <string name="sharing_add_member">Add member</string>
     <string name="sharing_create_link">Create link</string>
-    <string name="sharing_link_anyone_can">Anyone with the link can</string>
-    <string name="sharing_link_view">View</string>
-    <string name="sharing_link_view_upload">View and add photos</string>
+    <string name="sharing_link_allow_upload">Allow uploads</string>
+    <string name="sharing_link_allow_upload_desc">Anyone with the link can add photos</string>
     <string name="sharing_link_expires">Expires</string>
     <string name="sharing_link_no_expiry">No expiry</string>
     <string name="sharing_link_can_view">Can view</string>
     <string name="sharing_link_can_view_upload">Can view and add photos</string>
     <string name="sharing_link_expires_on">Expires on %s</string>
+    <string name="sharing_link_qr_code">QR code</string>
     <string name="sharing_link_expired">Expired</string>
     <string name="sharing_link_delete_confirm">Anyone with this link will lose access to the folder. This can\'t be undone.</string>
     <plurals name="sharing_link_expiry_days">

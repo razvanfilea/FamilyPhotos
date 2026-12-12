@@ -183,14 +183,14 @@
     <string name="sharing_links_desc">Oricine are un link poate vedea și descărca pozele din acest folder, fără cont.</string>
     <string name="sharing_add_member">Adaugă membri</string>
     <string name="sharing_create_link">Creează link</string>
-    <string name="sharing_link_anyone_can">Oricine are linkul poate</string>
-    <string name="sharing_link_view">Vedea</string>
-    <string name="sharing_link_view_upload">Vedea și adăuga poze</string>
+    <string name="sharing_link_allow_upload">Permite încărcarea</string>
+    <string name="sharing_link_allow_upload_desc">Oricine are linkul poate adăuga poze</string>
     <string name="sharing_link_expires">Expiră</string>
     <string name="sharing_link_no_expiry">Nu expiră</string>
     <string name="sharing_link_can_view">Poate vedea</string>
     <string name="sharing_link_can_view_upload">Poate vedea și adăuga poze</string>
     <string name="sharing_link_expires_on">Expiră pe %s</string>
+    <string name="sharing_link_qr_code">Cod QR</string>
     <string name="sharing_link_expired">Expirat</string>
     <string name="sharing_link_delete_confirm">Oricine are acest link va pierde accesul la folder. Acțiunea nu poate fi anulată.</string>
     <plurals name="sharing_link_expiry_days">
