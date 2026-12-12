@@ -5,6 +5,7 @@
     <string name="confirm_permanent_delete_detail">Aceste poze vor fi șterse permanent și nu pot fi recuperate.</string>
     <string name="action_delete">Șterge</string>
     <string name="action_cancel">Anulează</string>
+    <string name="action_add">Adaugă</string>
     <string name="cd_select_all">Selectează tot</string>
     <string name="cd_scroll_timeline">Derulează cronologia</string>
     <string name="photo_type_all">Toate</string>

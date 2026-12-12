@@ -18,7 +18,7 @@ androidx_work = "2.12.0"
 androidx_nav3 = "1.2.2"
 androidx_baselineprofile = "1.5.0"
 androidx_glance = "1.2.0"
-coil = "3.6.3"
+coil = "3.7.0"
 dagger = "2.61"
 hilt = "1.4.0"
 retrofit = "3.0.0"
@@ -54,7 +54,7 @@ androidx_dataStore = { module = "androidx.datastore:datastore-preferences", vers
 androidx_exif = { module = "androidx.exifinterface:exifinterface", version = "1.4.2" }
 androidx_work = { module = "androidx.work:work-runtime-ktx", version.ref = "androidx_work" }
 androidx_glance = { module = "androidx.glance:glance-appwidget", version.ref = "androidx_glance" }
-androidx_window = { module = "androidx.window:window", version = "1.5.0" }
+androidx_window = { module = "androidx.window:window", version = "1.5.1" }
 
 compose_bom = { group = "androidx.compose", name = "compose-bom", version.ref = "compose_bom" }
 compose_foundation = { group = "androidx.compose.foundation", name = "foundation" }

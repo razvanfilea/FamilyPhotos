@@ -3,10 +3,6 @@ package net.theluckycoder.familyphotos.core.data.domain
 import net.theluckycoder.familyphotos.core.data.model.sharing.PhotosAddedBy
 import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderChange
 
-/**
- * [present] is false for removals (null `data`) and for trashed photos. There is no uploader: the
- * server stores a photo uploaded into a folder under the folder owner's user id.
- */
 internal class PhotoEvent(val photoId: Long, val present: Boolean, val folderId: Long? = null)
 
 internal class FolderSyncDelta(
@@ -34,7 +30,6 @@ internal object SharedFolderChangeDetector {
         if (isFirstSync) return emptyList()
 
         return folders.mapNotNull { folder ->
-            // Own and public folders carry no photo data; own folders are handled by [detectInOwnFolders]
             val ownerId = folder.ownerId
             if (ownerId == null || ownerId == currentUserId) return@mapNotNull null
 
@@ -80,6 +75,5 @@ internal object SharedFolderChangeDetector {
             }
 
     private fun countNew(events: List<PhotoEvent>, alreadyKnown: Set<Long>): Int =
-        // Only a photo's last event tells where it ended up: added and removed in one batch is gone
         events.associateBy { it.photoId }.values.count { it.present && it.photoId !in alreadyKnown }
 }

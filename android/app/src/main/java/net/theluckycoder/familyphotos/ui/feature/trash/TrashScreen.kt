@@ -16,6 +16,8 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +102,13 @@ fun TrashScreen() = Scaffold { paddingValues ->
                         backStack.removeLastOrNull()
                     },
                     subtitle = trashedPhotos?.size.takeIf { it != 0 }?.toString(),
+                    actions = {
+                        if (!trashedPhotos.isNullOrEmpty()) {
+                            TrashOverflowMenu(
+                                onEmptyTrash = { showDeleteDialogForPhotos = trashedPhotos },
+                            )
+                        }
+                    },
                 )
             }
 
@@ -225,6 +234,45 @@ fun TrashScreen() = Scaffold { paddingValues ->
                 trashViewModel.deleteNetworkPhotos(list.map { it.id }.toLongArray())
             },
             onPhotosDeleted = { selectedPhotoIds.clear() }
+        )
+    }
+}
+
+@Composable
+private fun TrashOverflowMenu(
+    onEmptyTrash: () -> Unit,
+) = Box {
+    var expanded by remember { mutableStateOf(false) }
+
+    IconButton(onClick = { expanded = true }) {
+        Icon(
+            painter = painterResource(R.drawable.ic_more_options_vertical),
+            contentDescription = stringResource(R.string.action_more_options),
+        )
+    }
+
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { expanded = false }
+    ) {
+        DropdownMenuItem(
+            text = {
+                Text(
+                    stringResource(R.string.action_empty_trash),
+                    color = MaterialTheme.colorScheme.error
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painterResource(R.drawable.ic_delete_forever),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            onClick = {
+                expanded = false
+                onEmptyTrash()
+            }
         )
     }
 }

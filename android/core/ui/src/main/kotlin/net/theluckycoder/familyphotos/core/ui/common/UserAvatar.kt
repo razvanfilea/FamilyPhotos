@@ -22,6 +22,17 @@ fun UserAvatar(
     user: UserDto,
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
+) = UserAvatar(
+    name = user.displayName.ifBlank { user.userId },
+    modifier = modifier,
+    size = size,
+)
+
+@Composable
+fun UserAvatar(
+    name: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 32.dp,
 ) = Box(
     modifier = modifier
         .size(size)
@@ -31,7 +42,7 @@ fun UserAvatar(
     contentAlignment = Alignment.Center,
 ) {
     Text(
-        text = user.displayName.ifBlank { user.userId }.take(1).uppercase(),
+        text = name.take(1).uppercase(),
         color = MaterialTheme.colorScheme.onPrimaryContainer,
         fontSize = with(LocalDensity.current) { (size * 0.45f).toSp() },
         fontWeight = FontWeight.Medium,

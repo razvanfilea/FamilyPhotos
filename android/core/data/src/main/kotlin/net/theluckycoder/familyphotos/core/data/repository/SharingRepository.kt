@@ -4,7 +4,8 @@ import android.util.Log
 import dagger.Lazy
 import dagger.Reusable
 import net.theluckycoder.familyphotos.core.data.local.datastore.SharedActivityStore
-import net.theluckycoder.familyphotos.core.data.model.network.CreateShareRequest
+import net.theluckycoder.familyphotos.core.data.model.network.CreateLinkShareRequest
+import net.theluckycoder.familyphotos.core.data.model.network.CreateUserShareRequest
 import net.theluckycoder.familyphotos.core.data.model.network.SharedNetworkFolderDto
 import net.theluckycoder.familyphotos.core.data.model.network.UpdateShareRequest
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
@@ -54,7 +55,6 @@ class SharingRepository @Inject internal constructor(
                     sharedId = it.id,
                     token = it.token ?: return@mapNotNull null,
                     canUpload = it.canUpload,
-                    canDelete = it.canDelete,
                     expiresAt = it.expiresAt
                 )
             },
@@ -62,15 +62,15 @@ class SharingRepository @Inject internal constructor(
         )
     }
 
-    suspend fun createShare(
+    suspend fun createUserShare(
         folderId: Long,
         granteeId: String,
         canUpload: Boolean = false,
         canDelete: Boolean = false,
         expiresAt: Long? = null,
     ): SharedNetworkFolderDto? {
-        val response = sharingService.get().createShare(
-            CreateShareRequest(
+        val response = sharingService.get().createUserShare(
+            CreateUserShareRequest(
                 folderId = folderId,
                 granteeId = granteeId,
                 canUpload = canUpload,
@@ -79,7 +79,26 @@ class SharingRepository @Inject internal constructor(
             )
         )
         if (!response.isSuccessful) {
-            Log.e(TAG, "Failed to create share: ${response.errorBody()?.string()}")
+            Log.e(TAG, "Failed to create user share: ${response.errorBody()?.string()}")
+            return null
+        }
+        return response.body()
+    }
+
+    suspend fun createLinkShare(
+        folderId: Long,
+        canUpload: Boolean = false,
+        expiresAt: Long?,
+    ): SharedNetworkFolderDto? {
+        val response = sharingService.get().createLinkShare(
+            CreateLinkShareRequest(
+                folderId = folderId,
+                canUpload = canUpload,
+                expiresAt = expiresAt,
+            )
+        )
+        if (!response.isSuccessful) {
+            Log.e(TAG, "Failed to create link share: ${response.errorBody()?.string()}")
             return null
         }
         return response.body()
@@ -89,7 +108,6 @@ class SharingRepository @Inject internal constructor(
         shareId: Long,
         canUpload: Boolean,
         canDelete: Boolean,
-        expiresAt: Long? = null, // TODO Maybe add in the future
     ): SharedNetworkFolderDto? {
         val response = sharingService.get().updateShare(
             shareId,
@@ -128,6 +146,7 @@ class SharingRepository @Inject internal constructor(
         return members
     }
 
+    // TODO Add a screen to manage all the shared links
     private suspend fun getMyShares(): List<SharedNetworkFolderDto>? {
         val response = sharingService.get().getMyShares()
         if (!response.isSuccessful) {

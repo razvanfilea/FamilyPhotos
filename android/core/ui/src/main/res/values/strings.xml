@@ -5,6 +5,7 @@
     <string name="confirm_permanent_delete_detail">These photos will be permanently deleted and cannot be recovered.</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_add">Add</string>
     <string name="cd_select_all">Select all</string>
     <string name="cd_scroll_timeline">Scroll Timeline</string>
     <string name="photo_type_all">All</string>

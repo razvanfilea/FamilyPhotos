@@ -229,8 +229,11 @@ fun FolderScreen(
                     onAddMember = { user ->
                         folderScreenViewModel.addMemberToFolder(currentFolder.id, user.userId)
                     },
+                    onCreateLink = { canUpload, expiresAt ->
+                        folderScreenViewModel.createLink(currentFolder.id, canUpload, expiresAt)
+                    },
                     onUpdatePermissions = folderScreenViewModel::updateMemberFolderPermissions,
-                    onRemoveMember = folderScreenViewModel::removeMemberFromFolder,
+                    onDeleteShare = folderScreenViewModel::removeMemberFromFolder,
                     onDismiss = { showSharingBottomSheet = false },
                 )
             }
@@ -431,7 +434,7 @@ private fun FolderTopAppBar(
                         }
                     }
 
-                    badgeData?.let { (label, iconRes) ->
+                    badgeData?.let { [label, iconRes] ->
                         FolderBadge(label = label, painterResource(iconRes))
                     }
                 }

@@ -1,6 +1,7 @@
 package net.theluckycoder.familyphotos.core.data.remote
 
-import net.theluckycoder.familyphotos.core.data.model.network.CreateShareRequest
+import net.theluckycoder.familyphotos.core.data.model.network.CreateLinkShareRequest
+import net.theluckycoder.familyphotos.core.data.model.network.CreateUserShareRequest
 import net.theluckycoder.familyphotos.core.data.model.network.SharedNetworkFolderDto
 import net.theluckycoder.familyphotos.core.data.model.network.UpdateShareRequest
 import retrofit2.Response
@@ -20,7 +21,10 @@ internal interface SharingService {
     suspend fun getFolderShares(@Path("folder_id") folderId: Long): Response<List<SharedNetworkFolderDto>>
 
     @POST("/api/sharing")
-    suspend fun createShare(@Body body: CreateShareRequest): Response<SharedNetworkFolderDto>
+    suspend fun createUserShare(@Body body: CreateUserShareRequest): Response<SharedNetworkFolderDto>
+
+    @POST("/api/sharing")
+    suspend fun createLinkShare(@Body body: CreateLinkShareRequest): Response<SharedNetworkFolderDto>
 
     @PUT("/api/sharing/{share_id}")
     suspend fun updateShare(

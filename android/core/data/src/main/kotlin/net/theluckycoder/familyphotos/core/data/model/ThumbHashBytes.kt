@@ -9,10 +9,6 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlin.io.encoding.Base64
 
-/**
- * A decoded ThumbHash. Wraps the bytes because arrays compare by identity, which would break
- * data class equality (Paging diffing, Compose skipping) and cache lookups.
- */
 @Immutable
 @Serializable(with = ThumbHashBytesSerializer::class)
 class ThumbHashBytes(val bytes: ByteArray) {

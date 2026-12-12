@@ -83,7 +83,7 @@ internal fun BoxScope.TimelineScrubber(
 
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
 
-    val thumbHeightPx = with(density) { 56.dp.toPx() }
+    val thumbHeightPx = with(density) { ThumbHeight.toPx() }
     val maxScrollPx = maxOf(0f, trackHeight.intValue.toFloat() - thumbHeightPx)
     val currentMaxScroll by rememberUpdatedState(maxScrollPx)
 
@@ -208,7 +208,7 @@ internal fun BoxScope.TimelineScrubber(
                     modifier = Modifier
                         .testTag("month_scroll_indicator")
                         .padding(start = 16.dp)
-                        .size(width = 44.dp, height = 56.dp)
+                        .size(width = ThumbWidth, height = ThumbHeight)
                         .pointerInput(Unit) {
                             detectVerticalDragGestures(
                                 onDragStart = {
@@ -243,19 +243,18 @@ internal fun BoxScope.TimelineScrubber(
                                 }
                             )
                         },
-                    shape = RoundedCornerShape(topStartPercent = 90, bottomStartPercent = 90),
+                    shape = RoundedCornerShape(topStartPercent = 100, bottomStartPercent = 100),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    tonalElevation = 6.dp,
-                    shadowElevation = 6.dp
+                    shadowElevation = 4.dp,
                 ) {
                     Icon(
-                        painter = painterResource(R.drawable.ic_arrows_vertical),
+                        painter = painterResource(R.drawable.ic_unfold_more),
                         contentDescription = stringResource(R.string.cd_scroll_timeline),
                         modifier = Modifier
-                            .size(22.dp)
-                            .padding(start = 4.dp)
-                            .wrapContentSize(Alignment.Center),
+                            .padding(start = 6.dp)
+                            .wrapContentSize(Alignment.Center)
+                            .size(26.dp),
                     )
                 }
             }
@@ -282,7 +281,7 @@ private fun YearMarkers(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset { IntOffset(x = 0, y = y.roundToInt()) }
-                    .height(56.dp),
+                    .height(ThumbHeight),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -299,3 +298,6 @@ private fun YearMarkers(
         }
     }
 }
+
+private val ThumbWidth = 42.dp
+private val ThumbHeight = 58.dp

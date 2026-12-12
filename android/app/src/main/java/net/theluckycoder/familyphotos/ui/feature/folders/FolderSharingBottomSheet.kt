@@ -1,9 +1,18 @@
 package net.theluckycoder.familyphotos.ui.feature.folders
 
+import android.content.ClipData
+import android.content.Intent
+import android.os.Build
+import android.widget.Toast
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -14,40 +23,121 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.db.NetworkFolderEntity
 import net.theluckycoder.familyphotos.core.data.model.db.isPublic
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderAccess
+import net.theluckycoder.familyphotos.core.ui.common.UserAvatar
 import net.theluckycoder.familyphotos.core.ui.common.rememberExpandedOnlySheetState
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+private enum class ExpandedCreationMenu {
+    None,
+    Members,
+    Links
+}
+
+private enum class SharePermission(
+    @param:StringRes val label: Int,
+    val canUpload: Boolean,
+    val canDelete: Boolean,
+) {
+    View(R.string.sharing_permission_view, canUpload = false, canDelete = false),
+    Upload(R.string.sharing_permission_upload, canUpload = true, canDelete = false),
+    UploadAndDelete(R.string.sharing_permission_upload_delete, canUpload = true, canDelete = true);
+
+    companion object {
+        fun of(canUpload: Boolean, canDelete: Boolean) = when {
+            canUpload && canDelete -> UploadAndDelete
+            canUpload -> Upload
+            else -> View
+        }
+    }
+}
+
+private enum class LinkExpiry(val days: Int?) {
+    Day(1),
+    Week(7),
+    Month(30),
+    ThreeMonths(90),
+    Never(null);
+
+    val allowsUpload get() = days != null && days <= MAX_UPLOAD_LINK_DAYS
+
+    fun expiresAt(): Long? = days?.let { System.currentTimeMillis() / 1000 + it * SECONDS_PER_DAY }
+
+    private companion object {
+        const val MAX_UPLOAD_LINK_DAYS = 90
+        const val SECONDS_PER_DAY = 24 * 60 * 60L
+    }
+}
+
+private val LinkAccessOptions = listOf(
+    false to R.string.sharing_link_view,
+    true to R.string.sharing_link_view_upload,
+)
+
+private val AvatarSize = 40.dp
+
+private val LinkExpiryFormatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+
+private val SectionPadding =
+    Modifier.padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 16.dp)
+
+private val transparentListItemColors: ListItemColors
+    @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,20 +146,22 @@ fun FolderSharingBottomSheet(
     folderShares: SharedFolderAccess,
     currentUser: UserDto?,
     onAddMember: (UserDto) -> Unit,
+    onCreateLink: (canUpload: Boolean, expiresAt: Long?) -> Unit,
     onUpdatePermissions: (shareId: Long, canUpload: Boolean, canDelete: Boolean) -> Unit,
-    onRemoveMember: (shareId: Long) -> Unit,
+    onDeleteShare: (shareId: Long) -> Unit,
     onDismiss: () -> Unit,
 ) = ModalBottomSheet(
     onDismissRequest = onDismiss,
     sheetState = rememberExpandedOnlySheetState(),
 ) {
-    val canModifyMembers = !folder.isPublic && folder.ownerId == currentUser?.userId
-    val canAddMembers = folderShares.availableMembers.isNotEmpty() && canModifyMembers
-    val viewPermissionString = stringResource(R.string.sharing_permission_view)
-    val uploadPermissionString = stringResource(R.string.sharing_permission_upload)
-    val uploadAndDeletePermissionString = stringResource(R.string.sharing_permission_upload_delete)
+    val isOwner = folder.ownerId == currentUser?.userId
+    val canModifyMembers = !folder.isPublic && isOwner
+    val canViewAndModifyLinks = folder.isPublic || isOwner
 
-    var addPeopleExpanded by remember { mutableStateOf(false) }
+    var expandedCreationMenu by remember { mutableStateOf(ExpandedCreationMenu.None) }
+    fun toggleMenu(menu: ExpandedCreationMenu) {
+        expandedCreationMenu = if (expandedCreationMenu == menu) ExpandedCreationMenu.None else menu
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -78,237 +170,509 @@ fun FolderSharingBottomSheet(
         contentPadding = PaddingValues(
             start = 12.dp,
             end = 12.dp,
-            bottom = WindowInsets.navigationBars.asPaddingValues()
-                .calculateBottomPadding() + 16.dp
+            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
         ),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         item {
             Text(
                 text = stringResource(R.string.sharing_manage),
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                    end = 24.dp,
-                    bottom = 16.dp,
-                    top = 8.dp
-                ),
+                modifier = SectionPadding,
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
             )
-        }
-
-        item {
-            Text(
-                text = stringResource(R.string.sharing_members),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.padding(
-                    start = 24.dp,
-                    end = 24.dp,
-                    bottom = 16.dp,
-                    top = 8.dp
-                )
-            )
-        }
-
-        item {
-            val ownerName =
-                folderShares.availableMembers.find { it.userId == folder.ownerId }?.displayName
-                    ?: currentUser?.displayName ?: ""
-            ListItem(
-                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                supportingContent = { Text(stringResource(if (folder.isPublic) R.string.sharing_shared_access else R.string.sharing_owner)) },
-                leadingContent = {
-                    Surface(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(CircleShape),
-                        color = MaterialTheme.colorScheme.secondaryContainer
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                (if (folder.isPublic) "P" else ownerName).take(1),
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
-                    }
-                }
-            ) { Text(if (folder.isPublic) stringResource(R.string.sharing_owner_everyone) else ownerName) }
-
-            AnimatedVisibility(canAddMembers) {
-                ListItem(
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    onClick = { addPeopleExpanded = !addPeopleExpanded },
-                    leadingContent = {
-                        Icon(
-                            painterResource(R.drawable.ic_action_add),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    },
-                ) {
-                    Text(stringResource(R.string.sharing_add_members))
-                }
-            }
-        }
-
-        if (canAddMembers && addPeopleExpanded) {
-            val existingUsers = folderShares.sharedWith.map { it.userId }.toSet()
-            val filteredMembers =
-                folderShares.availableMembers.filter { it.userId !in existingUsers && it.userId != folder.ownerId }
-
-            items(filteredMembers, key = { it.userId }) { user ->
-                ListItem(
-                    onClick = {
-                        onAddMember(user)
-                        addPeopleExpanded = false
-                    },
-                    modifier = Modifier
-                        .padding(horizontal = 16.dp, vertical = 2.dp)
-                        .animateItem(),
-                    shapes = ListItemDefaults.shapes(shape = RoundedCornerShape(12.dp)),
-                    colors = ListItemDefaults.colors(
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                    ),
-                ) { Text(user.displayName) }
-            }
+            SectionHeader(R.string.sharing_members)
         }
 
         items(folderShares.sharedWith, key = { it.shareId }) { member ->
             FolderMemberItem(
                 member = member,
-                canModifyMembers = canModifyMembers,
-                viewPermissionString = viewPermissionString,
-                uploadPermissionString = uploadPermissionString,
-                uploadAndDeletePermissionString = uploadAndDeletePermissionString,
-                onUpdatePermissions = onUpdatePermissions,
-                onRemoveMember = onRemoveMember,
+                canModify = canModifyMembers,
+                onPermissionChange = {
+                    onUpdatePermissions(
+                        member.shareId,
+                        it.canUpload,
+                        it.canDelete
+                    )
+                },
+                onRemove = { onDeleteShare(member.shareId) },
                 modifier = Modifier.animateItem()
             )
+        }
+
+        item {
+            OwnerItem(folder, folderShares, currentUser)
+
+            AnimatedVisibility(expandedCreationMenu != ExpandedCreationMenu.Members) {
+                AddItem(R.string.sharing_add_member, R.drawable.ic_action_add) {
+                    toggleMenu(ExpandedCreationMenu.Members)
+                }
+            }
+
+            AnimatedVisibility(expandedCreationMenu == ExpandedCreationMenu.Members) {
+                AddMembersPicker(
+                    folder = folder,
+                    folderShares = folderShares,
+                    onAddMember = {
+                        onAddMember(it)
+                        expandedCreationMenu = ExpandedCreationMenu.None
+                    },
+                    onCancel = { expandedCreationMenu = ExpandedCreationMenu.None }
+                )
+            }
+        }
+
+        if (!canViewAndModifyLinks) {
+            return@LazyColumn
+        }
+
+        item {
+            SectionHeader(R.string.sharing_links)
+            if (folderShares.links.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.sharing_links_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = SectionPadding,
+                )
+            }
+        }
+
+        items(folderShares.links, key = { it.sharedId }) { link ->
+            FolderShareLink(
+                link = link,
+                onDelete = { onDeleteShare(link.sharedId) },
+                modifier = Modifier.animateItem()
+            )
+        }
+
+        item {
+            val isCreatingLink = expandedCreationMenu == ExpandedCreationMenu.Links
+
+            AnimatedVisibility(!isCreatingLink) {
+                AddItem(R.string.sharing_create_link, R.drawable.ic_link) {
+                    toggleMenu(ExpandedCreationMenu.Links)
+                }
+            }
+
+            AnimatedVisibility(isCreatingLink) {
+                LinkCreationCard(
+                    onCreate = { canUpload, expiresAt ->
+                        onCreateLink(canUpload, expiresAt)
+                        expandedCreationMenu = ExpandedCreationMenu.None
+                    },
+                    onCancel = { expandedCreationMenu = ExpandedCreationMenu.None },
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun FolderMemberItem(
-    member: SharedFolderAccess.Member,
-    canModifyMembers: Boolean,
-    viewPermissionString: String,
-    uploadPermissionString: String,
-    uploadAndDeletePermissionString: String,
-    onUpdatePermissions: (shareId: Long, canUpload: Boolean, canDelete: Boolean) -> Unit,
-    onRemoveMember: (shareId: Long) -> Unit,
+private fun LinkCreationCard(
+    onCreate: (canUpload: Boolean, expiresAt: Long?) -> Unit,
+    onCancel: () -> Unit,
     modifier: Modifier = Modifier,
-) = ListItem(
-    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    modifier = modifier,
-    supportingContent = {
-        val currentPermissionText = when {
-            member.canUpload && member.canDelete -> uploadAndDeletePermissionString
-            member.canUpload -> uploadPermissionString
-            else -> viewPermissionString
+) = Card(modifier.fillMaxWidth()) {
+    var canUpload by rememberSaveable { mutableStateOf(false) }
+    var expiry by rememberSaveable { mutableStateOf(LinkExpiry.Day) }
+
+    Column(
+        modifier = Modifier.padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text(
+            stringResource(R.string.sharing_link_anyone_can),
+            style = MaterialTheme.typography.titleMedium,
+        )
+
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            LinkAccessOptions.forEachIndexed { index, [upload, label] ->
+                SegmentedButton(
+                    selected = canUpload == upload,
+                    onClick = {
+                        canUpload = upload
+                        if (upload && !expiry.allowsUpload) expiry = LinkExpiry.Week
+                    },
+                    shape = SegmentedButtonDefaults.itemShape(index, LinkAccessOptions.size),
+                ) { Text(stringResource(label)) }
+            }
         }
 
         Text(
-            currentPermissionText,
-            fontStyle = FontStyle.Italic,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            stringResource(R.string.sharing_link_expires),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp),
         )
-    },
-    leadingContent = {
-        Surface(
+
+        LinkExpiryPicker(
+            selected = expiry,
+            canUpload = canUpload,
+            onSelect = { expiry = it },
+        )
+
+        Row(
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape),
-            color = MaterialTheme.colorScheme.primaryContainer
+                .fillMaxWidth()
+                .padding(top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
         ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text(
-                    text = member.userDisplayName.take(1),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                )
+            TextButton(onClick = onCancel) {
+                Text(stringResource(R.string.action_cancel))
+            }
+            Button(onClick = { onCreate(canUpload, expiry.expiresAt()) }) {
+                Text(stringResource(R.string.sharing_create_link))
             }
         }
-    },
-    trailingContent = {
-        var dropdownExpanded by remember { mutableStateOf(false) }
+    }
+}
 
-        if (!canModifyMembers) {
-            return@ListItem
-        }
-        Box {
-            IconButton(
-                onClick = { dropdownExpanded = true }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_more_options_vertical),
-                    contentDescription = stringResource(R.string.cd_edit_permissions),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+@Composable
+private fun LinkExpiryPicker(
+    selected: LinkExpiry,
+    canUpload: Boolean,
+    onSelect: (LinkExpiry) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
 
-            DropdownMenu(
-                expanded = dropdownExpanded,
-                onDismissRequest = { dropdownExpanded = false }
-            ) {
-                val isViewOnly = !member.canUpload && !member.canDelete
-                val isUploadOnly = member.canUpload && !member.canDelete
-                val isUploadAndDelete = member.canUpload && member.canDelete
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = selected.label(),
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            shape = MaterialTheme.shapes.medium,
+            colors = OutlinedTextFieldDefaults.colors(
+                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                focusedContainerColor = MaterialTheme.colorScheme.surface,
+            ),
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+        )
 
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            LinkExpiry.entries.forEach { option ->
                 DropdownMenuItem(
-                    text = { Text(viewPermissionString) },
-                    leadingIcon = {
-                        RadioButton(selected = isViewOnly, onClick = null)
-                    },
+                    text = { Text(option.label()) },
+                    enabled = !canUpload || option.allowsUpload,
                     onClick = {
-                        onUpdatePermissions(member.shareId, false, false)
-                        dropdownExpanded = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(uploadPermissionString) },
-                    leadingIcon = {
-                        RadioButton(selected = isUploadOnly, onClick = null)
+                        onSelect(option)
+                        expanded = false
                     },
-                    onClick = {
-                        onUpdatePermissions(member.shareId, true, false)
-                        dropdownExpanded = false
-                    }
-                )
-                DropdownMenuItem(
-                    text = { Text(uploadAndDeletePermissionString) },
-                    leadingIcon = {
-                        RadioButton(selected = isUploadAndDelete, onClick = null)
-                    },
-                    onClick = {
-                        onUpdatePermissions(member.shareId, true, true)
-                        dropdownExpanded = false
-                    }
-                )
-
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(R.string.sharing_remove_member),
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_action_delete),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    },
-                    onClick = {
-                        onRemoveMember(member.shareId)
-                        dropdownExpanded = false
-                    }
                 )
             }
         }
     }
+}
+
+@Composable
+private fun LinkExpiry.label(): String = when (days) {
+    null -> stringResource(R.string.sharing_link_no_expiry)
+    else -> pluralStringResource(R.plurals.sharing_link_expiry_days, days, days)
+}
+
+@Composable
+private fun SectionHeader(@StringRes text: Int) = Text(
+    text = stringResource(text),
+    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+    modifier = SectionPadding,
+)
+
+@Composable
+private fun AddItem(@StringRes text: Int, @DrawableRes drawable: Int, onClick: () -> Unit) =
+    ListItem(
+        colors = transparentListItemColors,
+        onClick = onClick,
+        leadingContent = {
+            Icon(
+                painterResource(drawable),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary
+            )
+        },
+    ) {
+        Text(stringResource(text))
+    }
+
+@Composable
+private fun OwnerItem(
+    folder: NetworkFolderEntity,
+    folderShares: SharedFolderAccess,
+    currentUser: UserDto?,
 ) {
-    Text(member.userDisplayName, fontWeight = FontWeight.SemiBold)
+    val [name, label] = if (folder.isPublic) {
+        stringResource(R.string.sharing_owner_everyone) to R.string.sharing_shared_access
+    } else {
+        val ownerName =
+            folderShares.availableMembers.find { it.userId == folder.ownerId }?.displayName
+                ?: currentUser?.displayName.orEmpty()
+        ownerName to R.string.sharing_owner
+    }
+
+    ListItem(
+        colors = transparentListItemColors,
+        supportingContent = { Text(stringResource(label)) },
+        leadingContent = { UserAvatar(name, size = AvatarSize) },
+    ) {
+        Text(name)
+    }
+}
+
+@Composable
+private fun AddMembersPicker(
+    folder: NetworkFolderEntity,
+    folderShares: SharedFolderAccess,
+    onAddMember: (UserDto) -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier,
+) = Card(modifier) {
+    val existingUsers = folderShares.sharedWith.mapTo(HashSet()) { it.userId }
+    folderShares.availableMembers
+        .filter { it.userId !in existingUsers && it.userId != folder.ownerId }
+        .forEach { user ->
+            ListItem(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                colors = transparentListItemColors,
+                leadingContent = { UserAvatar(user, size = AvatarSize) },
+                trailingContent = {
+                    TextButton(onClick = { onAddMember(user) }) {
+                        Text(
+                            stringResource(R.string.action_add)
+                        )
+                    }
+                },
+                onClick = { onAddMember(user) },
+            ) {
+                Text(user.displayName)
+            }
+        }
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(8.dp), contentAlignment = Alignment.TopEnd
+    ) {
+        TextButton(onClick = onCancel) {
+            Text(stringResource(R.string.action_cancel))
+        }
+    }
+}
+
+@Composable
+private fun FolderShareLink(
+    link: SharedFolderAccess.Link,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val expiresAt = link.expiresAt
+    val isExpired = expiresAt != null && expiresAt <= System.currentTimeMillis() / 1000
+    val url = "https://photos.razvan.cloud/s/${link.token}"
+    var showDeleteDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteDialog) {
+        DeleteLinkDialog(
+            onConfirm = {
+                showDeleteDialog = false
+                onDelete()
+            },
+            onDismiss = { showDeleteDialog = false },
+        )
+    }
+
+    ListItem(
+        colors = transparentListItemColors,
+        modifier = modifier,
+        onClick = {
+            scope.launch {
+                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(url, url)))
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    Toast.makeText(context, R.string.status_link_copied, Toast.LENGTH_SHORT).show()
+                }
+            }
+        },
+        supportingContent = {
+            Text(
+                text = when {
+                    expiresAt == null -> stringResource(R.string.sharing_link_no_expiry)
+                    isExpired -> stringResource(R.string.sharing_link_expired)
+                    else -> stringResource(
+                        R.string.sharing_link_expires_on,
+                        LinkExpiryFormatter.format(
+                            Instant.ofEpochSecond(expiresAt).atZone(ZoneId.systemDefault())
+                        )
+                    )
+                },
+                fontStyle = FontStyle.Italic,
+                color = if (isExpired) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        leadingContent = {
+            Box(
+                modifier = Modifier
+                    .size(AvatarSize)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer)
+                    .clearAndSetSemantics {},
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_link),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                )
+            }
+        },
+        trailingContent = {
+            Row {
+                IconButton(
+                    onClick = {
+                        val intent = Intent(Intent.ACTION_SEND)
+                            .setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, url)
+                        context.startActivity(Intent.createChooser(intent, null))
+                    }
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_action_share),
+                        contentDescription = stringResource(R.string.action_share),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                IconButton(onClick = { showDeleteDialog = true }) {
+                    Icon(
+                        painterResource(R.drawable.ic_action_delete),
+                        contentDescription = stringResource(R.string.cd_delete_link),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+    ) {
+        Text(
+            stringResource(
+                if (link.canUpload) R.string.sharing_link_can_view_upload
+                else R.string.sharing_link_can_view
+            ),
+            fontWeight = FontWeight.SemiBold,
+        )
+    }
+}
+
+@Composable
+private fun DeleteLinkDialog(
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) = AlertDialog(
+    onDismissRequest = onDismiss,
+    icon = { Icon(painterResource(R.drawable.ic_action_delete), contentDescription = null) },
+    title = { Text(stringResource(R.string.cd_delete_link)) },
+    text = { Text(stringResource(R.string.sharing_link_delete_confirm)) },
+    confirmButton = {
+        TextButton(onClick = onConfirm) {
+            Text(
+                text = stringResource(R.string.action_delete),
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    },
+    dismissButton = {
+        TextButton(onClick = onDismiss) {
+            Text(stringResource(R.string.action_cancel))
+        }
+    },
+)
+
+@Composable
+private fun FolderMemberItem(
+    member: SharedFolderAccess.Member,
+    canModify: Boolean,
+    onPermissionChange: (SharePermission) -> Unit,
+    onRemove: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val permission = SharePermission.of(member.canUpload, member.canDelete)
+
+    ListItem(
+        colors = transparentListItemColors,
+        modifier = modifier,
+        supportingContent = {
+            Text(
+                stringResource(permission.label),
+                fontStyle = FontStyle.Italic,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        },
+        leadingContent = { UserAvatar(member.userDisplayName, size = AvatarSize) },
+        trailingContent = if (canModify) {
+            { MemberMenu(permission, onPermissionChange, onRemove) }
+        } else null,
+    ) {
+        Text(member.userDisplayName, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun MemberMenu(
+    permission: SharePermission,
+    onPermissionChange: (SharePermission) -> Unit,
+    onRemove: () -> Unit,
+) = Box {
+    var expanded by remember { mutableStateOf(false) }
+
+    IconButton(onClick = { expanded = true }) {
+        Icon(
+            painter = painterResource(R.drawable.ic_more_options_vertical),
+            contentDescription = stringResource(R.string.cd_edit_permissions),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { expanded = false }
+    ) {
+        SharePermission.entries.forEach { option ->
+            DropdownMenuItem(
+                text = { Text(stringResource(option.label)) },
+                leadingIcon = { RadioButton(selected = option == permission, onClick = null) },
+                onClick = {
+                    onPermissionChange(option)
+                    expanded = false
+                }
+            )
+        }
+
+        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+
+        DropdownMenuItem(
+            text = {
+                Text(
+                    stringResource(R.string.sharing_remove_member),
+                    color = MaterialTheme.colorScheme.error
+                )
+            },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_action_delete),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error
+                )
+            },
+            onClick = {
+                onRemove()
+                expanded = false
+            }
+        )
+    }
 }

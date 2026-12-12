@@ -34,6 +34,8 @@
     <!-- Actions -->
     <string name="action_info">Info</string>
     <string name="action_restore">Restaurează</string>
+    <string name="action_empty_trash">Golește coșul</string>
+    <string name="action_more_options">Mai multe opțiuni</string>
     <string name="action_upload">Încarcă</string>
     <string name="action_upload_photos">Încarcă pozele</string>
     <string name="action_move">Mută</string>
@@ -177,7 +179,25 @@
     <string name="sharing_owner_everyone">Toți din familie</string>
     <string name="sharing_shared_access">Acces partajat</string>
     <string name="sharing_members">Membri</string>
-    <string name="sharing_add_members">Adaugă membri</string>
+    <string name="sharing_links">Linkuri</string>
+    <string name="sharing_links_desc">Oricine are un link poate vedea și descărca pozele din acest folder, fără cont.</string>
+    <string name="sharing_add_member">Adaugă membri</string>
+    <string name="sharing_create_link">Creează link</string>
+    <string name="sharing_link_anyone_can">Oricine are linkul poate</string>
+    <string name="sharing_link_view">Vedea</string>
+    <string name="sharing_link_view_upload">Vedea și adăuga poze</string>
+    <string name="sharing_link_expires">Expiră</string>
+    <string name="sharing_link_no_expiry">Nu expiră</string>
+    <string name="sharing_link_can_view">Poate vedea</string>
+    <string name="sharing_link_can_view_upload">Poate vedea și adăuga poze</string>
+    <string name="sharing_link_expires_on">Expiră pe %s</string>
+    <string name="sharing_link_expired">Expirat</string>
+    <string name="sharing_link_delete_confirm">Oricine are acest link va pierde accesul la folder. Acțiunea nu poate fi anulată.</string>
+    <plurals name="sharing_link_expiry_days">
+        <item quantity="one">Peste %d zi</item>
+        <item quantity="few">Peste %d zile</item>
+        <item quantity="other">Peste %d de zile</item>
+    </plurals>
     <string name="sharing_permission_view">Doar vizualizare</string>
     <string name="sharing_permission_upload">Poate încărca</string>
     <string name="sharing_permission_upload_delete">Poate încărca &amp; șterge</string>
@@ -192,6 +212,8 @@
     <string name="status_member_added">Membru adăugat</string>
     <string name="status_permissions_updated">Permisiuni actualizate</string>
     <string name="status_member_removed">Membru eliminat</string>
+    <string name="status_link_created">Link creat</string>
+    <string name="status_link_copied">Link copiat</string>
     <string name="status_folder_renamed">Folder redenumit</string>
     <string name="status_date_changed">Data a fost schimbată</string>
     <plurals name="status_photos_trashed">
@@ -238,6 +260,7 @@
     <string name="error_member_add_failed">Nu s-a putut adăuga membrul</string>
     <string name="error_permissions_update_failed">Nu s-au putut actualiza permisiunile</string>
     <string name="error_member_remove_failed">Nu s-a putut elimina membrul</string>
+    <string name="error_link_create_failed">Nu s-a putut crea linkul</string>
     <string name="error_folder_rename_failed">Nu s-a putut redenumi folderul</string>
     <plurals name="status_move_failure">
         <item quantity="one">Nu s-a putut muta %d poză</item>
@@ -333,6 +356,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_edit_permissions">Editează permisiunile</string>
+    <string name="cd_delete_link">Șterge linkul</string>
     <string name="update_available">O versiune nouă a aplicației este disponibilă</string>
     <string name="update_tap_to_install">Atinge pentru a o descărca și instala</string>
     <string name="update_downloading">Se descarcă actualizarea…</string>

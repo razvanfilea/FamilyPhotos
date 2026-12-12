@@ -26,7 +26,6 @@ data class SharedFolderAccess(
         val sharedId: Long,
         val token: String,
         val canUpload: Boolean,
-        val canDelete: Boolean,
         val expiresAt: Long?
     )
 

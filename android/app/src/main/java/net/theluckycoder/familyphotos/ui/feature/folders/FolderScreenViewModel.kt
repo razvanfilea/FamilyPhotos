@@ -151,16 +151,30 @@ class FolderScreenViewModel @Inject constructor(
             }
             .flowOn(Dispatchers.IO)
 
-    fun getFolderShares(folderId: Long): Flow<SharedFolderAccess> = folderShares
-
     fun addMemberToFolder(folderId: Long, userId: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            val result = sharingRepository.createShare(folderId = folderId, granteeId = userId)
+            val result = sharingRepository.createUserShare(folderId = folderId, granteeId = userId)
             if (result != null) {
                 _sharingRefreshTrigger.update { it + 1 }
                 snackbarManager.showMessage(R.string.status_member_added, UiMessageType.Success)
             } else {
                 snackbarManager.showMessage(R.string.error_member_add_failed, UiMessageType.Error)
+            }
+        }
+    }
+
+    fun createLink(folderId: Long, canUpload: Boolean, expiresAt: Long?) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val result = sharingRepository.createLinkShare(
+                folderId = folderId,
+                canUpload = canUpload,
+                expiresAt = expiresAt,
+            )
+            if (result != null) {
+                _sharingRefreshTrigger.update { it + 1 }
+                snackbarManager.showMessage(R.string.status_link_created, UiMessageType.Success)
+            } else {
+                snackbarManager.showMessage(R.string.error_link_create_failed, UiMessageType.Error)
             }
         }
     }

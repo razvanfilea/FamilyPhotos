@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal data class CreateShareRequest(
+internal data class CreateUserShareRequest(
     @SerialName("folder_id") val folderId: Long,
     @SerialName("grantee_id") val granteeId: String,
     @SerialName("can_upload") val canUpload: Boolean = false,

@@ -37,6 +37,8 @@
     <!-- Actions -->
     <string name="action_info">Info</string>
     <string name="action_restore">Restore</string>
+    <string name="action_empty_trash">Empty trash</string>
+    <string name="action_more_options">More options</string>
     <string name="action_upload">Upload</string>
     <string name="action_upload_photos">Upload Photos</string>
     <string name="action_move">Move</string>
@@ -177,7 +179,24 @@
     <string name="sharing_owner_everyone">Everyone in Family</string>
     <string name="sharing_shared_access">Shared access</string>
     <string name="sharing_members">Members</string>
-    <string name="sharing_add_members">Add members</string>
+    <string name="sharing_links">Links</string>
+    <string name="sharing_links_desc">Anyone with a link can see and download this folder\'s photos, without an account.</string>
+    <string name="sharing_add_member">Add member</string>
+    <string name="sharing_create_link">Create link</string>
+    <string name="sharing_link_anyone_can">Anyone with the link can</string>
+    <string name="sharing_link_view">View</string>
+    <string name="sharing_link_view_upload">View and add photos</string>
+    <string name="sharing_link_expires">Expires</string>
+    <string name="sharing_link_no_expiry">No expiry</string>
+    <string name="sharing_link_can_view">Can view</string>
+    <string name="sharing_link_can_view_upload">Can view and add photos</string>
+    <string name="sharing_link_expires_on">Expires on %s</string>
+    <string name="sharing_link_expired">Expired</string>
+    <string name="sharing_link_delete_confirm">Anyone with this link will lose access to the folder. This can\'t be undone.</string>
+    <plurals name="sharing_link_expiry_days">
+        <item quantity="one">In %d day</item>
+        <item quantity="other">In %d days</item>
+    </plurals>
     <string name="sharing_permission_view">View only</string>
     <string name="sharing_permission_upload">Can upload</string>
     <string name="sharing_permission_upload_delete">Can upload &amp; delete</string>
@@ -192,6 +211,8 @@
     <string name="status_member_added">Member added</string>
     <string name="status_permissions_updated">Permissions updated</string>
     <string name="status_member_removed">Member removed</string>
+    <string name="status_link_created">Link created</string>
+    <string name="status_link_copied">Link copied</string>
     <string name="status_folder_renamed">Folder renamed</string>
     <string name="status_date_changed">Date changed</string>
     <plurals name="status_photos_trashed">
@@ -232,6 +253,7 @@
     <string name="error_member_add_failed">Failed to add member</string>
     <string name="error_permissions_update_failed">Failed to update permissions</string>
     <string name="error_member_remove_failed">Failed to remove member</string>
+    <string name="error_link_create_failed">Failed to create link</string>
     <string name="error_folder_rename_failed">Failed to rename folder</string>
     <plurals name="status_move_failure">
         <item quantity="one">Failed to move %d photo</item>
@@ -314,6 +336,7 @@
 
     <!-- Content Descriptions -->
     <string name="cd_edit_permissions">Edit permissions</string>
+    <string name="cd_delete_link">Delete link</string>
     <string name="update_available">A new app version is available</string>
     <string name="update_tap_to_install">Tap to download and install it</string>
     <string name="update_downloading">Downloading the update…</string>
