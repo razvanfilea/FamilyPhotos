@@ -31,7 +31,7 @@ function formatter(timeZone) {
  * @returns {{year: number, month: number, day: number, hour: number, minute: number, second: number, weekday: string}}
  */
 export function zonedParts(unixSeconds) {
-    const parts = {};
+    const parts = /** @type {ReturnType<typeof zonedParts>} */ ({});
     for (const { type, value } of formatter(pageZone()).formatToParts(new Date(unixSeconds * 1000))) {
         parts[type] = type === 'weekday' ? value : Number(value);
     }

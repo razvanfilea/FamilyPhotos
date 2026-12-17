@@ -117,8 +117,9 @@ const serverEnv = {
     SCAN_NEW_FILES: 'false',
     ALLOWED_ORIGINS: `http://localhost:${port}`,
     RUST_LOG: process.env.RUST_LOG ?? 'warn',
-    // The fixtures' EXIF dates have no offset: the server reads them in its time zone
-    TZ: 'UTC',
+    // The fixtures' EXIF dates have no offset: the server reads them in its time zone, Europe/Bucharest
+    // (playwright.config.ts), like the dates it shows
+    TZ: 'Europe/Bucharest',
 };
 
 log(`Preparing ${runDir}`);

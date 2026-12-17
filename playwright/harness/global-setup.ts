@@ -74,8 +74,8 @@ export default async function globalSetup(config: FullConfig) {
         }
     }
 
-    // The scanner must have read the EXIF dates of the fixtures
-    const expected = Date.UTC(2024, 5, 8, 14, 3, 29) / 1000;
+    // The scanner must have read the EXIF dates of the fixtures, in Bucharest (UTC+3 in summer)
+    const expected = Date.UTC(2024, 5, 8, 11, 3, 29) / 1000;
     if (photos['public/tie-a.jpg']?.createdAt !== expected) {
         throw new Error(`public/tie-a.jpg has the wrong date: ${photos['public/tie-a.jpg']?.createdAt}`);
     }

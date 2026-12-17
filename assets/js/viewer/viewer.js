@@ -343,6 +343,7 @@ register('viewer', (root) => {
             button('delete').hidden = !photo.deletable;
             button('move').hidden = !photo.deletable;
             button('share').hidden = !shareable;
+            root.querySelector('[data-testid="viewer-download-action"]').hidden = shareable;
         }
         button('prev').hidden = index <= 0;
         button('next').hidden = index >= source.total - 1;

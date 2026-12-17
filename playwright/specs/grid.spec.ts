@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, gotoReady, test, type UserId } from '../fixtures/auth';
 import { folderId, getSeed, type SeedPhoto } from '../harness/seed';
+import { monthOf as monthOfTime } from '../../assets/js/selection/math.js';
 
 type Filter = 'all' | 'personal' | 'family' | 'shared';
 
@@ -30,7 +31,7 @@ function timeline(user: UserId, filter: Filter): SeedPhoto[] {
         .sort((a, b) => b.createdAt - a.createdAt || b.id - a.id);
 }
 
-const monthOf = (photo: SeedPhoto) => new Date(photo.createdAt * 1000).toISOString().slice(0, 7);
+const monthOf = (photo: SeedPhoto) => monthOfTime(photo.createdAt);
 
 /** Months newest first with their photos */
 function months(photos: SeedPhoto[]) {

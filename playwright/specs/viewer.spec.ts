@@ -422,12 +422,17 @@ test.describe('actions', () => {
         await expectShowing(page, trashed.id);
     });
 
-    test('Share is hidden when the browser can\'t share files', async ({ alicePage: page }) => {
+    test('Download replaces Share when the browser can\'t share files', async ({ alicePage: page }) => {
         await page.addInitScript(() => { (navigator as any).canShare = () => false; });
         const [first] = timeline('alice');
         await gotoViewer(page, `/?photo=${first.id}`, first.id);
         await expect(page.getByTestId('viewer-delete')).toBeVisible();
         await expect(page.getByTestId('viewer-share')).toBeHidden();
+        const [download] = await Promise.all([
+            page.waitForEvent('download'),
+            page.getByTestId('viewer-download-action').click(),
+        ]);
+        expect(download.suggestedFilename()).toBe(first.name);
     });
 
     test('Share downloads the file, then opens the share sheet', async ({ alicePage: page }) => {
@@ -443,6 +448,7 @@ test.describe('actions', () => {
         const [first] = timeline('alice');
         await gotoViewer(page, `/?photo=${first.id}`, first.id);
         const share = page.getByTestId('viewer-share');
+        await expect(page.getByTestId('viewer-download-action')).toBeHidden();
         const toast = (text: string) => page.getByTestId('toast').filter({ hasText: text });
 
         let release = () => {};
