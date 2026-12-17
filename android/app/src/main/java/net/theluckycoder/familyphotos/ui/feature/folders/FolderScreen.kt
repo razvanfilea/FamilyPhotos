@@ -193,6 +193,7 @@ fun FolderScreen(
             ) {
                 PhotoUtilitiesActions(
                     isLocalPhoto = source is FolderNav.Source.Local,
+                    isFavorites = source is FolderNav.Source.Favorites,
                     selectedItems = selectedPhotoIds,
                     mainViewModel = mainViewModel
                 )

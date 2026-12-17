@@ -208,7 +208,7 @@ class PhotosRepository @Inject internal constructor(
         return changedPhotos.size
     }
 
-    suspend fun updateFavorite(photo: NetworkPhoto, add: Boolean) {
+    suspend fun updateFavorite(photo: NetworkPhoto, add: Boolean): Boolean {
         val response = if (add) {
             photosService.get().addFavorite(photo.id)
         } else {
@@ -223,6 +223,7 @@ class PhotosRepository @Inject internal constructor(
         } else {
             Log.e(TAG, "Failed to add/remove favorite: " + response.errorBody()?.string())
         }
+        return response.isSuccessful
     }
 
     suspend fun getDuplicates(): List<List<NetworkPhoto>>? {

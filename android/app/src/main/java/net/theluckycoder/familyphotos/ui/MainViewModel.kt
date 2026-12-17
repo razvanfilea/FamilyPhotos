@@ -93,6 +93,28 @@ class MainViewModel @Inject constructor(
         }
     }
 
+    fun removeFavorites(photoIds: LongArray) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val failed = photoIds.count { id ->
+                val photo = photosRepository.getNetworkPhoto(id)
+                photo == null || !photosRepository.updateFavorite(photo, add = false)
+            }
+            if (failed == 0) {
+                snackbarManager.showPluralMessage(
+                    R.plurals.status_photos_unfavorited,
+                    photoIds.size,
+                    UiMessageType.Success
+                )
+            } else {
+                snackbarManager.showPluralMessage(
+                    R.plurals.error_photos_unfavorite_failed,
+                    failed,
+                    UiMessageType.Error
+                )
+            }
+        }
+    }
+
     fun getLocalPhotosUriAsync(photoIds: LongArray) = viewModelScope.async(Dispatchers.IO) {
         getPhotoUrisUseCase.getLocalPhotoUris(photoIds)
     }

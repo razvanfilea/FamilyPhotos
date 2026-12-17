@@ -30,6 +30,7 @@ import net.theluckycoder.familyphotos.ui.navigation.UploadPhotosNav
 @Composable
 fun RowScope.PhotoUtilitiesActions(
     isLocalPhoto: Boolean,
+    isFavorites: Boolean = false,
     selectedItems: SnapshotStateSet<Long>,
     mainViewModel: MainViewModel,
     modifier: Modifier = Modifier,
@@ -40,26 +41,19 @@ fun RowScope.PhotoUtilitiesActions(
     var showDeleteDialogForPhotos by remember { mutableStateOf<List<Photo>?>(null) }
 
     if (selectedItems.isNotEmpty()) {
-        IconButton(
-            onClick = {
-                scope.launch {
-                    @Suppress("UNCHECKED_CAST")
-                    if (isLocalPhoto) {
-                        mainViewModel.deleteLocalPhotos(selectedItems.toLongArray())
-                        selectedItems.clear()
-                    } else {
-                        val photos = mainViewModel.getNetworkPhotos(selectedItems.toLongArray())
-                        showDeleteDialogForPhotos = photos
-                    }
+        if (isFavorites) {
+            IconButton(
+                onClick = {
+                    mainViewModel.removeFavorites(selectedItems.toLongArray())
+                    selectedItems.clear()
                 }
-            },
-            modifier = modifier
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_action_delete),
-                contentDescription = stringResource(R.string.action_delete),
-                modifier = Modifier.size(iconSize),
-            )
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_heart_filled),
+                    contentDescription = stringResource(R.string.action_remove_from_favorites),
+                    modifier = Modifier.size(iconSize),
+                )
+            }
         }
 
         SharePhotoIconButton(
@@ -127,6 +121,28 @@ fun RowScope.PhotoUtilitiesActions(
             Icon(
                 painter = painterResource(R.drawable.ic_slideshow),
                 contentDescription = stringResource(R.string.action_slideshow),
+                modifier = Modifier.size(iconSize),
+            )
+        }
+
+        IconButton(
+            onClick = {
+                scope.launch {
+                    @Suppress("UNCHECKED_CAST")
+                    if (isLocalPhoto) {
+                        mainViewModel.deleteLocalPhotos(selectedItems.toLongArray())
+                        selectedItems.clear()
+                    } else {
+                        val photos = mainViewModel.getNetworkPhotos(selectedItems.toLongArray())
+                        showDeleteDialogForPhotos = photos
+                    }
+                }
+            },
+            modifier = modifier
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_action_delete),
+                contentDescription = stringResource(R.string.action_delete),
                 modifier = Modifier.size(iconSize),
             )
         }

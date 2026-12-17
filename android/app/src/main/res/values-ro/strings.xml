@@ -40,6 +40,7 @@
     <string name="action_upload_photos">Încarcă pozele</string>
     <string name="action_move">Mută</string>
     <string name="action_download">Descarcă</string>
+    <string name="action_remove_from_favorites">Scoate din favorite</string>
     <string name="action_change_date">Schimbă data</string>
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Schimbă locația</string>
@@ -250,6 +251,16 @@
     <string name="error_date_change_failed">Nu s-a putut schimba data</string>
     <string name="error_date_change_not_allowed">Nu poți schimba data acestei poze</string>
     <string name="error_trash_failed">Nu s-au putut muta pozele în coșul de gunoi</string>
+    <plurals name="status_photos_unfavorited">
+        <item quantity="one">%d poză scoasă din favorite</item>
+        <item quantity="few">%d poze scoase din favorite</item>
+        <item quantity="other">%d de poze scoase din favorite</item>
+    </plurals>
+    <plurals name="error_photos_unfavorite_failed">
+        <item quantity="one">Nu s-a putut scoate %d poză din favorite</item>
+        <item quantity="few">Nu s-au putut scoate %d poze din favorite</item>
+        <item quantity="other">Nu s-au putut scoate %d de poze din favorite</item>
+    </plurals>
     <plurals name="error_photos_download_failed">
         <item quantity="one">Nu s-a putut descărca %d poză</item>
         <item quantity="few">Nu s-au putut descărca %d poze</item>
