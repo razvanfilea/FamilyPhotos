@@ -268,6 +268,10 @@
         <item quantity="one">Failed to move %d photo</item>
         <item quantity="other">Failed to move %d photos</item>
     </plurals>
+    <plurals name="status_move_partial">
+        <item quantity="one">Couldn\'t move %1$d of %2$d photo</item>
+        <item quantity="other">Couldn\'t move %1$d of %2$d photos</item>
+    </plurals>
 
     <!-- Widgets -->
     <string name="widget_memories_personal_label">Personal memories</string>

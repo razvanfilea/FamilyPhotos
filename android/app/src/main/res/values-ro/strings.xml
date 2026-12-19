@@ -278,6 +278,11 @@
         <item quantity="few">Nu s-au putut muta %d poze</item>
         <item quantity="other">Nu s-au putut muta %d de poze</item>
     </plurals>
+    <plurals name="status_move_partial">
+        <item quantity="one">Nu s-a putut muta %1$d din %2$d poză</item>
+        <item quantity="few">Nu s-au putut muta %1$d din %2$d poze</item>
+        <item quantity="other">Nu s-au putut muta %1$d din %2$d de poze</item>
+    </plurals>
 
     <!-- Widgets -->
     <string name="widget_memories_personal_label">Amintiri personale</string>

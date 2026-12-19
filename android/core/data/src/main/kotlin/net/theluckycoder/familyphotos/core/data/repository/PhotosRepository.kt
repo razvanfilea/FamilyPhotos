@@ -166,9 +166,10 @@ class PhotosRepository @Inject internal constructor(
     suspend fun getExifData(photo: NetworkPhoto): ExifData? =
         photosService.get().getPhotoExif(photo.id).body()?.let { ExifData(it) }
 
-    suspend fun movePhotos(photos: List<NetworkPhoto>, uploadChoice: UploadChoice): Boolean {
+    /** @return how many photos the server moved (it skips those it can't move), or null if the request failed */
+    suspend fun movePhotos(photos: List<NetworkPhoto>, uploadChoice: UploadChoice): Int? {
         val targetFolderId =
-            foldersRepository.resolveUploadChoiceToFolderId(uploadChoice).getOrElse { return false }
+            foldersRepository.resolveUploadChoiceToFolderId(uploadChoice).getOrElse { return null }
 
         val response = photosService.get().movePhotos(
             makePublic = uploadChoice.isPublic,
@@ -179,11 +180,11 @@ class PhotosRepository @Inject internal constructor(
         val changedPhotos = response.body()
         if (!response.isSuccessful || changedPhotos == null) {
             Log.e(TAG, "Failed to move photos: ${response.errorBody()?.string()}")
-            return false
+            return null
         }
 
         networkPhotosDao.insert(changedPhotos.map { it.toEntity() })
-        return true
+        return changedPhotos.size
     }
 
     suspend fun updatePhotosDate(photoIds: List<Long>, epochSeconds: Long): Int? {

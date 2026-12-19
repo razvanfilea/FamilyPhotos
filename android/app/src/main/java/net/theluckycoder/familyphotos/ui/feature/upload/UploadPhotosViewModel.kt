@@ -83,18 +83,26 @@ class UploadPhotosViewModel @Inject constructor(
                 photosRepository.getNetworkPhoto(id)
             }.filterNotNull()
 
-            val result = photosRepository.movePhotos(photos = photos, uploadChoice = uploadChoice)
-            if (result) {
-                snackbarManager.showPluralMessage(
+            val moved = photosRepository.movePhotos(photos = photos, uploadChoice = uploadChoice)
+            when (moved) {
+                photos.size -> snackbarManager.showPluralMessage(
                     R.plurals.status_move_success,
                     photos.size,
                     UiMessageType.Success
                 )
-            } else {
-                snackbarManager.showPluralMessage(
+
+                null, 0 -> snackbarManager.showPluralMessage(
                     R.plurals.status_move_failure,
                     photos.size,
                     UiMessageType.Error
+                )
+
+                else -> snackbarManager.showPluralMessage(
+                    R.plurals.status_move_partial,
+                    photos.size,
+                    UiMessageType.Error,
+                    photos.size - moved,
+                    photos.size
                 )
             }
         }
