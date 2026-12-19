@@ -8,6 +8,13 @@ A self-hosted photo and video library for your family, with a web UI and a nativ
 - Favorites, memories, trash, and tools for finding duplicates and large files
 - Photos are stored as plain files in ordinary folders
 
+![The timeline, with memories from past years above this month's photos](docs/screenshots/timeline.webp)
+
+<p>
+  <img src="docs/screenshots/viewer.webp" height="360" alt="A photo opened in the viewer">
+  <img src="docs/screenshots/phone.webp" height="360" alt="The timeline in a phone's browser">
+</p>
+
 ## Installation
 
 ### 1. Start the server
@@ -38,12 +45,7 @@ docker compose up -d
 See [Configuration](#configuration) for the other settings.
 
 The image is for x86_64 and is rebuilt when the server changes on `main`. Each build is also tagged with its full
-commit SHA, in case you want to pin a version. To update to the latest one:
-
-```shell
-docker compose pull
-docker compose up -d
-```
+commit SHA, in case you want to pin a version.
 
 #### Building from source
 
@@ -57,55 +59,61 @@ docker build -t familyphotos server/
 
 Then set `image: familyphotos` in `compose.yaml`.
 
-### 2. Create user accounts
+### 2. Set up HTTPS
 
-Run this once for each member of your family. All three options are required.
+The session cookie is `Secure`: browsers only keep it over HTTPS or on `localhost`, so a plain-HTTP deployment on another host can't stay logged in. Put the server behind an HTTPS proxy.
+
+With [Caddy](https://caddyserver.com), which gets the certificate by itself, this is the whole `Caddyfile`:
+
+```
+photos.example.com {
+    reverse_proxy localhost:8080
+}
+```
+
+The domain has to point to your server, with ports 80 and 443 reachable from the internet.
+
+With another proxy, forward the original `Host` header and allow request bodies of up to 1 GB, for uploads.
+
+### 3. Create user accounts
+
+Open the server in a browser and create the first account. Do this as soon as the server is running: until an account
+exists, anyone who can reach the server can create it.
+
+Then run this once for each other member of your family. All three options are required.
 
 ```shell
 docker exec familyphotos ./familyphotos users create -u <user_name> -n <display_name> -p <password>
 ```
 
-### 3. Set up HTTPS
+Everyone can change their password in the web settings.
 
-The session cookie is `Secure`: browsers only keep it over HTTPS or on `localhost`, so a plain-HTTP deployment on another host can't stay logged in. Put the server behind an HTTPS proxy.
+## Backup
 
+Back up the whole `STORAGE_PATH` folder, except `.previews`, which the server can generate again. Besides the photos, it
+contains the database with the accounts, shared folders, favorites and trash. If you set `DATABASE_URL`, back up that
+file too.
+
+Stop the server while copying, so that the database and the photos match:
+
+```shell
+docker compose stop
+sudo rsync -a --delete --exclude /.previews /path/to/photos/folder/ /path/to/backup/
+docker compose start
 ```
-http {
-    upstream familyphotos {
-        zone upstreams 1M;
-        server 127.0.0.1:8080;
-        keepalive 2;
-    }
 
-    server {
-        # HTTPS Config
-        listen 443 ssl http2;
-        listen [::]:443 ssl http2;
-        ssl_certificate /path/to/certificate.pem;
-        ssl_certificate_key /path/to/privkey.pem;
-        ssl_protocols TLSv1.2 TLSv1.3;
+`--delete` also removes photos from the backup if they no longer exist on the server.
 
-        server_name example.com;
+To restore, stop the server and copy everything back before starting it again. Don't start it with only the database:
+it removes the photos whose files are missing from the database, along with their favorites.
 
-        # Recommended for Performance (optional)
-        sendfile on;
-        tcp_nopush on;
-        tcp_nodelay on;
-        proxy_http_version 1.1;
-        proxy_set_header "Connection" "";
-        proxy_buffers 4 2M;
-        proxy_buffer_size 1M;
-        proxy_busy_buffers_size 2M;
+## Updating
 
-        
-        location ~ ^/(.*)$ {
-            client_max_body_size 1G;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_pass http://familyphotos/$1$is_args$args;
-            proxy_redirect off;
-        }
-    }
-}
+Make a [backup](#backup) first. An update can change the database, and older versions may not start with it afterwards.
+
+```shell
+docker compose pull
+docker compose up -d
 ```
 
 ## Android app
