@@ -1,0 +1,23 @@
+name: Image cleanup
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
+        with:
+          package: familyphotos
+          exclude-tags: latest,buildcache
+          keep-n-tagged: 10
+          delete-untagged: true
+          dry-run: true
