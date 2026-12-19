@@ -33,6 +33,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install sqlx-cli
         uses: taiki-e/install-action@v2
         with:
@@ -53,6 +54,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: server
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - uses: actions/setup-node@v7
         with:
           # node:sqlite (used by the harness to create databases) needs Node 22.13+
