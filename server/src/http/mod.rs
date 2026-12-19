@@ -1,4 +1,5 @@
 use crate::db::SessionStore;
+use crate::http::login_limiter::LoginLimiter;
 use crate::previews::PreviewGenerator;
 use crate::repo::users_repo::UsersRepository;
 use crate::utils::env_reader::AppRelease;
@@ -28,6 +29,7 @@ pub mod context;
 pub mod error;
 mod extractors;
 mod fragments;
+mod login_limiter;
 mod page_context;
 mod pages;
 mod prefs;
@@ -177,6 +179,7 @@ pub struct AppState {
     pub users_repo: UsersRepository,
     pub previews: PreviewGenerator,
     pub app_release: Option<AppRelease>,
+    pub login_limiter: LoginLimiter,
 }
 
 impl AppState {
@@ -190,6 +193,7 @@ impl AppState {
             write_pool,
             previews: PreviewGenerator::new(),
             app_release: None,
+            login_limiter: LoginLimiter::default(),
         }
     }
 

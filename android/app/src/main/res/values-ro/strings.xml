@@ -25,6 +25,7 @@
     <string name="login_loading">Se autentifică…</string>
     <string name="login_error_server_unreachable">Nu s-a putut stabili conexiunea cu serverul. Verificați adresa.</string>
     <string name="login_error_invalid_credentials">Nume de utilizator sau parolă incorectă.</string>
+    <string name="login_error_too_many_attempts">Prea multe încercări. Așteptați un minut și încercați din nou.</string>
     <string name="login_btn_check">Verifică</string>
     <string name="login_checking">Se verifică…</string>
     <string name="login_error_invalid_url">URL Invalid</string>

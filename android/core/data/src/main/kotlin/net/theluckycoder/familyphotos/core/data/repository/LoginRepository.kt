@@ -80,7 +80,11 @@ class LoginRepository @Inject internal constructor(
                 LoginResult.Success
             } else {
                 Log.w("LoginViewModel", "Login failed: ${response.code()} ${response.message()}")
-                LoginResult.InvalidCredentials
+                if (response.code() == HTTP_TOO_MANY_REQUESTS) {
+                    LoginResult.TooManyAttempts
+                } else {
+                    LoginResult.InvalidCredentials
+                }
             }
         } catch (e: Exception) {
             Log.e("LoginViewModel", "Login exception", e)
@@ -128,5 +132,9 @@ class LoginRepository @Inject internal constructor(
         } else {
             trimmed
         }
+    }
+
+    private companion object {
+        const val HTTP_TOO_MANY_REQUESTS = 429
     }
 }

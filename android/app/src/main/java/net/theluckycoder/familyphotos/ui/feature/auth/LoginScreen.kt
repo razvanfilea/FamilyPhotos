@@ -111,6 +111,7 @@ fun LoginScreen(viewModel: LoginViewModel = viewModel()) {
     val errorMessage = when (viewModel.loginError) {
         LoginResult.InvalidCredentials -> stringResource(R.string.login_error_invalid_credentials)
         LoginResult.ServerUnreachable -> stringResource(R.string.login_error_server_unreachable)
+        LoginResult.TooManyAttempts -> stringResource(R.string.login_error_too_many_attempts)
         LoginResult.Success, null -> null
     }
 

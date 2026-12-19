@@ -1,9 +1,17 @@
 use crate::model::user::{User, UserCredentials};
-use crate::utils::password_hash::validate_credentials;
+use crate::utils::password_hash::{generate_hash_from_password, validate_credentials};
 use argon2::password_hash;
 use axum_login::{AuthnBackend, UserId};
 use sqlx::{SqlitePool, query, query_as};
+use std::sync::LazyLock;
+use tokio::sync::Semaphore;
 use tokio::task;
+
+const MAX_PASSWORD_CHECKS: usize = 4;
+static PASSWORD_CHECKS: Semaphore = Semaphore::const_new(MAX_PASSWORD_CHECKS);
+
+/// Checked when the user doesn't exist, so that the response time doesn't reveal it
+static MISSING_USER_HASH: LazyLock<String> = LazyLock::new(|| generate_hash_from_password(""));
 
 #[derive(Clone)]
 pub struct UsersRepository {
@@ -72,21 +80,22 @@ impl AuthnBackend for UsersRepository {
         &self,
         creds: Self::Credentials,
     ) -> Result<Option<Self::User>, Self::Error> {
-        if let Some(user) = self.get_user(&creds.user_id).await {
-            return task::spawn_blocking(|| {
-                Ok(
-                    if validate_credentials(creds.password, &user.password_hash)? {
-                        Some(user)
-                    } else {
-                        None
-                    },
-                )
-            })
+        let user = self.get_user(&creds.user_id).await;
+        let permit = PASSWORD_CHECKS
+            .acquire()
             .await
-            .expect("Password verification failed unexpectedly");
-        }
+            .expect("Password check semaphore was closed");
 
-        Ok(None)
+        task::spawn_blocking(move || {
+            let _permit = permit;
+            let password_hash = user
+                .as_ref()
+                .map_or(MISSING_USER_HASH.as_str(), |user| &user.password_hash);
+            let is_valid = validate_credentials(creds.password, password_hash)?;
+            Ok(user.filter(|_| is_valid))
+        })
+        .await
+        .expect("Password verification failed unexpectedly")
     }
 
     async fn get_user(&self, user_id: &UserId<Self>) -> Result<Option<Self::User>, Self::Error> {

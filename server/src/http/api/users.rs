@@ -8,7 +8,7 @@ use crate::model::user::{SimpleUser, User, UserCredentials};
 use crate::utils::password_hash::{generate_hash_from_password, validate_credentials};
 use askama::Template;
 use axum::extract::State;
-use axum::http::{HeaderValue, StatusCode};
+use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Redirect, Response};
 use axum::routing::{get, post};
 use axum::{Form, Json, Router};
@@ -37,6 +37,7 @@ struct LoginForm {
 }
 
 async fn login_handler(
+    State(state): State<AppStateRef>,
     auth: AuthSession,
     WantsHtml(wants_html): WantsHtml,
     Form(form): Form<LoginForm>,
@@ -70,6 +71,28 @@ async fn login_handler(
         return error_response("Password is required");
     }
 
+    if state
+        .users_repo
+        .get_user(&credentials.user_id)
+        .await
+        .is_some()
+        && let Err(wait) = state.login_limiter.try_acquire(&credentials.user_id)
+    {
+        warn!("Too many login attempts for user: {}", credentials.user_id);
+        let message = "Too many attempts. Wait a minute and try again.";
+        return if wants_html {
+            login_error(message)
+        } else {
+            let retry_after = wait.as_secs_f64().ceil() as u64;
+            (
+                StatusCode::TOO_MANY_REQUESTS,
+                [(header::RETRY_AFTER, HeaderValue::from(retry_after))],
+                message,
+            )
+                .into_response()
+        };
+    }
+
     let user = match auth.authenticate(credentials.clone()).await {
         Ok(Some(user)) => user,
         Ok(None) => {
@@ -88,6 +111,8 @@ async fn login_handler(
             return internal_error();
         }
     };
+
+    state.login_limiter.reset(&user.id);
 
     if let Err(e) = auth.login(&user).await {
         error!("Failed to login user {} with error: {}", user.id, e);

@@ -1,5 +1,6 @@
 use crate::http::api::tests::{PASSWORD, TestServer};
 use crate::http::asset_cache_control;
+use crate::http::login_limiter::MAX_ATTEMPTS;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use sqlx::SqlitePool;
@@ -26,6 +27,54 @@ async fn test_session_cookie_attributes(pool: SqlitePool) {
     let cookie = response.header("set-cookie");
     for attribute in ["SameSite=Lax", "Secure", "HttpOnly", "Max-Age="] {
         assert!(cookie.contains(attribute), "{attribute}: {cookie}");
+    }
+}
+
+#[sqlx::test]
+async fn test_login_attempts_are_limited(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let anonymous = server.anonymous();
+    let wrong = "user_id=alice&password=wrong";
+    let correct = format!("user_id=alice&password={PASSWORD}");
+
+    for _ in 1..MAX_ATTEMPTS {
+        let response = anonymous.send(login_request(wrong, false)).await;
+        assert_eq!(response.status, StatusCode::UNAUTHORIZED);
+    }
+    let response = anonymous.send(login_request(&correct, false)).await;
+    assert_eq!(response.status, StatusCode::OK);
+
+    for _ in 0..MAX_ATTEMPTS {
+        let response = anonymous.send(login_request(wrong, false)).await;
+        assert_eq!(response.status, StatusCode::UNAUTHORIZED);
+    }
+    let response = anonymous.send(login_request(&correct, false)).await;
+    assert_eq!(response.status, StatusCode::TOO_MANY_REQUESTS);
+    let retry_after: u64 = response.header("retry-after").parse().unwrap();
+    assert!((1..=60).contains(&retry_after), "{retry_after}");
+
+    let response = anonymous.send(login_request(&correct, true)).await;
+    assert_eq!(response.status, StatusCode::OK);
+    assert!(response.text().contains("Too many attempts"));
+
+    let bob = format!("user_id=bob&password={PASSWORD}");
+    let response = anonymous.send(login_request(&bob, false)).await;
+    assert_eq!(response.status, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn test_missing_user_looks_like_wrong_password(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let anonymous = server.anonymous();
+
+    for htmx in [false, true] {
+        let [existing, missing] = ["alice", "nobody"].map(|user| {
+            let form = format!("user_id={user}&password=wrong");
+            anonymous.send(login_request(&form, htmx))
+        });
+        let (existing, missing) = (existing.await, missing.await);
+        assert_eq!(missing.status, existing.status);
+        assert_eq!(missing.text(), existing.text());
     }
 }
 
