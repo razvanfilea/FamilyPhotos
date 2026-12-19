@@ -151,6 +151,7 @@ fun FolderSharingBottomSheet(
     folder: NetworkFolderEntity,
     folderShares: SharedFolderAccess,
     currentUser: UserDto?,
+    serverAddress: String,
     onAddMember: (UserDto, expiresAt: Long?) -> Unit,
     onCreateLink: (canUpload: Boolean, expiresAt: Long?) -> Unit,
     onUpdatePermissions: (shareId: Long, canUpload: Boolean, canDelete: Boolean) -> Unit,
@@ -282,6 +283,7 @@ fun FolderSharingBottomSheet(
         items(folderShares.links, key = { it.sharedId }) { link ->
             FolderShareLink(
                 link = link,
+                serverAddress = serverAddress,
                 onDelete = { onDeleteShare(link.sharedId) },
                 modifier = Modifier.animateItem()
             )
@@ -582,6 +584,7 @@ private fun AddMembersPicker(
 @Composable
 private fun FolderShareLink(
     link: SharedFolderAccess.Link,
+    serverAddress: String,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -589,7 +592,7 @@ private fun FolderShareLink(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val isExpired = isExpired(link.expiresAt)
-    val url = "https://photos.razvan.cloud/s/${link.token}"
+    val url = "${serverAddress.trimEnd('/')}/s/${link.token}"
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showQrDialog by remember { mutableStateOf(false) }
 

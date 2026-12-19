@@ -125,6 +125,7 @@ fun FolderScreen(
 
         val networkFolder by folderScreenViewModel.networkFolder.collectAsState(null)
         val currentUser by folderScreenViewModel.currentUser.collectAsState(UserDto("", ""))
+        val serverAddress by folderScreenViewModel.serverAddress.collectAsState(null)
         val folderShares by folderScreenViewModel.folderShares.collectAsState(SharedFolderAccess.EMPTY)
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -227,6 +228,7 @@ fun FolderScreen(
                     folder = currentFolder,
                     folderShares = folderShares,
                     currentUser = currentUser,
+                    serverAddress = serverAddress.orEmpty(),
                     onAddMember = { user, expiresAt ->
                         folderScreenViewModel.addMemberToFolder(
                             currentFolder.id,

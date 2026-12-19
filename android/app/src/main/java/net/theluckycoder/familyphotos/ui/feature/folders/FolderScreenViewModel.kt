@@ -51,6 +51,7 @@ class FolderScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     val currentUser = userDataStore.user
+    val serverAddress = userDataStore.serverAddress
 
     var onClearedCallback: (() -> Unit)? = null
 
