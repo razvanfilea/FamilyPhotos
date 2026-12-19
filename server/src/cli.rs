@@ -1,9 +1,12 @@
 use crate::http::AppStateRef;
+use crate::http::api::users::validate_new_password;
 use crate::model::user::{User, validate_user_id};
 use crate::repo::PhotosRepo;
 use crate::utils::password_hash::generate_hash_from_password;
 use crate::{previews, tasks};
 use clap::{Parser, Subcommand};
+use rpassword::prompt_password;
+use std::io::IsTerminal;
 
 #[derive(Parser)]
 #[command(author, version, about, long_about = None)]
@@ -24,7 +27,7 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum UsersCommand {
-    /// Create a new user
+    /// Create a new user, asking for the password
     Create {
         #[arg(short, long)]
         /// The name used for login and the filesystem folder name
@@ -32,9 +35,11 @@ enum UsersCommand {
         #[arg(short, long)]
         /// The name visible to the user
         name: String,
+    },
+    /// Ask for a new password for a user, which also signs them out everywhere
+    ResetPassword {
         #[arg(short, long)]
-        /// User's password
-        password: String,
+        user_id: String,
     },
     /// List all users and their respective photo count
     List,
@@ -61,7 +66,6 @@ enum SessionsCommand {
     Clear,
 }
 
-/// Returns true if the program should exit.
 pub async fn run_cli(state: AppStateRef) -> bool {
     let cli = Cli::parse();
 
@@ -80,32 +84,30 @@ pub async fn run_cli(state: AppStateRef) -> bool {
 
 async fn user_commands(state: AppStateRef, command: UsersCommand) {
     match command {
-        UsersCommand::Create {
-            user_id,
-            name,
-            password,
-        } => {
-            let id = match validate_user_id(&user_id) {
-                Ok(id) => id,
+        UsersCommand::Create { user_id, name } => match create_user(state, &user_id, name).await {
+            Ok(user) => println!(
+                "User created with user name=\"{}\", name=\"{}\"",
+                user.id, user.name
+            ),
+            Err(message) => {
+                eprintln!("Error creating user: {message}");
+                std::process::exit(1);
+            }
+        },
+        UsersCommand::ResetPassword { user_id } => {
+            let result = match find_user(state, &user_id).await {
+                Ok(user) => match read_new_password() {
+                    Ok(password) => reset_password(state, &user, password).await,
+                    Err(message) => Err(message),
+                },
+                Err(message) => Err(message),
+            };
+            match result {
+                Ok(()) => println!("Password changed for user: {user_id}"),
                 Err(message) => {
-                    eprintln!("Error creating user: {message}");
-                    return;
+                    eprintln!("Error resetting the password: {message}");
+                    std::process::exit(1);
                 }
-            };
-            let user = User {
-                id,
-                name,
-                password_hash: generate_hash_from_password(password),
-            };
-
-            let user_result = state.users_repo.insert_user(&user).await;
-
-            match user_result {
-                Ok(_) => println!(
-                    "User created with user name=\"{}\", name=\"{}\"",
-                    user.id, user.name
-                ),
-                _ => eprintln!("Error creating user"),
             }
         }
         UsersCommand::List => {
@@ -153,6 +155,63 @@ async fn user_commands(state: AppStateRef, command: UsersCommand) {
     }
 }
 
+fn read_new_password() -> Result<String, String> {
+    let password = if std::io::stdin().is_terminal() {
+        let password = prompt_password("Password: ").map_err(|e| e.to_string())?;
+        validate_new_password(&password)?;
+        if prompt_password("Repeat the password: ").map_err(|e| e.to_string())? != password {
+            return Err("The passwords don't match".to_string());
+        }
+        password
+    } else {
+        let mut line = String::new();
+        let length = std::io::stdin()
+            .read_line(&mut line)
+            .map_err(|e| e.to_string())?;
+        if length == 0 {
+            return Err("No password given. With Docker, use `docker exec -it`".to_string());
+        }
+        line.trim_end_matches(['\r', '\n']).to_string()
+    };
+    validate_new_password(&password)?;
+    Ok(password)
+}
+
+async fn find_user(state: AppStateRef, user_id: &str) -> Result<User, String> {
+    state
+        .users_repo
+        .get_user(&user_id.trim().to_lowercase())
+        .await
+        .ok_or_else(|| "User not found".to_string())
+}
+
+async fn create_user(state: AppStateRef, user_id: &str, name: String) -> Result<User, String> {
+    let id = validate_user_id(user_id)?;
+    if state.users_repo.get_user(&id).await.is_some() {
+        return Err("This username is already taken".to_string());
+    }
+
+    let user = User {
+        id,
+        name,
+        password_hash: generate_hash_from_password(read_new_password()?),
+    };
+    state
+        .users_repo
+        .insert_user(&user)
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(user)
+}
+
+async fn reset_password(state: AppStateRef, user: &User, password: String) -> Result<(), String> {
+    state
+        .users_repo
+        .update_password(&user.id, &generate_hash_from_password(password))
+        .await
+        .map_err(|e| e.to_string())
+}
+
 async fn photos_commands(state: AppStateRef, command: PhotosCommand) {
     match command {
         PhotosCommand::ScanPhotos => {
@@ -172,5 +231,33 @@ async fn photos_commands(state: AppStateRef, command: PhotosCommand) {
             Ok(_) => println!("Hash computation finished"),
             Err(e) => eprintln!("Hash computation failed: {e}"),
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::http::api::tests::TestServer;
+    use crate::utils::password_hash::validate_credentials;
+    use axum::http::StatusCode;
+    use sqlx::SqlitePool;
+
+    #[sqlx::test]
+    async fn test_reset_password(pool: SqlitePool) {
+        let server = TestServer::new(pool).await;
+        let alice = server.login("alice").await;
+        let bob = server.login("bob").await;
+
+        assert!(find_user(server.state, "nobody").await.is_err());
+        assert_eq!(alice.get("/api/profile").await.status, StatusCode::OK);
+
+        let user = find_user(server.state, " Alice ").await.unwrap();
+        reset_password(server.state, &user, "new-password".into())
+            .await
+            .unwrap();
+        let user = server.state.users_repo.get_user("alice").await.unwrap();
+        assert!(validate_credentials("new-password", &user.password_hash).unwrap());
+        assert_ne!(alice.get("/api/profile").await.status, StatusCode::OK);
+        assert_eq!(bob.get("/api/profile").await.status, StatusCode::OK);
     }
 }

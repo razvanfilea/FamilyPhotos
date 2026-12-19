@@ -80,13 +80,18 @@ With another proxy, forward the original `Host` header and allow request bodies 
 Open the server in a browser and create the first account. Do this as soon as the server is running: until an account
 exists, anyone who can reach the server can create it.
 
-Then run this once for each other member of your family. All three options are required.
+Then run this once for each other member of your family. It asks for their password.
 
 ```shell
-docker exec familyphotos ./familyphotos users create -u <user_name> -n <display_name> -p <password>
+docker exec -it familyphotos ./familyphotos users create -u <user_name> -n <display_name>
 ```
 
-Everyone can change their password in the web settings.
+Everyone can change their password in the web settings. If someone forgets theirs, set a new one, which also signs them
+out everywhere:
+
+```shell
+docker exec -it familyphotos ./familyphotos users reset-password -u <user_name>
+```
 
 ## Backup
 

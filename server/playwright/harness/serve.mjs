@@ -131,16 +131,16 @@ generateMemoryPhotos(join(storagePath, 'public'));
 createDatabase(databasePath, { withSchema: false });
 
 const binary = buildServer();
-const cli = (...args) => run(binary, args, { env: serverEnv });
+const cli = (args, input = '') => run(binary, args, { env: serverEnv, input, stdio: ['pipe', 'ignore', 'inherit'] });
 
 log('Seeding users and photos…');
 for (const user of USERS) {
-    cli('users', 'create', '-u', user.id, '-n', user.name, '-p', user.password);
+    cli(['users', 'create', '-u', user.id, '-n', user.name], user.password);
 }
-cli('photos', 'scan-photos');
-cli('photos', 'generate-previews');
-cli('photos', 'generate-thumb-hashes');
-cli('photos', 'compute-hashes');
+cli(['photos', 'scan-photos']);
+cli(['photos', 'generate-previews']);
+cli(['photos', 'generate-thumb-hashes']);
+cli(['photos', 'compute-hashes']);
 writeFileSync(join(runDir, 'server.json'), JSON.stringify({ storagePath, previewsPath, databasePath, port }));
 
 log(`Starting the server on port ${port}`);

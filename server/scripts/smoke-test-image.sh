@@ -30,7 +30,7 @@ curl -sS --fail --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null "$url
 request -o /dev/null "$url/assets/css/main.css"
 echo "==> started"
 
-docker exec "$container" ./familyphotos users create -u smoke -n Smoke -p smoke-password >/dev/null
+docker exec -i "$container" ./familyphotos users create -u smoke -n Smoke <<<smoke-password >/dev/null
 request -o /dev/null -d 'user_id=smoke&password=smoke-password' "$url/api/login"
 request "$url/api/profile" | jq -e '.user_id == "smoke"' >/dev/null
 echo "==> logged in"
