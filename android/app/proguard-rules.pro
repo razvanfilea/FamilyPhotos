@@ -9,3 +9,5 @@
     public static void checkFieldIsNotNull(...);
     public static void checkParameterIsNotNull(...);
 }
+
+-dontwarn java.time.zone.ZoneRulesProvider
