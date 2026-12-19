@@ -110,17 +110,18 @@ http {
 
 ## Android app
 
-The app requires Android 11 or newer. Enter the address of your server on the login screen.
+The app requires Android 11 or newer. Download
+[familyphotos.apk](https://github.com/razvanfilea/FamilyPhotos/releases/latest/download/familyphotos.apk), install it,
+and enter the address of your server on the login screen. The app checks GitHub for new versions and offers to install
+them.
 
-To build it you need the Android SDK, including the NDK and CMake. This creates a debug APK in
+To build it yourself you need the Android SDK, including the NDK and CMake. This creates a debug APK in
 `android/app/build/outputs/apk/debug/`:
 
 ```shell
 cd android
 ./gradlew assembleDebug
 ```
-
-Your server can also offer new versions to the app, see `APP_LATEST_VERSION` and `APP_APK_PATH` below.
 
 ## Configuration
 
@@ -137,7 +138,8 @@ The server is configured through environment variables. Variables in bold **must
 - TZ: Time zone of capture times saved without one (EXIF dates without an offset, dates in file names),
   e.g. `Europe/Bucharest`, also the one the web shows dates in [default: the system's time zone, else UTC]
 - APP_LATEST_VERSION: The `versionCode` of the latest Android app, e.g. `303`. Set it together with `APP_APK_PATH`
-  to offer the update to older apps (in the `X-App-Latest-Version` header of the photo sync)
+  to offer the update to apps older than 3.2.1 (in the `X-App-Latest-Version` header of the photo sync). Newer apps
+  update from GitHub
 - APP_APK_PATH: Path to the APK of `APP_LATEST_VERSION`. Anyone can download it from `/api/app/download`, without
   logging in. The version is only announced while this file exists, so the APK can be replaced without a restart
 
