@@ -107,6 +107,11 @@ pub fn router(app_state: AppStateRef) -> Router {
 
     let unauthenticated_router = Router::new()
         .route("/login", get(user::login_page))
+        .route("/setup", get(user::setup_page))
+        .route(
+            "/ui/setup",
+            post(user::create_first_user).layer(middleware::from_fn(fragments::same_origin_writes)),
+        )
         .route("/folder/{folder_id}", get(folders::legacy_folder_redirect))
         .route(
             "/s/{token}",

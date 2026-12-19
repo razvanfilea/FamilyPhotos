@@ -1,5 +1,5 @@
 use crate::http::AppStateRef;
-use crate::model::user::User;
+use crate::model::user::{User, validate_user_id};
 use crate::repo::PhotosRepo;
 use crate::utils::password_hash::generate_hash_from_password;
 use crate::{previews, tasks};
@@ -85,8 +85,15 @@ async fn user_commands(state: AppStateRef, command: UsersCommand) {
             name,
             password,
         } => {
+            let id = match validate_user_id(&user_id) {
+                Ok(id) => id,
+                Err(message) => {
+                    eprintln!("Error creating user: {message}");
+                    return;
+                }
+            };
             let user = User {
-                id: user_id.trim().to_lowercase(),
+                id,
                 name,
                 password_hash: generate_hash_from_password(password),
             };

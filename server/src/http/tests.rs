@@ -2,7 +2,7 @@ use crate::http::api::tests::{PASSWORD, TestServer};
 use crate::http::asset_cache_control;
 use crate::http::login_limiter::MAX_ATTEMPTS;
 use axum::body::Body;
-use axum::http::{Request, StatusCode, header};
+use axum::http::{Method, Request, StatusCode, header};
 use sqlx::SqlitePool;
 
 fn login_request(form: &str, htmx: bool) -> Request<Body> {
@@ -76,6 +76,66 @@ async fn test_missing_user_looks_like_wrong_password(pool: SqlitePool) {
         assert_eq!(missing.status, existing.status);
         assert_eq!(missing.text(), existing.text());
     }
+}
+
+#[sqlx::test]
+async fn test_setup_creates_only_the_first_user(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let anonymous = server.anonymous();
+    let form = "user_id=+Dana+&name=Dana&password=long-password";
+
+    let response = anonymous.get("/setup").await;
+    assert_eq!(response.header("location"), "/login");
+    let response = anonymous.form(Method::POST, "/ui/setup", form).await;
+    assert_eq!(response.header("hx-redirect"), "/login");
+    assert!(server.state.users_repo.get_user("dana").await.is_none());
+
+    sqlx::query("delete from users")
+        .execute(server.pool())
+        .await
+        .unwrap();
+    let response = anonymous.get("/login").await;
+    assert_eq!(response.header("location"), "/setup");
+    let response = anonymous.get("/setup").await;
+    assert!(response.text().contains("Create the first account"));
+
+    for (form, error) in [
+        (
+            "user_id=public&name=Dana&password=long-password",
+            "reserved",
+        ),
+        (
+            "user_id=dana&name=+&password=long-password",
+            "Name is required",
+        ),
+        ("user_id=dana&name=Dana&password=short", "at least 8"),
+    ] {
+        let response = anonymous.form(Method::POST, "/ui/setup", form).await;
+        assert!(response.text().contains(error), "{form}");
+    }
+    let cross_origin = Request::post("/ui/setup")
+        .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+        .header(header::HOST, "photos.example")
+        .header(header::ORIGIN, "https://evil.example")
+        .body(Body::from(form))
+        .unwrap();
+    let response = anonymous.send(cross_origin).await;
+    assert_eq!(response.status, StatusCode::FORBIDDEN);
+    assert!(!server.state.users_repo.has_users().await.unwrap());
+
+    let response = anonymous.form(Method::POST, "/ui/setup", form).await;
+    assert_eq!(response.header("hx-redirect"), "/");
+    assert!(response.header("set-cookie").contains("HttpOnly"));
+    let user = server.state.users_repo.get_user("dana").await.unwrap();
+    assert_eq!(user.name, "Dana");
+    assert!(
+        !server
+            .state
+            .users_repo
+            .insert_first_user(&user)
+            .await
+            .unwrap()
+    );
 }
 
 #[sqlx::test]

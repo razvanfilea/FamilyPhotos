@@ -1,0 +1,45 @@
+{% extends "user/login_layout.html" %}
+{% import "user/macros.html" as user %}
+
+{% block title %}Set up - Family Photos{% endblock %}
+
+{% block form %}
+    <form class="fp-login__form" data-component="login-form" data-silent-errors data-testid="setup-form"
+          hx-post="/ui/setup" hx-target="#login-error" hx-swap="outerHTML"
+          hx-disable="find button[type=submit]">
+        <h2 class="fp-login__heading">Create the first account</h2>
+        <p class="fp-login__hint">This server has no accounts yet.</p>
+
+        <label class="fp-field">
+            <span class="fp-field__label">Name</span>
+            <span class="input w-full">
+                <input type="text" name="name" required autocomplete="name" autofocus data-testid="setup-name">
+            </span>
+        </label>
+
+        <label class="fp-field">
+            <span class="fp-field__label">Username</span>
+            <span class="input w-full">
+                <input type="text" name="user_id" required autocomplete="username" autocapitalize="none"
+                       spellcheck="false" data-testid="login-username">
+            </span>
+        </label>
+
+        <label class="fp-field">
+            <span class="fp-field__label">Password</span>
+            <span class="input w-full">
+                {% call user::password_input("new-password") %}{% endcall %}
+            </span>
+        </label>
+
+        <div id="login-error" hidden></div>
+        <template data-slot="network-error">
+            <div id="login-error" class="fp-login__error" role="alert" data-testid="login-error">Cannot connect to the server.</div>
+        </template>
+
+        <button type="submit" class="btn btn-primary w-full fp-login__submit" disabled data-testid="login-submit">
+            <span class="fp-login__submit-idle">Create account</span>
+            <span class="fp-login__submit-busy"><span class="loading loading-spinner loading-sm"></span> Creating account…</span>
+        </button>
+    </form>
+{% endblock %}

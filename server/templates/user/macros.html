@@ -1,0 +1,12 @@
+{% import "macros/icons.html" as icons %}
+
+{% macro password_input(autocomplete) -%}
+<input type="password" name="password" required autocomplete="{{ autocomplete }}"
+       data-testid="login-password">
+<button type="button" class="btn btn-ghost btn-circle btn-sm" data-component="password-toggle"
+        aria-label="Show password" aria-pressed="false" data-label-show="Show password"
+        data-label-hide="Hide password" data-testid="login-password-toggle">
+    <span class="fp-password-toggle__show">{% call icons::icon("visibility") %}{% endcall %}</span>
+    <span class="fp-password-toggle__hide">{% call icons::icon("visibility_off") %}{% endcall %}</span>
+</button>
+{%- endmacro %}

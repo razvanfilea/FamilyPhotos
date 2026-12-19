@@ -1,0 +1,12 @@
+{
+  "db_name": "SQLite",
+  "query": "insert into users (id, name, password_hash)\n            select $1, $2, $3 where not exists (select 1 from users)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Right": 3
+    },
+    "nullable": []
+  },
+  "hash": "6ddc28ef083f52ea29757cfe53312099ca59e00f9ab975c847f7073d072c0e52"
+}

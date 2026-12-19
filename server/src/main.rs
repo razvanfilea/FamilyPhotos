@@ -85,6 +85,9 @@ async fn main() {
         .expect("Failed to bind to port");
 
     info!("Server listening on port {}", vars.server_port);
+    if let Ok(false) = app_state.users_repo.has_users().await {
+        info!("There are no users yet: open the server in a browser to create the first one");
+    }
 
     axum::serve(listener, http_service)
         .with_graceful_shutdown(http::shutdown_signal())

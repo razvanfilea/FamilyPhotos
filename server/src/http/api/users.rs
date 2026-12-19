@@ -134,7 +134,7 @@ async fn login_handler(
     }
 }
 
-fn login_error(message: &str) -> Response {
+pub(crate) fn login_error(message: &str) -> Response {
     #[derive(Template)]
     #[template(path = "user/login_error.html")]
     struct ErrorTemplate<'a> {
@@ -184,6 +184,19 @@ async fn change_password(
     Ok(StatusCode::NO_CONTENT)
 }
 
+pub(crate) fn validate_new_password(password: &str) -> Result<(), String> {
+    let length = password.chars().count();
+    if length < MIN_PASSWORD_LENGTH {
+        return Err(format!(
+            "Password must be at least {MIN_PASSWORD_LENGTH} characters"
+        ));
+    }
+    if length > MAX_PASSWORD_LENGTH {
+        return Err("Password is too long".to_string());
+    }
+    Ok(())
+}
+
 pub(crate) async fn change_password_for(
     state: AppStateRef,
     auth: &AuthSession,
@@ -203,15 +216,7 @@ pub(crate) async fn change_password_for(
         ));
     }
 
-    let length = new_password.chars().count();
-    if length < MIN_PASSWORD_LENGTH {
-        return Err(HttpError::BadRequest(format!(
-            "Password must be at least {MIN_PASSWORD_LENGTH} characters"
-        )));
-    }
-    if length > MAX_PASSWORD_LENGTH {
-        return Err(HttpError::BadRequest("Password is too long".to_string()));
-    }
+    validate_new_password(&new_password).map_err(HttpError::BadRequest)?;
 
     let new_hash = task::spawn_blocking(move || generate_hash_from_password(new_password))
         .await

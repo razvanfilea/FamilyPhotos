@@ -2,7 +2,7 @@ use crate::model::user::{User, UserCredentials};
 use crate::utils::password_hash::{generate_hash_from_password, validate_credentials};
 use argon2::password_hash;
 use axum_login::{AuthnBackend, UserId};
-use sqlx::{SqlitePool, query, query_as};
+use sqlx::{SqlitePool, query, query_as, query_scalar};
 use std::sync::LazyLock;
 use tokio::sync::Semaphore;
 use tokio::task;
@@ -50,6 +50,26 @@ impl UsersRepository {
         .execute(&self.write_pool)
         .await
         .map(|_| ())
+    }
+
+    pub async fn has_users(&self) -> sqlx::Result<bool> {
+        query_scalar!(r#"select exists(select 1 from users) as "exists!: bool""#)
+            .fetch_one(&self.read_pool)
+            .await
+    }
+
+    /// Returns false, without inserting, if there already is a user
+    pub async fn insert_first_user(&self, user: &User) -> sqlx::Result<bool> {
+        query!(
+            "insert into users (id, name, password_hash)
+            select $1, $2, $3 where not exists (select 1 from users)",
+            user.id,
+            user.name,
+            user.password_hash
+        )
+        .execute(&self.write_pool)
+        .await
+        .map(|result| result.rows_affected() == 1)
     }
 
     pub async fn update_password(&self, user_id: &str, password_hash: &str) -> sqlx::Result<()> {

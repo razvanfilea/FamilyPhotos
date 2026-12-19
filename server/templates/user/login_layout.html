@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block body_class %}fp-login-body{% endblock %}
+
+{% block body %}
+<main class="fp-login">
+    <div class="fp-login__mosaic" aria-hidden="true">
+        <div class="fp-login__tiles">{% for _ in 0..40 %}<span></span>{% endfor %}</div>
+    </div>
+
+    <header class="fp-login__brand">
+        <img src="/assets/fav/icon-192.png" alt="" width="80" height="80" class="fp-login__logo">
+        <h1 class="fp-login__title">Family Photos</h1>
+        <p class="fp-login__tagline">Your family's moments, kept at home.</p>
+    </header>
+
+    {% block form %}{% endblock %}
+</main>
+{% endblock %}
