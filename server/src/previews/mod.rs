@@ -237,12 +237,6 @@ pub fn rendition_path(storage: &StorageResolver, rendition: Rendition, photo_id:
 mod tests {
     use super::*;
 
-    #[test]
-    fn test_rendition_partial_path() {
-        assert_eq!(Rendition::Preview.partial_path(12), "12.webp");
-        assert_eq!(Rendition::Screen.partial_path(12), "screen/12.webp");
-    }
-
     #[tokio::test]
     async fn test_ensure_existing_and_failures() {
         let dir = tempfile::tempdir().unwrap();

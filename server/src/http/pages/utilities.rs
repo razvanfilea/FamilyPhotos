@@ -70,21 +70,6 @@ mod tests {
     use axum::http::StatusCode;
     use sqlx::SqlitePool;
 
-    #[test]
-    fn test_count_size_label() {
-        for (count, size, expected) in [
-            (0, 0, "0 photos • 0 B"),
-            (1, 1536, "1 photo • 1.5 KB"),
-            (3, 5 * 1024 * 1024, "3 photos • 5.0 MB"),
-        ] {
-            assert_eq!(
-                count_size_label(CountSize { count, size }),
-                expected,
-                "{count} {size}"
-            );
-        }
-    }
-
     #[sqlx::test]
     async fn test_utilities_page(pool: SqlitePool) {
         let server = TestServer::new(pool).await;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs every check before a merge, stopping at the first failure.
+# Runs every check before a merge, the quick JS ones in parallel with cargo, stopping at the first failure.
 # Usage: scripts/check.sh [--port N] [--firefox] [--no-e2e]
 #   --port N    e2e server port (default 8081)
 #   --firefox   also run the e2e suite in Firefox; its failures are reported but not fatal
@@ -29,24 +29,30 @@ fi
 
 logs="$(mktemp -d "${TMPDIR:-/tmp}/fp-check.XXXXXX")"
 step() {
-    local name="$1"; shift
-    echo "==> $name"
+    local name="$1" start=$SECONDS; shift
     if ! "$@" >"$logs/$name.log" 2>&1; then
         tail -n 40 "$logs/$name.log" >&2
         echo "FAILED: $name (log: $logs/$name.log)" >&2
-        exit 1
+        return 1
     fi
+    echo "==> $name ($((SECONDS - start))s)"
 }
 
-step build cargo build
-step test cargo test
-step clippy cargo clippy --all-targets -- -D warnings
-step fmt cargo fmt --check
-step sqlx cargo sqlx prepare --check
 step css bash -c 'rm -f assets/css/main.css && npm run prod'
-step typecheck npm run typecheck
-step knip npm run knip
-step unit npm run test:unit
+
+pids=()
+step fmt cargo fmt --check & pids+=($!)
+step typecheck npm run typecheck & pids+=($!)
+step knip npm run knip & pids+=($!)
+step unit npm run test:unit & pids+=($!)
+trap 'kill "${pids[@]}" 2>/dev/null || true' EXIT
+
+step sqlx cargo sqlx prepare --check
+step clippy cargo clippy --all-targets -- -D warnings
+step test env TZ=UTC cargo test
+for pid in "${pids[@]}"; do wait "$pid"; done
+trap - EXIT
+
 if [[ $e2e -eq 1 ]]; then
     step e2e npm run test
     if [[ $firefox -eq 1 ]]; then

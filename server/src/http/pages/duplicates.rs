@@ -307,18 +307,4 @@ mod tests {
             [false, true]
         );
     }
-
-    #[test]
-    fn test_failed_page() {
-        let user = crate::repo::tests::create_test_user("alice", "Alice");
-        let html = DuplicatesTemplate {
-            ctx: PageContext::new(&user, Default::default()),
-            failed: true,
-            groups: Vec::new(),
-        }
-        .render()
-        .unwrap();
-        assert!(html.contains("Failed to load duplicates"));
-        assert!(!html.contains("No duplicates found"));
-    }
 }

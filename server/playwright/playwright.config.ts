@@ -14,6 +14,7 @@ process.env.TZ = 'Europe/Bucharest';
 const port = process.env.FP_E2E_PORT;
 const baseURL = `http://localhost:${port}`;
 const unitSpecs = /unit-.*\.spec\.ts/;
+const mobileSpecs = /\/(a11y|grid|navigation|selection|shell|upload|viewer)\.spec\.ts/;
 // Firefox is a coordinator check before merges, not part of the default run: FP_E2E_FIREFOX=1 adds it
 // (install it once with `PLAYWRIGHT_BROWSERS_PATH=0 npx playwright install firefox`).
 const firefox = process.env.FP_E2E_FIREFOX
@@ -46,7 +47,7 @@ export default defineConfig({
     projects: [
         { name: 'unit', testMatch: unitSpecs },
         { name: 'chromium', testIgnore: unitSpecs, use: { ...devices['Desktop Chrome'] } },
-        { name: 'Mobile Chrome', testIgnore: unitSpecs, use: { ...devices['Pixel 7'] } },
+        { name: 'Mobile Chrome', testMatch: mobileSpecs, use: { ...devices['Pixel 7'] } },
         ...firefox,
         ...webkit,
     ],

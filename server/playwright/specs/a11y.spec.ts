@@ -91,7 +91,8 @@ test.describe('open states', () => {
     test('sharing dialog', async ({ alicePage: page }) => {
         await gotoReady(page, `/folders/${folderId('Holiday')}`);
         await page.getByTestId('folder-share').click();
-        await expect(page.locator('dialog[open]')).toBeVisible();
+        await expect(page.getByTestId('sharing-add').getByText('Add member')).toBeVisible();
+        await expect(page.getByTestId('sharing-link-add').getByText('Create link')).toBeVisible();
         await expectAccessible(page);
     });
 });

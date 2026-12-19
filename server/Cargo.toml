@@ -66,5 +66,11 @@ opt-level = 3
 [profile.dev.package.askama_derive]
 opt-level = 3
 
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
 [lints.rust]
 async_fn_in_trait = "allow"

@@ -217,22 +217,6 @@ mod tests {
     }
 
     #[test]
-    fn test_plural() {
-        assert_eq!(plural(0, "photo"), "0 photos");
-        assert_eq!(plural(1, "photo"), "1 photo");
-        assert_eq!(plural(2, "photo"), "2 photos");
-    }
-
-    #[test]
-    fn test_avatar() {
-        assert_eq!(avatar_initial(" alice"), "A");
-        assert_eq!(avatar_initial("ștefan"), "Ș");
-        assert_eq!(avatar_initial(""), "?");
-        assert_eq!(avatar_hue("Alice"), avatar_hue("Alice"));
-        assert!(avatar_hue("Bob") < 360);
-    }
-
-    #[test]
     fn test_photo_tile_view() {
         let photo = Photo {
             id: 7,

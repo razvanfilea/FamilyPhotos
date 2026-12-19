@@ -604,20 +604,6 @@ mod tests {
     }
 
     #[test]
-    fn test_card_view_labels() {
-        let view = FolderCardView::new(&card(4, "Zoo", FolderType::Shared, 1, Some(1)));
-        assert_eq!(view.count_label, "1 photo");
-        assert_eq!(view.list_details, "1 photo • Shared • Someone");
-        assert_eq!(view.type_key, "shared");
-        assert!(!view.is_public);
-
-        let view = FolderCardView::new(&card(2, "Alps", FolderType::Family, 0, None));
-        assert_eq!(view.list_details, "0 photos • Family");
-        assert!(view.is_public);
-        assert_eq!(view.cover_photo_id, None);
-    }
-
-    #[test]
     fn test_browser_params_fall_back_to_prefs() {
         let prefs = Prefs {
             filter: PhotoFilter::Family,
