@@ -10,10 +10,10 @@ It's expected that you run a proxy like Nginx to handle TLS if you need it.
 
 ### Docker
 
-Clone the repository and run the following command to build a docker image:
+Clone the repository and run the following command from its root to build a docker image:
 
 ```shell
-docker build -t familyphotos .
+docker build -t familyphotos server/
 ```
 
 ### Docker Compose

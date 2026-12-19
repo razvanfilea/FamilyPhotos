@@ -9,17 +9,32 @@
   ],
   "packageRules": [
     {
+      "matchFileNames": [
+        "server/**",
+        ".github/**"
+      ],
       "matchUpdateTypes": [
         "minor",
         "patch",
         "digest"
       ],
       "automerge": false,
-      "groupName": "all non-major dependencies",
-      "groupSlug": "all-minor-patch",
-      "matchPackageNames": [
-        "*"
-      ]
+      "groupName": "all non-major server dependencies",
+      "groupSlug": "server-minor-patch"
+    },
+    {
+      "matchFileNames": [
+        "android/**"
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "digest"
+      ],
+      "automerge": true,
+      "groupName": "all non-major Android dependencies",
+      "groupSlug": "android-minor-patch"
     }
   ]
 }
