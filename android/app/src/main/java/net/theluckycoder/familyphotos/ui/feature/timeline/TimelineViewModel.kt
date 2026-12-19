@@ -70,6 +70,9 @@ class TimelineViewModel @Inject constructor(
     }
 
     fun refreshPhotos() {
+        if (!BuildConfig.DEBUG && !BuildConfig.BENCHMARK) {
+            viewModelScope.launch { appUpdateRepository.checkForUpdate() }
+        }
         if (refreshJob?.isActive == true) return
 
         refreshJob = viewModelScope.launch(Dispatchers.IO) {

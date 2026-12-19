@@ -10,6 +10,7 @@ import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.content.pm.SigningInfo
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.FloatRange
 import androidx.core.content.ContextCompat
@@ -25,8 +26,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import net.theluckycoder.familyphotos.core.data.di.IOCoroutineScope
-import net.theluckycoder.familyphotos.core.data.di.NetworkModule
+import net.theluckycoder.familyphotos.core.data.model.network.AppRelease
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
@@ -34,14 +37,17 @@ import java.io.IOException
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.hours
 
 @Singleton
 class AppUpdateRepository @Inject internal constructor(
     @param:ApplicationContext
     private val context: Context,
-    private val okHttpClient: OkHttpClient,
     private val scope: IOCoroutineScope,
 ) {
+
+    // The injected client sends every request, with the session cookie, to the user's server
+    private val gitHubClient by lazy { OkHttpClient() }
 
     sealed interface UpdateState {
         data object Idle : UpdateState
@@ -59,14 +65,31 @@ class AppUpdateRepository @Inject internal constructor(
 
     private val _latestVersion = MutableStateFlow<Int?>(null)
 
-    /**
-     * Newest app version code announced by the server in its sync responses, null until a sync
-     * announces one. Kept in memory only: each app start relies on the next sync.
-     */
     val latestVersion: StateFlow<Int?> = _latestVersion.asStateFlow()
 
-    fun setLatestVersion(versionCode: Int) {
-        _latestVersion.value = versionCode
+    @Volatile
+    private var lastCheck: Long? = null
+
+    suspend fun checkForUpdate() = withContext(Dispatchers.IO) {
+        val now = SystemClock.elapsedRealtime()
+        if (lastCheck?.let { now - it < CHECK_INTERVAL_MS } == true) return@withContext
+
+        try {
+            val request = Request.Builder().url("$RELEASE_URL/version.json").build()
+            gitHubClient.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    Log.w(TAG, "Update check failed: HTTP ${response.code}")
+                    return@withContext
+                }
+                val release = json.decodeFromString<AppRelease>(response.body.string())
+                _latestVersion.value = release.versionCode
+                lastCheck = now
+            }
+        } catch (e: IOException) {
+            Log.w(TAG, "Update check failed", e)
+        } catch (e: SerializationException) {
+            Log.e(TAG, "The latest release has an invalid version.json", e)
+        }
     }
 
     private val _updateState = MutableStateFlow<UpdateState>(UpdateState.Idle)
@@ -138,11 +161,11 @@ class AppUpdateRepository @Inject internal constructor(
             val partFile = File(directory, "$APK_NAME.part")
             try {
                 val request = Request.Builder()
-                    .url("${NetworkModule.PLACEHOLDER_BASE_URL}api/app/download")
+                    .url("$RELEASE_URL/familyphotos.apk")
                     .header("Accept-Encoding", "identity")
                     .build()
 
-                okHttpClient.newCall(request).execute().use { response ->
+                gitHubClient.newCall(request).execute().use { response ->
                     if (!response.isSuccessful) {
                         Log.e(TAG, "APK download failed: HTTP ${response.code}")
                         return@withContext DownloadResult.Failed
@@ -304,7 +327,7 @@ class AppUpdateRepository @Inject internal constructor(
                 Rejection("package ${info.packageName}, expected ${context.packageName}")
 
             info.longVersionCode < versionCode ->
-                Rejection("versionCode ${info.longVersionCode}, but the server announced $versionCode")
+                Rejection("versionCode ${info.longVersionCode}, but the release announced $versionCode")
 
             updateSigners.isEmpty() -> Rejection("the APK isn't signed", wrongSignature = true)
 
@@ -333,6 +356,10 @@ class AppUpdateRepository @Inject internal constructor(
 
     private companion object {
         const val TAG = "AppUpdateRepository"
+        const val RELEASE_URL =
+            "https://github.com/razvanfilea/FamilyPhotos/releases/latest/download"
+        val CHECK_INTERVAL_MS = 24.hours.inWholeMilliseconds
+        val json = Json { ignoreUnknownKeys = true }
         const val DIRECTORY_NAME = "updates"
         const val APK_NAME = "FamilyPhotos.apk"
         const val NO_SESSION = -1
