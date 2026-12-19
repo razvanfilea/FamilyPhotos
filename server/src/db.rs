@@ -29,19 +29,24 @@ pub async fn init_pools(database_url: &str) -> (SqlitePool, SqlitePool) {
         .pragma("temp_store", "memory")
         .pragma("cache_size", "-20000");
 
-    let read_pool = SqlitePoolOptions::new()
-        .min_connections(1)
-        .max_connections(read_connections)
-        .connect_with(connection_options.clone().read_only(true))
-        .await
-        .expect("Failed to create Read-Only DB Pool");
-
     let write_pool = SqlitePoolOptions::new()
         .min_connections(0)
         .max_connections(1)
-        .connect_with(connection_options.optimize_on_close(true, None))
+        .connect_with(
+            connection_options
+                .clone()
+                .create_if_missing(true)
+                .optimize_on_close(true, None),
+        )
         .await
         .expect("Failed to create Write DB Pool");
+
+    let read_pool = SqlitePoolOptions::new()
+        .min_connections(1)
+        .max_connections(read_connections)
+        .connect_with(connection_options.read_only(true))
+        .await
+        .expect("Failed to create Read-Only DB Pool");
 
     (read_pool, write_pool)
 }
@@ -112,6 +117,21 @@ mod tests {
         .fetch_all(pool)
         .await
         .unwrap()
+    }
+
+    #[tokio::test]
+    async fn test_init_pools_creates_missing_database() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("new.db");
+
+        let (read_pool, write_pool) = super::init_pools(path.to_str().unwrap()).await;
+        super::run_migrations(&write_pool).await;
+
+        let users: i64 = sqlx::query_scalar("select count(*) from users")
+            .fetch_one(&read_pool)
+            .await
+            .unwrap();
+        assert_eq!(users, 0);
     }
 
     #[sqlx::test]
