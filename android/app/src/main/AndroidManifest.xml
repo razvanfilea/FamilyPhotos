@@ -25,7 +25,7 @@
 
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
 
-    <!-- In-app updates: the APK is downloaded from the server, not from a store -->
+    <!-- In-app updates: the APK is downloaded from GitHub, not from a store -->
     <uses-permission
         android:name="android.permission.REQUEST_INSTALL_PACKAGES"
         tools:ignore="RequestInstallPackagesPolicy" />

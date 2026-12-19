@@ -41,7 +41,6 @@ internal class SyncRepository @Inject constructor(
     private val settingsDataStore: SettingsDataStore,
     private val sharedActivityStore: SharedActivityStore,
     private val database: PhotosDatabase,
-    private val appUpdateRepository: AppUpdateRepository,
 ) {
 
     enum class DownloadResponse {
@@ -69,7 +68,6 @@ internal class SyncRepository @Inject constructor(
         }
 
         val response = syncService.get().getEventLogsList(lastSyncedEventLogId)
-        recordLatestAppVersion(response)
 
         if (!response.isSuccessful) {
             favoritesAsync.cancel()
@@ -148,11 +146,6 @@ internal class SyncRepository @Inject constructor(
         )
     }
 
-    private fun recordLatestAppVersion(response: Response<*>) {
-        response.headers()[LATEST_APP_VERSION_HEADER]?.toIntOrNull()
-            ?.let { appUpdateRepository.setLatestVersion(it) }
-    }
-
     suspend fun downloadUserPhotos(): DownloadResponse = coroutineScope {
         val userId = userDataStore.getUser()?.userId
             ?: return@coroutineScope DownloadResponse.NOT_LOGGED_IN
@@ -163,7 +156,6 @@ internal class SyncRepository @Inject constructor(
         val favoritePhotosResponse = photosService.get().getFavorites()
 
         val photosResponse = photosAsync.await()
-        recordLatestAppVersion(photosResponse)
 
         if (photosResponse.isSuccessful) {
             val fullPhotos = photosResponse.body()!!
@@ -268,6 +260,5 @@ internal class SyncRepository @Inject constructor(
 
     private companion object {
         const val TAG = "SyncRepository"
-        const val LATEST_APP_VERSION_HEADER = "X-App-Latest-Version"
     }
 }
