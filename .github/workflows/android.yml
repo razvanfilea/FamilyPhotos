@@ -29,4 +29,4 @@ jobs:
           distribution: temurin
           java-version: 25
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew assembleDebug :core:data:testDebugUnitTest
+      - run: ./gradlew assembleDebug :app:assembleRelease :core:data:testDebugUnitTest
