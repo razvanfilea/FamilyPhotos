@@ -2,7 +2,6 @@
 // Usage as a script: node playwright/harness/exif.mjs <file.jpg> "YYYY:MM:DD HH:MM:SS"
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 
 /** A minimal little-endian EXIF APP1 segment: IFD0 → Exif IFD → DateTimeOriginal. */
 function exifSegment(dateTime) {
@@ -53,7 +52,7 @@ export function setExifDate(file, dateTime) {
     writeFileSync(file, withExifDate(readFileSync(file), dateTime));
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+if (process.argv[1]?.endsWith('/exif.mjs')) {
     const [file, dateTime] = process.argv.slice(2);
     setExifDate(file, dateTime);
 }

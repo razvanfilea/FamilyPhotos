@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, gotoReady, loginAs, test, waitForApp } from '../fixtures/auth';
+import { NETWORK_CHANGED, expect, gotoReady, loginAs, test, waitForApp } from '../fixtures/auth';
 import { folderId } from '../harness/seed';
 
 interface Destination {
@@ -43,7 +43,8 @@ function watchPage(page: Page, baseURL: string) {
         // Chrome logs the 404 status of the not-found page itself
         const expected404 = message.text().startsWith('Failed to load resource')
             && message.location().url.endsWith(NOT_FOUND_PATH);
-        if (message.type() === 'error' && !expected404) problems.push(message.text());
+        const interrupted = message.text().includes(NETWORK_CHANGED);
+        if (message.type() === 'error' && !expected404 && !interrupted) problems.push(message.text());
     });
     page.on('pageerror', (error) => problems.push(error.message));
     return { external, problems };
@@ -94,7 +95,7 @@ test.describe('navigation shell', () => {
 
     test('the bottom navigation works on phones', async ({ alicePage: page, isMobile }) => {
         test.skip(!isMobile, 'Phone layout');
-        await page.goto('/');
+        await gotoReady(page, '/');
         await page.getByTestId('bottom-nav-folders').click();
         await expect(page).toHaveURL('/folders');
         await expect(page.getByTestId('bottom-nav-folders')).toHaveAttribute('aria-current', 'page');

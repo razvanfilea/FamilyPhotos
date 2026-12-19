@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRequestContext, Page } from '@playwright/test';
-import { expect, gotoReady, loginAs, test, type UserId } from '../fixtures/auth';
+import { expect, gotoReady, loginAs, test, type UserId, reloadReady } from '../fixtures/auth';
 import { folderId, getSeed, photo, type SeedPhoto } from '../harness/seed';
 import { formatDate } from '../../assets/js/core/format.js';
 import { EXTEND_THRESHOLD, WINDOW_AFTER, WINDOW_BEFORE } from '../../assets/js/viewer/source.js';
@@ -311,13 +311,13 @@ test.describe('actions', () => {
         await expect(star).toHaveAttribute('aria-pressed', 'true');
         await expect(star).toHaveAccessibleName('Remove from favorites');
 
-        await page.reload();
+        await reloadReady(page);
         await expectShowing(page, id);
         await expect(star).toHaveAttribute('aria-pressed', 'true');
 
         await page.keyboard.press('f');
         await expect(star).toHaveAttribute('aria-pressed', 'false');
-        await page.reload();
+        await reloadReady(page);
         await expectShowing(page, id);
         await expect(star).toHaveAttribute('aria-pressed', 'false');
     });

@@ -1,4 +1,4 @@
-import { test as base, expect, type Browser, type Page, type TestInfo } from '@playwright/test';
+import { test as base, expect, type Browser, type Page, type Request, type Response, type TestInfo } from '@playwright/test';
 import { USERS } from '../harness/users.mjs';
 import { storageStatePath } from '../harness/run';
 
@@ -25,9 +25,39 @@ export async function waitForApp(page: Page) {
 
 /** Navigates and waits until the page is interactive. */
 export async function gotoReady(page: Page, url: string) {
-    const response = await page.goto(url);
+    const response = await retryOnNetworkChange(page, () => page.goto(url));
     await waitForApp(page);
     return response;
+}
+
+/** Reloads and waits until the page is interactive. */
+export async function reloadReady(page: Page) {
+    await retryOnNetworkChange(page, () => page.reload());
+    await waitForApp(page);
+}
+
+export const NETWORK_CHANGED = 'net::ERR_NETWORK_CHANGED';
+
+/** Chromium drops requests, even to localhost, when a network interface changes (e.g. a Docker container starts). */
+async function retryOnNetworkChange(page: Page, load: () => Promise<Response | null>, attempts = 5) {
+    let interrupted = false;
+    const onRequestFailed = (request: Request) => {
+        if (request.failure()?.errorText === NETWORK_CHANGED) interrupted = true;
+    };
+    page.on('requestfailed', onRequestFailed);
+    try {
+        for (let attempt = 1; ; attempt++) {
+            interrupted = false;
+            try {
+                const response = await load();
+                if (!interrupted || attempt === attempts) return response;
+            } catch (error) {
+                if (!String(error).includes(NETWORK_CHANGED) || attempt === attempts) throw error;
+            }
+        }
+    } finally {
+        page.off('requestfailed', onRequestFailed);
+    }
 }
 
 /** A page in a new context of the current project's device, logged in with the user's saved session. */

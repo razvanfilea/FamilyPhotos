@@ -37,12 +37,12 @@ test.describe('pages', () => {
     }
 
     test('login', async ({ page }) => {
-        await page.goto('/login');
+        await gotoReady(page, '/login');
         await expectAccessible(page);
     });
 
     test('not found', async ({ alicePage: page }) => {
-        const response = await page.goto('/no-such-page');
+        const response = await gotoReady(page, '/no-such-page');
         expect(response?.status()).toBe(404);
         await expectAccessible(page);
     });

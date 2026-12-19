@@ -1,4 +1,4 @@
-import { expect, gotoReady } from '../fixtures/auth';
+import { expect, gotoReady, reloadReady } from '../fixtures/auth';
 import { test } from '../fixtures/folders';
 import { USERS } from '../harness/users.mjs';
 
@@ -49,7 +49,7 @@ test.describe('sharing', () => {
         await expect(member(page, 'Bob').getByTestId('sharing-permission')).toHaveText('Can upload & delete');
         await expect(member(page, 'Bob').getByTestId('sharing-permission-view')).toBeHidden();
 
-        await bobPage.reload();
+        await reloadReady(bobPage);
         await expect(bobPage.getByTestId('folder-upload')).toBeVisible();
         await expect(bobPage.getByTestId('folder-page')).toHaveAttribute('data-can-delete', 'true');
 

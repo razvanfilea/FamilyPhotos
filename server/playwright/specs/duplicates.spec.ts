@@ -1,5 +1,5 @@
 import type { Page, PlaywrightWorkerArgs } from '@playwright/test';
-import { expect, gotoReady, loginAs, test } from '../fixtures/auth';
+import { expect, gotoReady, loginAs, test, reloadReady } from '../fixtures/auth';
 import { apiAs, photoInfo } from '../fixtures/library';
 
 const position = (page: Page) => page.getByTestId('dup-position');
@@ -173,7 +173,7 @@ test.describe('duplicates of a user', () => {
         expect((await photoInfo(carol, rootCopy)).photo.trashed_on).not.toBeNull();
         expect((await photoInfo(carol, folderCopy)).photo.trashed_on).toBeNull();
 
-        await page.reload();
+        await reloadReady(page);
         await expect(position(page)).toHaveText('Group 1 of 2');
         await carol.dispose();
     });

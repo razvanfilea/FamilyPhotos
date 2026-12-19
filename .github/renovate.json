@@ -32,7 +32,7 @@
         "pin",
         "digest"
       ],
-      "automerge": true,
+      "automerge": false,
       "groupName": "all non-major Android dependencies",
       "groupSlug": "android-minor-patch"
     }

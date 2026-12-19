@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, gotoReady } from '../fixtures/auth';
+import { expect, gotoReady, reloadReady } from '../fixtures/auth';
 import { test } from '../fixtures/folders';
 import { folderId, getSeed } from '../harness/seed';
 
@@ -42,7 +42,7 @@ test.describe('folders tab', () => {
 
         await page.getByTestId('filter-chip-family').click();
         await expect(card(page, 'Family Trip')).toBeVisible();
-        await page.reload();
+        await reloadReady(page);
         await expect(page.getByTestId('filter-chip-family')).toHaveAttribute('aria-pressed', 'true');
         await expect(card(page, 'Holiday')).toHaveCount(0);
     });
@@ -58,7 +58,7 @@ test.describe('folders tab', () => {
         await expect(card(page, 'Holiday').getByTestId('folder-card-meta')).toHaveText('8 photos • Personal');
         await expect(card(page, 'Family Trip').getByTestId('folder-card-meta')).toHaveText('5 photos • Family');
 
-        await page.reload();
+        await reloadReady(page);
         await expect(page.getByTestId('folder-list')).toHaveAttribute('data-view', 'list');
         await page.getByTestId('folder-view-toggle').click();
         await expect(page.getByTestId('folder-list')).toHaveAttribute('data-view', 'grid');

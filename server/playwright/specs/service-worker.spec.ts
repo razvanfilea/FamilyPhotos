@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { gotoReady, loginAs } from '../fixtures/auth';
+import { gotoReady, loginAs, reloadReady } from '../fixtures/auth';
 
 // The only spec that lets the service worker run (the dev server it talks to caches no assets)
 test.use({ serviceWorkers: 'allow' });
@@ -14,7 +14,7 @@ async function openTimeline(page: Page) {
     // The first load installs the worker; it controls the pages after it
     await page.evaluate(() => navigator.serviceWorker.ready);
     await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller != null)).toBe(true);
-    await page.reload();
+    await reloadReady(page);
     await expect(page.getByTestId('photo-tile').first()).toBeVisible();
     await expect.poll(async () => (await previewIds(page)).length).toBeGreaterThan(0);
 }
@@ -83,7 +83,7 @@ test.describe('service worker', () => {
     test('the settings page clears the stored previews', async ({ page }) => {
         await openTimeline(page);
 
-        await page.goto('/settings');
+        await gotoReady(page, '/settings');
         await page.getByTestId('settings-clear-previews').click();
 
         await expect(page.getByTestId('toasts')).toContainText('Cached previews cleared');
@@ -95,7 +95,7 @@ test.describe('service worker', () => {
 
         // The session ends elsewhere (it expired, or another tab signed out)
         expect((await page.request.post('/api/logout')).ok()).toBe(true);
-        await page.goto('/login');
+        await gotoReady(page, '/login');
 
         await expect.poll(() => previewIds(page)).toEqual([]);
     });

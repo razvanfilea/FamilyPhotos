@@ -1,7 +1,7 @@
 // Seeds what needs the HTTP API (the server was started and filled with photos by serve.mjs),
 // saves a logged-in session per user and writes the seed manifest used by the specs.
 
-import { chromium, type APIRequestContext, type FullConfig } from '@playwright/test';
+import { chromium, type APIRequestContext, type APIResponse, type FullConfig } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { USERS } from './users.mjs';
@@ -17,7 +17,7 @@ interface PhotoJson {
     trashed_on: number | null;
 }
 
-async function ok(response: Awaited<ReturnType<APIRequestContext['get']>>) {
+async function ok(response: APIResponse) {
     if (!response.ok()) {
         throw new Error(`${response.url()} failed: ${response.status()} ${await response.text()}`);
     }

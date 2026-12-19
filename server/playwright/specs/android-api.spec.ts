@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { APIRequestContext } from '@playwright/test';
+import type { APIResponse } from '@playwright/test';
 import { user } from '../fixtures/auth';
 import { apiAs, uploadPhoto } from '../fixtures/library';
 
@@ -23,7 +23,7 @@ function expectShape(value: Record<string, unknown>, shape: Record<string, strin
     }
 }
 
-const json = async (response: Awaited<ReturnType<APIRequestContext['get']>>, status = 200) => {
+const json = async (response: APIResponse, status = 200) => {
     expect(response.status(), await response.text()).toBe(status);
     return response.json();
 };
