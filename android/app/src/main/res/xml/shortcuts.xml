@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_camera_launcher"
+        android:shortcutId="camera"
+        android:shortcutLongLabel="@string/camera_name_long"
+        android:shortcutShortLabel="@string/camera_name">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="net.theluckycoder.camera.CameraActivity"
+            android:targetPackage="net.theluckycoder.familyphotos" />
+    </shortcut>
+</shortcuts>

@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingQuantity">
+
+    <!-- Navigation / Sections -->
+    <string name="section_photos">Poze</string>
+    <string name="section_folders">Dosare</string>
+    <string name="section_device">Telefon</string>
+    <string name="title_account">Cont</string>
+    <string name="title_settings">Setări</string>
+    <string name="title_search">Căutare</string>
+    <string name="title_duplicates">Dubluri</string>
+    <string name="title_favorites">Favorite</string>
+    <string name="title_trash">Coș de gunoi</string>
+    <string name="title_large_files">Fișiere mari</string>
+    <string name="title_upload_to">Încarcă în: %s</string>
+    <string name="title_select_time">Alege ora</string>
+
+    <!-- Login -->
+    <string name="login_server_address_label">Adresă Server</string>
+    <string name="login_username_label">Nume utilizator</string>
+    <string name="login_password_label">Parolă</string>
+    <string name="login_button">Autentificare</string>
+    <string name="login_tagline">Momentele familiei tale, pe propriul tău server</string>
+    <string name="login_sign_in_title">Autentificare</string>
+    <string name="login_loading">Se autentifică…</string>
+    <string name="login_error_server_unreachable">Nu s-a putut stabili conexiunea cu serverul. Verificați adresa.</string>
+    <string name="login_error_invalid_credentials">Nume de utilizator sau parolă incorectă.</string>
+    <string name="login_btn_check">Verifică</string>
+    <string name="login_checking">Se verifică…</string>
+    <string name="login_error_invalid_url">URL Invalid</string>
+    <string name="login_server_connected">Conectat</string>
+    <string name="login_server_unreachable">Inaccesibil</string>
+
+    <!-- Actions -->
+    <string name="action_info">Info</string>
+    <string name="action_restore">Restaurează</string>
+    <string name="action_empty_trash">Golește coșul</string>
+    <string name="action_more_options">Mai multe opțiuni</string>
+    <string name="action_upload">Încarcă</string>
+    <string name="action_upload_photos">Încarcă pozele</string>
+    <string name="action_move">Mută</string>
+    <string name="action_download">Descarcă</string>
+    <string name="action_remove_from_favorites">Scoate din favorite</string>
+    <string name="action_change_date">Schimbă data</string>
+    <string name="action_ok">OK</string>
+    <string name="action_move_photos">Schimbă locația</string>
+    <string name="action_rename_folder">Redenumește folderul</string>
+    <string name="action_next">Următorul</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_into_personal_gallery">În galeria personală</string>
+    <string name="action_into_family_gallery">În galeria familiei</string>
+    <string name="action_filter_folders">Filtrează folderele…</string>
+    <string name="action_create_folder">Creează folder nou</string>
+
+    <!-- Photo Types / Filters -->
+
+    <!-- Folders -->
+    <string name="folder_name">Nume folder</string>
+    <string name="folder_badge_local_device">Dispozitiv Local</string>
+    <string name="folder_badge_shared_count">Partajat (%d)</string>
+    <string name="sort_name_asc">Nume (A la Z)</string>
+    <string name="sort_name_desc">Nume (Z la A)</string>
+    <string name="sort_date_desc">Dată (Cele mai noi)</string>
+    <string name="sort_count_desc">Număr poze (Cele mai multe)</string>
+
+    <!-- Duplicates -->
+    <string name="duplicates_which_to_keep">Pe care îl păstrezi?</string>
+    <string name="duplicates_none">Nu s-au găsit dubluri</string>
+    <string name="duplicates_error">Nu s-au putut încărca dublurile</string>
+    <string name="duplicates_progress">%1$d din %2$d</string>
+    <string name="duplicates_frees">Eliberezi %s</string>
+    <string name="duplicates_total_freeable">Poți elibera până la %s</string>
+    <string name="duplicates_keep_one">Păstrează una</string>
+    <string name="duplicates_keep_selected">Păstrează copia aceasta</string>
+    <string name="duplicates_suggested">Sugerat</string>
+    <string name="duplicates_action_family">Păstrează copia Familie</string>
+    <string name="duplicates_action_family_detail">Copia Personală a fiecărei poze este mutată în coșul de gunoi, copia Familie rămâne.</string>
+    <string name="duplicates_action_extra">Elimină copiile în plus</string>
+    <string name="duplicates_action_extra_detail">O copie a fiecărei poze rămâne, copiile în plus sunt mutate în coșul de gunoi.</string>
+    <string name="duplicates_action_label">%1$s (%2$d)</string>
+    <string name="duplicates_move_to_trash">Mută în coșul de gunoi</string>
+    <string name="duplicates_not_permanent">Nu sunt șterse definitiv: le poți restaura din coșul de gunoi.</string>
+    <plurals name="duplicates_bulk_confirm">
+        <item quantity="one">%1$d poză va fi mutată în coșul de gunoi, eliberând %2$s.</item>
+        <item quantity="few">%1$d poze vor fi mutate în coșul de gunoi, eliberând %2$s.</item>
+        <item quantity="other">%1$d de poze vor fi mutate în coșul de gunoi, eliberând %2$s.</item>
+    </plurals>
+    <string name="action_undo">Anulează</string>
+
+    <!-- Trash -->
+    <string name="trash_is_empty">Coșul de gunoi este gol</string>
+    <string name="trash_auto_delete_info">Pozele din coș sunt șterse automat după 30 de zile</string>
+    <plurals name="trash_days_remaining">
+        <item quantity="one">Mai vechi de %d zi</item>
+        <item quantity="few">Mai vechi de %d zile</item>
+        <item quantity="other">Mai vechi de %d de zile</item>
+    </plurals>
+
+    <!-- Large Files -->
+    <string name="large_files_empty">Nu sunt fișiere mai mari de 50 MB</string>
+
+    <!-- Photo Detail -->
+    <string name="photo_detail_title_location">Locație</string>
+    <string name="photo_detail_open_maps">Deschide în Maps</string>
+    <string name="photo_detail_title_details">Detalii</string>
+    <string name="photo_detail_no_folder">Niciun folder</string>
+    <string name="photo_detail_visibility">Vizibilitate</string>
+    <string name="photo_detail_visibility_public">Public</string>
+    <string name="photo_detail_visibility_private">Privat</string>
+
+    <!-- Statistics -->
+    <string name="statistics_server_title">Spațiu pe server</string>
+    <string name="statistics_photos_free">%1$s de poze · %2$s liber</string>
+    <string name="statistics_free">Liber</string>
+    <string name="statistics_updated">Actualizat %s</string>
+    <string name="statistics_empty">Încă nu sunt poze</string>
+
+    <!-- Settings -->
+    <string name="settings_backup_mobile_data">Backup pe date mobile</string>
+    <string name="settings_backup_mobile_data_summary">Încarcă pozele chiar și fără Wi-Fi</string>
+    <string name="settings_backup_videos_wifi_only">Backup video doar pe Wi-Fi</string>
+    <string name="settings_backup_videos_wifi_only_summary">Videoclipurile așteaptă Wi-Fi când backup-ul se face pe date mobile</string>
+    <string name="settings_backup_charging_only">Backup doar la încărcare</string>
+    <string name="settings_backup_charging_only_summary">Backup-urile automate așteaptă până când telefonul se încarcă</string>
+    <string name="settings_notifications">Notificări</string>
+    <string name="settings_notify_shared_folders">Notifică-mă despre folderele partajate</string>
+    <string name="settings_notify_shared_folders_summary">Când un folder este partajat cu tine sau cineva adaugă poze într-unul</string>
+    <string name="settings_notify_memories">Amintiri</string>
+    <string name="settings_notify_memories_summary">O amintire zilnică cu poze din anii trecuți</string>
+    <string name="settings_storage">Stocare</string>
+    <string name="settings_cache_size">Dimensiune cache</string>
+    <string name="settings_cache_size_summary">Spațiu maxim pe disc pentru pozele din cache</string>
+    <string name="settings_clear_cache">Șterge cache-ul</string>
+    <string name="settings_cache_usage">Se utilizează %s</string>
+    <string name="settings_resync">Resincronizează toate pozele</string>
+    <string name="settings_resync_summary">Descarcă din nou listele de poze, dacă pozele apar unde nu trebuie</string>
+    <string name="settings_resync_running">Se sincronizează…</string>
+    <string name="settings_resync_done">Pozele au fost sincronizate</string>
+    <string name="settings_resync_failed">Nu s-a putut sincroniza, încearcă mai târziu</string>
+    <string name="settings_about">Despre</string>
+    <string name="settings_app_version">Versiune aplicație</string>
+    <string name="settings_server_address">Server</string>
+    <string name="settings_sign_out">Deconectare</string>
+    <string name="settings_sign_out_confirm">Ești sigur că vrei să te deconectezi?</string>
+
+    <!-- Video player -->
+    <string name="video_retry">Reîncearcă</string>
+
+    <!-- Backup -->
+    <string name="backup_title">Backup</string>
+    <string name="backup_now">Backup acum</string>
+    <string name="backup_retry">Reîncearcă</string>
+    <string name="backup_off">Backup-ul este oprit</string>
+    <string name="backup_off_summary">Pornește Backup într-un folder ca să-i încarci pozele automat</string>
+    <string name="backup_all_done">Toate pozele sunt încărcate</string>
+    <string name="backup_uploading">Se încarcă %1$d din %2$d</string>
+    <plurals name="backup_photos_waiting">
+        <item quantity="one">%d poză așteaptă să fie încărcată</item>
+        <item quantity="few">%d poze așteaptă să fie încărcate</item>
+        <item quantity="other">%d de poze așteaptă să fie încărcate</item>
+    </plurals>
+    <plurals name="backup_photos_failed">
+        <item quantity="one">%d poză nu a putut fi încărcată</item>
+        <item quantity="few">%d poze nu au putut fi încărcate</item>
+        <item quantity="other">%d de poze nu au putut fi încărcate</item>
+    </plurals>
+    <string name="backup_next_at">Următorul backup în jurul orei %s</string>
+    <string name="backup_next_at_wifi">Următorul backup în jurul orei %s, pe Wi-Fi</string>
+    <string name="backup_next_soon">Următorul backup în curând</string>
+    <string name="backup_next_soon_wifi">Următorul backup în curând, pe Wi-Fi</string>
+    <string name="backup_last">Ultimul backup: %s</string>
+    <string name="backup_last_just_now">Ultimul backup: chiar acum</string>
+    <string name="backup_needs_access">Backup-ul are nevoie de acces la toate pozele</string>
+    <string name="backup_needs_access_summary">Fără el, pozele de pe acest dispozitiv nu pot fi încărcate</string>
+    <string name="backup_allow_access">Permite accesul</string>
+
+    <!-- Sharing -->
+    <string name="sharing_manage">Administrează accesul</string>
+    <string name="sharing_owner">Proprietar</string>
+    <string name="sharing_owner_everyone">Toți din familie</string>
+    <string name="sharing_shared_access">Acces partajat</string>
+    <string name="sharing_members">Membri</string>
+    <string name="sharing_links">Linkuri</string>
+    <string name="sharing_links_desc">Oricine are un link poate vedea și descărca pozele din acest folder, fără cont.</string>
+    <string name="sharing_add_member">Adaugă membri</string>
+    <string name="sharing_create_link">Creează link</string>
+    <string name="sharing_link_allow_upload">Permite încărcarea</string>
+    <string name="sharing_link_allow_upload_desc">Oricine are linkul poate adăuga poze</string>
+    <string name="sharing_link_expires">Expiră</string>
+    <string name="sharing_link_no_expiry">Nu expiră</string>
+    <string name="sharing_link_can_view">Poate vedea</string>
+    <string name="sharing_link_can_view_upload">Poate vedea și adăuga poze</string>
+    <string name="sharing_link_expires_on">Expiră pe %s</string>
+    <string name="sharing_link_qr_code">Cod QR</string>
+    <string name="sharing_link_expired">Expirat</string>
+    <string name="sharing_link_delete_confirm">Oricine are acest link va pierde accesul la folder. Acțiunea nu poate fi anulată.</string>
+    <plurals name="sharing_link_expiry_days">
+        <item quantity="one">Peste %d zi</item>
+        <item quantity="few">Peste %d zile</item>
+        <item quantity="other">Peste %d de zile</item>
+    </plurals>
+    <string name="sharing_permission_view">Doar vizualizare</string>
+    <string name="sharing_permission_upload">Poate încărca</string>
+    <string name="sharing_permission_upload_delete">Poate încărca &amp; șterge</string>
+    <string name="sharing_remove_member">Șterge membru</string>
+
+    <!-- Status Messages -->
+    <string name="status_upload_queued">Încărcare programată</string>
+    <string name="status_upload_queued_partial">Încărcare programată, dar unele elemente partajate nu au putut fi adăugate</string>
+    <string name="status_preparing_shared_items">Se pregătesc elementele partajate…</string>
+    <string name="status_saved">Salvată</string>
+    <string name="status_downloaded">Descărcată</string>
+    <string name="status_member_added">Membru adăugat</string>
+    <string name="status_permissions_updated">Permisiuni actualizate</string>
+    <string name="status_member_removed">Membru eliminat</string>
+    <string name="status_link_created">Link creat</string>
+    <string name="status_link_copied">Link copiat</string>
+    <string name="status_folder_renamed">Folder redenumit</string>
+    <string name="status_date_changed">Data a fost schimbată</string>
+    <plurals name="status_photos_trashed">
+        <item quantity="one">%d poză mutată în coșul de gunoi</item>
+        <item quantity="few">%d poze mutate în coșul de gunoi</item>
+        <item quantity="other">%d de poze mutate în coșul de gunoi</item>
+    </plurals>
+    <plurals name="status_photos_downloaded">
+        <item quantity="one">%d poză descărcată</item>
+        <item quantity="few">%d poze descărcate</item>
+        <item quantity="other">%d de poze descărcate</item>
+    </plurals>
+    <plurals name="status_photos_deleted">
+        <item quantity="one">%d poză ștearsă permanent</item>
+        <item quantity="few">%d poze șterse permanent</item>
+        <item quantity="other">%d de poze șterse permanent</item>
+    </plurals>
+    <plurals name="status_photos_restored">
+        <item quantity="one">%d poză restaurată</item>
+        <item quantity="few">%d poze restaurate</item>
+        <item quantity="other">%d de poze restaurate</item>
+    </plurals>
+    <plurals name="status_move_success">
+        <item quantity="one">%d poză mutată cu succes</item>
+        <item quantity="few">%d poze mutate cu succes</item>
+        <item quantity="other">%d de poze mutate cu succes</item>
+    </plurals>
+
+    <!-- Errors -->
+    <string name="error_server_connection">Nu s-a putut conecta la server</string>
+    <string name="error_refresh_failed">Nu s-au putut reîncărca pozele</string>
+    <string name="error_shared_items_failed">Elementele partajate nu au putut fi adăugate</string>
+    <string name="error_shared_items_partial">Unele elemente partajate nu au putut fi adăugate</string>
+    <string name="error_date_change_failed">Nu s-a putut schimba data</string>
+    <string name="error_date_change_not_allowed">Nu poți schimba data acestei poze</string>
+    <string name="error_trash_failed">Nu s-au putut muta pozele în coșul de gunoi</string>
+    <plurals name="status_photos_unfavorited">
+        <item quantity="one">%d poză scoasă din favorite</item>
+        <item quantity="few">%d poze scoase din favorite</item>
+        <item quantity="other">%d de poze scoase din favorite</item>
+    </plurals>
+    <plurals name="error_photos_unfavorite_failed">
+        <item quantity="one">Nu s-a putut scoate %d poză din favorite</item>
+        <item quantity="few">Nu s-au putut scoate %d poze din favorite</item>
+        <item quantity="other">Nu s-au putut scoate %d de poze din favorite</item>
+    </plurals>
+    <plurals name="error_photos_download_failed">
+        <item quantity="one">Nu s-a putut descărca %d poză</item>
+        <item quantity="few">Nu s-au putut descărca %d poze</item>
+        <item quantity="other">Nu s-au putut descărca %d de poze</item>
+    </plurals>
+    <string name="error_delete_failed">Nu s-au putut șterge pozele</string>
+    <string name="error_restore_failed">Nu s-au putut restaura pozele</string>
+    <string name="error_member_add_failed">Nu s-a putut adăuga membrul</string>
+    <string name="error_permissions_update_failed">Nu s-au putut actualiza permisiunile</string>
+    <string name="error_member_remove_failed">Nu s-a putut elimina membrul</string>
+    <string name="error_link_create_failed">Nu s-a putut crea linkul</string>
+    <string name="error_folder_rename_failed">Nu s-a putut redenumi folderul</string>
+    <plurals name="status_move_failure">
+        <item quantity="one">Nu s-a putut muta %d poză</item>
+        <item quantity="few">Nu s-au putut muta %d poze</item>
+        <item quantity="other">Nu s-au putut muta %d de poze</item>
+    </plurals>
+    <plurals name="status_move_partial">
+        <item quantity="one">Nu s-a putut muta %1$d din %2$d poză</item>
+        <item quantity="few">Nu s-au putut muta %1$d din %2$d poze</item>
+        <item quantity="other">Nu s-au putut muta %1$d din %2$d de poze</item>
+    </plurals>
+
+    <!-- Widgets -->
+    <string name="widget_memories_personal_label">Amintiri personale</string>
+    <string name="widget_memories_personal_description">Pozele tale din această zi, din anii trecuți</string>
+    <string name="widget_memories_personal_empty">Nicio amintire personală azi</string>
+    <string name="widget_memories_family_label">Amintiri de familie</string>
+    <string name="widget_memories_family_description">Pozele familiei din această zi, din anii trecuți</string>
+    <string name="widget_memories_family_empty">Nicio amintire de familie azi</string>
+    <string name="widget_memories_empty_summary">Pozele din această zi, din anii trecuți, vor apărea aici</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_backup">Backup</string>
+    <string name="notification_channel_memories">Amintiri</string>
+    <plurals name="notification_memories_title">
+        <item quantity="one">Amintiri de acum %d an</item>
+        <item quantity="few">Amintiri de acum %d ani</item>
+        <item quantity="other">Amintiri de acum %d de ani</item>
+    </plurals>
+    <plurals name="notification_memories_text">
+        <item quantity="one">%d poză de pe la această dată</item>
+        <item quantity="few">%d poze de pe la această dată</item>
+        <item quantity="other">%d de poze de pe la această dată</item>
+    </plurals>
+    <string name="notification_channel_shared_folders">Foldere partajate</string>
+    <string name="notification_shared_folder_new">%1$s a partajat „%2$s” cu tine</string>
+    <string name="notification_shared_folder_new_unknown">Cineva a partajat „%1$s” cu tine</string>
+    <plurals name="notification_shared_folder_added_unknown">
+        <item quantity="one">%1$d poză nouă în „%2$s”</item>
+        <item quantity="few">%1$d poze noi în „%2$s”</item>
+        <item quantity="other">%1$d de poze noi în „%2$s”</item>
+    </plurals>
+    <string name="notification_backup_title">Se încarcă fișierele</string>
+    <string name="notification_backup_progress" tools:ignore="PluralsCandidate">S-au încărcat %1$d/%2$d poze</string>
+    <string name="notification_backup_finished">S-au încărcat pozele</string>
+    <string name="notification_backup_finished_desc">%1$s și %2$s</string>
+    <plurals name="notification_backup_finished_desc_uploaded">
+        <item quantity="one">%d poză încărcată</item>
+        <item quantity="few">%d poze încărcate</item>
+        <item quantity="other">%d de poze încărcate</item>
+    </plurals>
+    <plurals name="notification_backup_finished_desc_failed">
+        <item quantity="one">%d poză nu a putut fi încărcată</item>
+        <item quantity="few">%d poze nu au putut fi încărcate</item>
+        <item quantity="other">%d de poze nu au putut fi încărcate</item>
+    </plurals>
+    <plurals name="notification_backup_finished_desc_failed_short">
+        <item quantity="one">%d a eșuat</item>
+        <item quantity="few">%d au eșuat</item>
+        <item quantity="other">%d au eșuat</item>
+    </plurals>
+    <string name="notification_backup_fail">Nu s-au putut încărca fișierele</string>
+    <string name="notification_backup_fail_cancelled">Încărcarea a fost anulată</string>
+    <string name="notification_backup_fail_internet">Lipsă conexiune internet</string>
+    <string name="notification_backup_fail_unknown">Motiv necunoscut</string>
+
+    <!-- Plurals (misc) -->
+    <plurals name="statistics_items">
+        <item quantity="one">%s element</item>
+        <item quantity="few">%s elemente</item>
+        <item quantity="other">%s de elemente</item>
+    </plurals>
+    <plurals name="items_photos">
+        <item quantity="one">%d poză</item>
+        <item quantity="few">%d poze</item>
+        <item quantity="other">%d de poze</item>
+    </plurals>
+    <plurals name="items_selected">
+        <item quantity="one">%d selectat</item>
+        <item quantity="few">%d selectate</item>
+        <item quantity="other">%d selectate</item>
+    </plurals>
+    <string name="action_close">Închide</string>
+    <string name="memory_replay">Redă din nou</string>
+    <string name="memory_go_to_photo">Mergi la fotografie</string>
+    <string name="action_slideshow">Prezentare</string>
+    <string name="slideshow_counter">%1$d / %2$d</string>
+    <plurals name="memory_see_all">
+        <item quantity="one">Vezi %d fotografie</item>
+        <item quantity="few">Vezi toate cele %d fotografii</item>
+        <item quantity="other">Vezi toate cele %d de fotografii</item>
+    </plurals>
+    <plurals name="years_ago">
+        <item quantity="one">acum %1$d an</item>
+        <item quantity="few">acum %1$d ani</item>
+        <item quantity="other">acum %1$d de ani</item>
+    </plurals>
+
+    <!-- Content Descriptions -->
+    <string name="cd_edit_permissions">Editează permisiunile</string>
+    <string name="cd_delete_link">Șterge linkul</string>
+    <string name="update_available">O versiune nouă a aplicației este disponibilă</string>
+    <string name="update_tap_to_install">Atinge pentru a o descărca și instala</string>
+    <string name="update_downloading">Se descarcă actualizarea…</string>
+    <string name="update_download_failed">Descărcarea a eșuat, atinge pentru a reîncerca</string>
+    <string name="update_no_installer">Programul de instalare nu a putut fi deschis</string>
+    <string name="update_installing">Se instalează actualizarea…</string>
+    <string name="update_wrong_signature">Actualizarea nu este semnată cu cheia aplicației, așa că nu poate fi instalată</string>
+    <string name="update_install_failed">Actualizarea nu a putut fi instalată, atinge pentru a reîncerca</string>
+    <string name="update_install_failed_storage">Nu este destul spațiu liber pentru actualizare, atinge pentru a reîncerca</string>
+    <string name="update_install_failed_incompatible">Actualizarea nu este compatibilă cu aplicația instalată</string>
+    <string name="update_install_failed_blocked">Instalarea a fost blocată, atinge pentru a reîncerca</string>
+
+    <string name="search_hint">Caută dosare, date și nume de fișiere</string>
+    <string name="search_filter_videos">Videoclipuri</string>
+    <string name="search_years">Ani</string>
+    <string name="search_no_results">Nu s-au găsit fotografii</string>
+
+    <!-- Free Up Space -->
+    <string name="title_free_up_space">Eliberează spațiu</string>
+    <string name="free_up_space_description">Mută pozele și videoclipurile salvate pe server în coșul de gunoi al acestui dispozitiv. Android le șterge după 30 de zile, iar până atunci le poți restaura.</string>
+    <plurals name="free_up_space_days">
+        <item quantity="one">Mai vechi de %d zi</item>
+        <item quantity="few">Mai vechi de %d zile</item>
+        <item quantity="other">Mai vechi de %d de zile</item>
+    </plurals>
+    <plurals name="free_up_space_years">
+        <item quantity="one">Mai vechi de %d an</item>
+        <item quantity="few">Mai vechi de %d ani</item>
+        <item quantity="other">Mai vechi de %d de ani</item>
+    </plurals>
+    <string name="free_up_space_custom_date">Făcute înainte de o dată…</string>
+    <string name="free_up_space_scan">Caută</string>
+    <string name="free_up_space_syncing">Se sincronizează cu serverul…</string>
+    <string name="free_up_space_checking" tools:ignore="PluralsCandidate">Se verifică %1$d din %2$d…</string>
+    <string name="free_up_space_refreshing">Se actualizează pozele dispozitivului…</string>
+    <string name="free_up_space_nothing_found">Nimic de eliberat: nicio poză sau videoclip salvat nu se potrivește</string>
+    <plurals name="free_up_space_found">
+        <item quantity="one">%1$d element salvat (%2$s)</item>
+        <item quantity="few">%1$d elemente salvate (%2$s)</item>
+        <item quantity="other">%1$d de elemente salvate (%2$s)</item>
+    </plurals>
+    <string name="free_up_space_trashing">Confirmă în fereastra sistemului (%1$d din %2$d mutate)</string>
+    <plurals name="free_up_space_moved">
+        <item quantity="one">%1$d element mutat în coșul dispozitivului (%2$s)</item>
+        <item quantity="few">%1$d elemente mutate în coșul dispozitivului (%2$s)</item>
+        <item quantity="other">%1$d de elemente mutate în coșul dispozitivului (%2$s)</item>
+    </plurals>
+    <string name="free_up_space_nothing_moved">Nu s-a mutat nimic</string>
+    <string name="free_up_space_empty_trash_hint">Spațiul se eliberează când Android golește coșul, după 30 de zile. Ca să-l eliberezi acum, golește coșul din aplicația de galerie sau de fișiere.</string>
+    <string name="free_up_space_failed">Serverul nu a putut fi contactat, deci nu s-a verificat nimic. Încearcă mai târziu.</string>
+    <plurals name="free_up_space_confirm">
+        <item quantity="one">%1$d element (%2$s) va fi mutat în coșul acestui dispozitiv. Rămâne pe server.</item>
+        <item quantity="few">%1$d elemente (%2$s) vor fi mutate în coșul acestui dispozitiv. Rămân pe server.</item>
+        <item quantity="other">%1$d de elemente (%2$s) vor fi mutate în coșul acestui dispozitiv. Rămân pe server.</item>
+    </plurals>
+    <string name="free_up_space_keep_title">Păstrează pe acest dispozitiv</string>
+    <string name="free_up_space_keep_favorites">Favorite</string>
+    <string name="free_up_space_keep_favorites_summary">Pe acest dispozitiv sau pe server</string>
+    <string name="free_up_space_keep_type">Păstrează aceste tipuri</string>
+    <string name="free_up_space_keep_none">Niciunul</string>
+    <string name="free_up_space_keep_photos">Poze</string>
+    <string name="free_up_space_keep_videos">Videoclipuri</string>
+    <string name="free_up_space_keep_folders">Foldere de păstrat</string>
+    <string name="free_up_space_step">Pasul %1$d din %2$d</string>
+    <string name="free_up_space_cutoff_title">Care poze și videoclipuri?</string>
+    <string name="free_up_space_before_date">Făcute înainte de %s</string>
+    <string name="free_up_space_keep_description">Acestea rămân pe dispozitiv chiar dacă sunt salvate pe server</string>
+    <string name="free_up_space_found_description">Apar doar elementele al căror fișier actual e pe server. Ele rămân pe server.</string>
+    <string name="free_up_space_retry">Încearcă din nou</string>
+    <string name="free_up_space_done">Gata</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:scaleX="0.9"
+        android:scaleY="0.9">
+        <path
+            android:fillColor="#FFFBF4"
+            android:pathData="M33 36L75 36A7 7 0 0 1 82 43L82 69A7 7 0 0 1 75 76L33 76A7 7 0 0 1 26 69L26 43A7 7 0 0 1 33 36Z" />
+        <path
+            android:fillColor="#E8743B"
+            android:pathData="M47 36L51.5 36A0 0 0 0 1 51.5 36L51.5 76A0 0 0 0 1 51.5 76L47 76A0 0 0 0 1 47 76L47 36A0 0 0 0 1 47 36Z" />
+        <path
+            android:fillColor="#E8A33C"
+            android:pathData="M51.5 36L56 36A0 0 0 0 1 56 36L56 76A0 0 0 0 1 56 76L51.5 76A0 0 0 0 1 51.5 76L51.5 36A0 0 0 0 1 51.5 36Z" />
+        <path
+            android:fillColor="#1E2A4A"
+            android:pathData="M34 41L38 41A2 2 0 0 1 40 43L40 45A2 2 0 0 1 38 47L34 47A2 2 0 0 1 32 45L32 43A2 2 0 0 1 34 41Z" />
+        <path
+            android:fillColor="#332A1A16"
+            android:pathData="M75.78 44.99L75.17 43.99C72.97 40.44 71.52 38.1 72.14 35.92C72.65 34.15 74.45 33.15 76.22 33.66C77.23 33.95 78.06 34.69 78.47 35.61C79.31 35.05 80.41 34.86 81.41 35.15C83.19 35.66 84.19 37.45 83.68 39.23C83.05 41.41 80.58 42.63 76.84 44.47L75.78 44.99Z" />
+        <path
+            android:fillColor="#E8743B"
+            android:strokeColor="#FFFBF4"
+            android:strokeWidth="1.1"
+            android:strokeLineJoin="round"
+            android:pathData="M74.98 43.79L74.37 42.79C72.17 39.24 70.72 36.9 71.34 34.72C71.85 32.95 73.65 31.95 75.42 32.46C76.43 32.75 77.26 33.49 77.67 34.41C78.51 33.85 79.61 33.66 80.61 33.95C82.39 34.46 83.39 36.25 82.88 38.03C82.25 40.21 79.78 41.43 76.04 43.27L74.98 43.79Z" />
+        <path
+            android:fillColor="#33457A"
+            android:pathData="M54 43L54 43A13 13 0 0 1 67 56L67 56A13 13 0 0 1 54 69L54 69A13 13 0 0 1 41 56L41 56A13 13 0 0 1 54 43Z" />
+        <path
+            android:fillColor="#1E2A4A"
+            android:pathData="M54 47.5L54 47.5A8.5 8.5 0 0 1 62.5 56L62.5 56A8.5 8.5 0 0 1 54 64.5L54 64.5A8.5 8.5 0 0 1 45.5 56L45.5 56A8.5 8.5 0 0 1 54 47.5Z" />
+        <path
+            android:fillColor="#66FFFFFF"
+            android:pathData="M50 50L50 50A2 2 0 0 1 52 52L52 52A2 2 0 0 1 50 54L50 54A2 2 0 0 1 48 52L48 52A2 2 0 0 1 50 50Z" />
+    </group>
+</vector>
