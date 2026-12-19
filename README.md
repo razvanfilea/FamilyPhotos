@@ -10,15 +10,7 @@ A self-hosted photo and video library for your family, with a web UI and a nativ
 
 ## Installation
 
-### 1. Build the Docker image
-
-```shell
-git clone https://github.com/razvanfilea/FamilyPhotosServer.git FamilyPhotos
-cd FamilyPhotos
-docker build -t familyphotos server/
-```
-
-### 2. Start the server
+### 1. Start the server
 
 Create a `compose.yaml`, replacing `/path/to/photos/folder/` with the folder where your photos should be stored:
 
@@ -26,7 +18,7 @@ Create a `compose.yaml`, replacing `/path/to/photos/folder/` with the folder whe
 services:
   familyphotos:
     container_name: familyphotos
-    image: familyphotos
+    image: ghcr.io/razvanfilea/familyphotos:latest
     volumes:
       - /path/to/photos/folder/:/mnt/photos/
     restart: always
@@ -45,7 +37,27 @@ docker compose up -d
 
 See [Configuration](#configuration) for the other settings.
 
-### 3. Create user accounts
+The image is for x86_64 and is rebuilt when the server changes on `main`. Each build is also tagged with its full
+commit SHA, in case you want to pin a version. To update to the latest one:
+
+```shell
+docker compose pull
+docker compose up -d
+```
+
+#### Building from source
+
+Instead of using the published image, you can build it yourself:
+
+```shell
+git clone https://github.com/razvanfilea/FamilyPhotos.git
+cd FamilyPhotos
+docker build -t familyphotos server/
+```
+
+Then set `image: familyphotos` in `compose.yaml`.
+
+### 2. Create user accounts
 
 Run this once for each member of your family. All three options are required.
 
@@ -53,7 +65,7 @@ Run this once for each member of your family. All three options are required.
 docker exec familyphotos ./familyphotos users create -u <user_name> -n <display_name> -p <password>
 ```
 
-### 4. Set up HTTPS
+### 3. Set up HTTPS
 
 The session cookie is `Secure`: browsers only keep it over HTTPS or on `localhost`, so a plain-HTTP deployment on another host can't stay logged in. Put the server behind an HTTPS proxy.
 
