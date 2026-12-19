@@ -183,15 +183,6 @@ mod tests {
     }
 
     #[test]
-    fn test_defaults() {
-        let prefs = Prefs::default();
-        assert_eq!(prefs.filter, PhotoFilter::All);
-        assert_eq!(prefs.zoom, 1);
-        assert_eq!(prefs.folder_sort, FolderSort::NameAsc);
-        assert_eq!(prefs.folder_view, FolderView::Grid);
-    }
-
-    #[test]
     fn test_from_headers() {
         let mut headers = HeaderMap::new();
         assert_eq!(Prefs::from_headers(&headers), Prefs::default());

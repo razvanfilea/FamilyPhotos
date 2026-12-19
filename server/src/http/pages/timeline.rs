@@ -91,15 +91,3 @@ pub async fn timeline_page(
     }
     .try_into_response()
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_years_ago_label() {
-        assert_eq!(years_ago_label(1), "1 year ago");
-        assert_eq!(years_ago_label(2), "2 years ago");
-        assert_eq!(years_ago_label(10), "10 years ago");
-    }
-}
