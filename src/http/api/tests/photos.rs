@@ -1,4 +1,5 @@
 use super::{TestServer, ids};
+use crate::model::photo::Photo;
 use crate::repo::tests::{Dataset, create_test_folder, insert_photo, photo};
 use crate::repo::{FavoritesRepo, FolderPermissionsRepo, PhotosRepo};
 use axum::http::{Method, StatusCode};
@@ -215,6 +216,49 @@ async fn test_move_photos(pool: SqlitePool) {
         let uri = format!("/api/move?target_folder_id={folder}");
         let response = alice.post(&uri, json!([data.id("own_big")])).await;
         assert_eq!(response.status, StatusCode::NOT_FOUND, "{folder}");
+    }
+}
+
+#[sqlx::test]
+async fn test_move_photos_name_taken(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let alice = server.login("alice").await;
+    let folder = create_test_folder(server.pool(), Some("alice"), "trip").await;
+    let cases = [
+        ("a.jpg", vec!["a.jpg"], "a (1).jpg"),
+        ("b.jpg", vec!["b.jpg", "b (1).jpg"], "b (2).jpg"),
+        ("c", vec!["c"], "c (1)"),
+        ("d.jpg", vec![], "d.jpg"),
+    ];
+    for (name, taken, expected) in cases {
+        let photo = insert_photo(server.pool(), photo(Some("alice"), name)).await;
+        server.write_file(&photo, None, b"moved");
+        for taken in &taken {
+            let other = Photo {
+                name: taken.to_string(),
+                folder_id: Some(folder.id),
+                ..photo.clone()
+            };
+            server.write_file(&other, Some("trip"), b"other");
+        }
+
+        let uri = format!("/api/move?target_folder_id={}", folder.id);
+        let json = alice.post(&uri, json!([photo.id])).await.json();
+        assert_eq!(json[0]["name"], expected, "{name}");
+        let stored = server.pool().get_photo(photo.id).await.unwrap().unwrap();
+        assert_eq!(stored.name, expected, "{name}");
+        let path = server
+            .state
+            .storage
+            .resolve_photo(stored.partial_path(Some("trip")));
+        assert_eq!(std::fs::read(path).unwrap(), b"moved", "{name}");
+        for taken in &taken {
+            let path = server
+                .state
+                .storage
+                .resolve_photo(format!("alice/trip/{taken}"));
+            assert_eq!(std::fs::read(path).unwrap(), b"other", "{name}: {taken}");
+        }
     }
 }
 

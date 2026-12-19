@@ -3,10 +3,12 @@ use crate::http::auth::AuthenticatedUser;
 use crate::http::error::{HttpError, HttpResult};
 use crate::model::photo::Photo;
 use crate::repo::{FoldersRepo, PhotoAccess, PhotosRepo, PhotosTransactionRepo};
+use crate::utils::storage_resolver::StorageResolver;
 use axum::extract::{Query, State};
 use axum::routing::post;
 use axum::{Json, Router};
 use sqlx::Acquire;
+use std::path::Path;
 use tracing::{error, info, warn};
 
 pub fn router() -> Router<AppStateRef> {
@@ -84,19 +86,18 @@ async fn move_photos(
 
         photo.user_id = owner_id.clone();
         photo.folder_id = target_folder_id;
-        let destination_path = photo.partial_path(target_folder_name);
-
-        if source_path == destination_path {
-            warn!(
-                "Source and destination are the same: {destination_path}. Photo cannot be moved."
-            );
+        if source_path == photo.partial_path(target_folder_name) {
+            warn!("Source and destination are the same: {source_path}. Photo cannot be moved.");
             continue;
         }
+        // The name can be taken by a file the user doesn't see, like a trashed photo
+        photo.name = free_name(&state.storage, &photo, target_folder_name);
+        let destination_path = photo.partial_path(target_folder_name);
 
         tx.update_photo(&photo).await?;
 
         if let Err(e) = state.storage.move_photo(&source_path, &destination_path) {
-            error!("Failed to move the photo: {e}");
+            error!("Failed to move the photo from {source_path} to {destination_path}: {e}");
             continue;
         }
 
@@ -113,4 +114,27 @@ async fn move_photos(
     }
 
     Ok(Json(moved_photos))
+}
+
+/// The photo's name, or `name (1).ext`, `name (2).ext`… if a file in the destination has it
+fn free_name(storage: &StorageResolver, photo: &Photo, folder_name: Option<&str>) -> String {
+    let folder = storage.resolve_folder(photo.user_id.as_deref(), folder_name);
+    if !folder.join(&photo.name).exists() {
+        return photo.name.clone();
+    }
+
+    let path = Path::new(&photo.name);
+    let stem = path
+        .file_stem()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default();
+    let extension = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| format!(".{e}"))
+        .unwrap_or_default();
+    (1..)
+        .map(|n| format!("{stem} ({n}){extension}"))
+        .find(|name| !folder.join(name).exists())
+        .unwrap()
 }
