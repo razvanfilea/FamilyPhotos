@@ -92,7 +92,18 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@v7
+      - name: Build the image
+        uses: docker/build-push-action@v7
+        with:
+          context: server
+          platforms: linux/amd64
+          load: true
+          tags: familyphotos:smoke-test
+          cache-from: type=registry,ref=${{ env.IMAGE }}:buildcache
+      - run: scripts/smoke-test-image.sh familyphotos:smoke-test
+      # Reuses the layers that were just built and tested
+      - name: Push the image
+        uses: docker/build-push-action@v7
         with:
           context: server
           platforms: linux/amd64
