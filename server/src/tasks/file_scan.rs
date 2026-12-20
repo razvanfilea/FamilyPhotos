@@ -14,15 +14,14 @@ use crate::previews;
 use crate::repo::{FoldersRepo, MAX_BOUND_IDS, PhotosRepo, PhotosTransactionRepo};
 use crate::tasks::timestamp_parsing;
 
+const MIN_MASS_REMOVAL: usize = 20;
+
 struct UserScan {
     new_photos: Vec<(Photo, Option<String>)>,
     removed_photos: Vec<Photo>,
 }
 
-/// Brings the database in line with the files: new files get rows, rows of deleted files are
-/// removed. The disk is read without holding any database connection; the write connection is
-/// only taken, per user and briefly, when there is something to change.
-pub async fn scan_new_files(app_state: AppStateRef) -> sqlx::Result<()> {
+pub async fn scan_new_files(app_state: AppStateRef, remove_missing: bool) -> sqlx::Result<()> {
     let instant = Instant::now();
     let mut users: Vec<_> = app_state
         .users_repo
@@ -32,10 +31,10 @@ pub async fn scan_new_files(app_state: AppStateRef) -> sqlx::Result<()> {
         .map(|user| Some(user.id))
         .collect();
 
-    users.push(None); // Scan the public folder
+    users.push(None); // Scan the public user
 
     for user_id in users {
-        let scan = scan_user_files(app_state, user_id.as_deref()).await?;
+        let scan = scan_user_files(app_state, user_id.as_deref(), remove_missing).await?;
         if !scan.new_photos.is_empty() || !scan.removed_photos.is_empty() {
             apply_user_scan(app_state, user_id.as_deref(), scan).await?;
         }
@@ -49,7 +48,11 @@ pub async fn scan_new_files(app_state: AppStateRef) -> sqlx::Result<()> {
     Ok(())
 }
 
-async fn scan_user_files(app_state: AppStateRef, user_id: Option<&str>) -> sqlx::Result<UserScan> {
+async fn scan_user_files(
+    app_state: AppStateRef,
+    user_id: Option<&str>,
+    remove_missing: bool,
+) -> sqlx::Result<UserScan> {
     let existing_photos = app_state.read_pool.get_photos_by_user(user_id).await?;
     let folder_map = app_state.read_pool.get_folder_name_map().await?;
     let user_folder_path = app_state.storage.resolve_folder(user_id, None);
@@ -61,6 +64,7 @@ async fn scan_user_files(app_state: AppStateRef, user_id: Option<&str>) -> sqlx:
             user_folder_path,
             existing_photos,
             &folder_map,
+            remove_missing,
         )
     })
     .await
@@ -99,7 +103,7 @@ async fn apply_user_scan(
         let path = app_state
             .storage
             .resolve_photo(photo.partial_path(folder_name(photo.folder_id)));
-        if unchanged && !tokio::fs::try_exists(path).await.unwrap_or(false) {
+        if unchanged && matches!(tokio::fs::try_exists(path).await, Ok(false)) {
             removed_photo_ids.push(photo.id);
         }
     }
@@ -158,18 +162,15 @@ fn scan_user_photos(
     user_folder_path: PathBuf,
     existing_photos: Vec<Photo>,
     folder_map: &HashMap<i64, String>,
+    remove_missing: bool,
 ) -> UserScan {
-    if !user_folder_path.exists() {
-        if let Err(e) = fs::create_dir(user_folder_path) {
-            error!(
-                "Failed to create user's `{}` directory: {e}",
-                user_id.unwrap_or(PUBLIC_USER_FOLDER)
-            );
-        }
-        return UserScan {
-            new_photos: Vec::new(),
-            removed_photos: existing_photos,
-        };
+    if !user_folder_path.exists()
+        && let Err(e) = fs::create_dir(&user_folder_path)
+    {
+        error!(
+            "Failed to create user's `{}` directory: {e}",
+            user_id.unwrap_or(PUBLIC_USER_FOLDER)
+        );
     }
 
     let json_extension = Some(OsStr::new("json"));
@@ -198,7 +199,9 @@ fn scan_user_photos(
             .and_then(|id| folder_map.get(&id).map(|s| s.as_str()))
     };
 
-    let (existing_photos, removed_photos): (Vec<_>, Vec<_>) =
+    let total = existing_photos.len();
+    let no_files = disk_entries_with_name.is_empty();
+    let (existing_photos, mut removed_photos): (Vec<_>, Vec<_>) =
         existing_photos.into_iter().partition(|photo| {
             disk_entries_with_name.contains_key(&photo.full_name(folder_name(photo)))
         });
@@ -213,6 +216,17 @@ fn scan_user_photos(
         .filter_map(|(_, entry)| parse_image(user_id, &entry))
         .collect();
 
+    if !remove_missing && looks_like_missing_storage(removed_photos.len(), total, no_files) {
+        warn!(
+            "User {}: the files of {} out of {total} photos are missing, keeping them in the \
+             database. Check that the photo storage is mounted. If you deleted the files, run \
+             `familyphotos photos scan-photos --remove-missing`",
+            user_id.unwrap_or(PUBLIC_USER_FOLDER),
+            removed_photos.len()
+        );
+        removed_photos.clear();
+    }
+
     info!(
         "User {}: found {} new photos, {} removed photos",
         user_id.unwrap_or(PUBLIC_USER_FOLDER),
@@ -224,6 +238,10 @@ fn scan_user_photos(
         new_photos,
         removed_photos,
     }
+}
+
+fn looks_like_missing_storage(missing: usize, total: usize, no_files: bool) -> bool {
+    missing > 0 && (no_files || (missing >= MIN_MASS_REMOVAL && missing * 2 > total))
 }
 
 pub fn parse_image(user_id: Option<&str>, entry: &DirEntry) -> Option<(Photo, Option<String>)> {
@@ -333,7 +351,7 @@ mod tests {
             .count("select id from photos where name = 'gone.jpg'")
             .await;
 
-        scan_new_files(setup.state).await.unwrap();
+        scan_new_files(setup.state, false).await.unwrap();
 
         let expected = [
             "alice/kept.jpg",
@@ -357,7 +375,7 @@ mod tests {
         assert_eq!(created_at, "2024-06-01T10:15:00Z");
 
         let events = setup.count("select count(*) from photos_event_log").await;
-        scan_new_files(setup.state).await.unwrap();
+        scan_new_files(setup.state, false).await.unwrap();
         assert_eq!(setup.rows().await, expected);
         assert_eq!(
             setup.count("select count(*) from photos_event_log").await,
@@ -365,8 +383,68 @@ mod tests {
         );
     }
 
+    #[sqlx::test]
+    async fn test_scan_keeps_photos_when_all_files_are_missing(pool: SqlitePool) {
+        let setup = Setup::new(pool).await;
+        insert_photo(&setup.pool, photo(Some("alice"), "a.jpg")).await;
+        insert_photo(&setup.pool, photo(None, "family.jpg")).await;
+        insert_photo(&setup.pool, photo(Some("bob"), "gone.jpg")).await;
+        setup.write("bob", None, "kept.jpg");
+        let expected = ["alice/a.jpg", "bob/kept.jpg", "public/family.jpg"];
+
+        scan_new_files(setup.state, false).await.unwrap();
+        assert_eq!(setup.rows().await, expected, "missing folders");
+
+        assert!(setup.dir.path().join("storage/alice").is_dir());
+        scan_new_files(setup.state, false).await.unwrap();
+        assert_eq!(setup.rows().await, expected, "empty folders");
+
+        scan_new_files(setup.state, true).await.unwrap();
+        assert_eq!(setup.rows().await, ["bob/kept.jpg"], "confirmed");
+    }
+
+    #[sqlx::test]
+    async fn test_scan_keeps_photos_when_most_files_are_missing(pool: SqlitePool) {
+        let setup = Setup::new(pool).await;
+        for i in 0..MIN_MASS_REMOVAL {
+            insert_photo(&setup.pool, photo(Some("alice"), &format!("{i}.jpg"))).await;
+        }
+        setup.write("alice", None, "backed_up.jpg");
+
+        for _ in 0..2 {
+            scan_new_files(setup.state, false).await.unwrap();
+            assert_eq!(setup.rows().await.len(), MIN_MASS_REMOVAL + 1);
+        }
+
+        scan_new_files(setup.state, true).await.unwrap();
+        assert_eq!(setup.rows().await, ["alice/backed_up.jpg"]);
+    }
+
+    #[test]
+    fn test_looks_like_missing_storage() {
+        let cases = [
+            (0, 0, true, false),
+            (0, 100, false, false),
+            (1, 1, true, true),
+            (1, 1, false, false),
+            (19, 19, false, false),
+            (20, 39, false, true),
+            (20, 40, false, false),
+            (51, 100, false, true),
+        ];
+        for (missing, total, no_files, expected) in cases {
+            assert_eq!(
+                looks_like_missing_storage(missing, total, no_files),
+                expected,
+                "{missing}/{total}, no files: {no_files}"
+            );
+        }
+    }
+
     async fn walk(setup: &Setup) -> UserScan {
-        scan_user_files(setup.state, Some("alice")).await.unwrap()
+        scan_user_files(setup.state, Some("alice"), false)
+            .await
+            .unwrap()
     }
 
     async fn apply(setup: &Setup, scan: UserScan) {
@@ -375,7 +453,6 @@ mod tests {
             .unwrap();
     }
 
-    /// A walk takes a while, so a second scan can have finished before its result is applied
     #[sqlx::test]
     async fn test_two_scans_do_not_duplicate(pool: SqlitePool) {
         let setup = Setup::new(pool).await;

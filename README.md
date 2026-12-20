@@ -98,8 +98,18 @@ docker compose start
 
 Careful, `--delete` also removes photos from the backup if they're gone from the server.
 
-To restore, copy everything back **before** starting the server. If it starts with the database but without the photos, it
-removes the missing photos from the database, along with their favorites.
+To restore, copy everything back **before** starting the server. If only some of the photos are there when it starts, it
+can remove the missing ones from the database, along with their favorites.
+
+## Deleting photos outside the app
+
+You can delete files directly from the storage folder, and the server removes them from the library at the next scan. If
+more than half of someone's photos disappear at once (and at least 20), or their folder is empty, the server keeps them
+in the library, in case a drive isn't mounted. If you really deleted them, run:
+
+```shell
+docker exec familyphotos ./familyphotos photos scan-photos --remove-missing
+```
 
 ## Updating
 

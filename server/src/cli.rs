@@ -53,7 +53,12 @@ enum UsersCommand {
 #[derive(Subcommand)]
 enum PhotosCommand {
     /// Trigger a manual scan of the filesystem
-    ScanPhotos,
+    ScanPhotos {
+        #[arg(long)]
+        /// Also remove photos from the database when most of a user's files are missing.
+        /// Check first that the storage is mounted
+        remove_missing: bool,
+    },
     /// Trigger a manual generation of previews
     GeneratePreviews,
     GenerateThumbHashes,
@@ -214,8 +219,8 @@ async fn reset_password(state: AppStateRef, user: &User, password: String) -> Re
 
 async fn photos_commands(state: AppStateRef, command: PhotosCommand) {
     match command {
-        PhotosCommand::ScanPhotos => {
-            if let Err(e) = tasks::scan_new_files(state).await {
+        PhotosCommand::ScanPhotos { remove_missing } => {
+            if let Err(e) = tasks::scan_new_files(state, remove_missing).await {
                 eprintln!("Failed to scan new photos: {}", e);
             }
         }

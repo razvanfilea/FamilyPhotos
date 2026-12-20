@@ -46,7 +46,7 @@ pub fn start_periodic_tasks(
         loop {
             interval.tick().await;
 
-            if scan_new_files && let Err(e) = file_scan::scan_new_files(app_state).await {
+            if scan_new_files && let Err(e) = file_scan::scan_new_files(app_state, false).await {
                 error!("Failed to scan new photos: {}", e);
             }
 
