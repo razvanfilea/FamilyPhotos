@@ -13,9 +13,8 @@ rayon = "1.12"
 
 # Axum
 axum = { version = "0.8", features = ["multipart"] }
-axum-extra = { version = "0.12", default-features = false, features = ["typed-header"] }
+headers = "0.4"
 tower-http = { version = "0.7", features = ["trace", "cors", "set-header", "fs"] }
-# git revs until upstream publishes releases using sqlx 0.9 (issue #83)
 axum-login = { version = "0.19" }
 async-trait = "0.1"
 tower-sessions-sqlx-store = { version = "0.16.0", features = ["sqlite"] }
@@ -41,7 +40,7 @@ imagesize = "0.15"
 tempfile = "3.27"
 
 # Utils
-clap = { version = "4.6", features = ["derive", "cargo"] }
+clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
 thiserror = "2"
 regex = "1"
 form_urlencoded = "1"

@@ -7,9 +7,7 @@ use axum::extract::multipart;
 use axum::http::request::Parts;
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::response::{IntoResponse, Response};
-use axum_extra::headers::{
-    ETag, HeaderMapExt, IfModifiedSince, IfNoneMatch, IfRange, LastModified, Range,
-};
+use headers::{ETag, HeaderMapExt, IfModifiedSince, IfNoneMatch, IfRange, LastModified, Range};
 use std::borrow::Cow;
 use std::io::{BufWriter, SeekFrom, Write};
 use std::ops::Bound;

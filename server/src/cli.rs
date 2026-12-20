@@ -16,7 +16,7 @@ struct Cli {
 }
 
 #[derive(Subcommand)]
-enum Commands {
+pub enum Commands {
     #[command(subcommand)]
     /// Manage users
     Users(UsersCommand),
@@ -26,7 +26,7 @@ enum Commands {
 }
 
 #[derive(Subcommand)]
-enum UsersCommand {
+pub enum UsersCommand {
     /// Create a new user, asking for the password
     Create {
         #[arg(short, long)]
@@ -51,7 +51,7 @@ enum UsersCommand {
 }
 
 #[derive(Subcommand)]
-enum PhotosCommand {
+pub enum PhotosCommand {
     /// Trigger a manual scan of the filesystem
     ScanPhotos {
         #[arg(long)]
@@ -71,20 +71,15 @@ enum SessionsCommand {
     Clear,
 }
 
-pub async fn run_cli(state: AppStateRef) -> bool {
-    let cli = Cli::parse();
+pub fn parse_command() -> Option<Commands> {
+    Cli::parse().commands
+}
 
-    let cmd = cli.commands;
-    if cmd.is_none() {
-        return false;
-    }
-
-    match cmd.unwrap() {
+pub async fn run_command(state: AppStateRef, command: Commands) {
+    match command {
         Commands::Users(command) => user_commands(state, command).await,
         Commands::Photos(command) => photos_commands(state, command).await,
-    };
-
-    true
+    }
 }
 
 async fn user_commands(state: AppStateRef, command: UsersCommand) {

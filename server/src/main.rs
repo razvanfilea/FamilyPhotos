@@ -24,6 +24,8 @@ mod utils;
 
 #[tokio::main]
 async fn main() {
+    let command = cli::parse_command();
+
     // Logging comes first so that the warnings about the environment variables are shown
     dotenvy::dotenv().ok();
     tracing_subscriber::registry()
@@ -67,7 +69,8 @@ async fn main() {
         .await
         .expect("Failed to delete expired sessions");
 
-    if cli::run_cli(app_state).await {
+    if let Some(command) = command {
+        cli::run_command(app_state, command).await;
         return;
     }
 
