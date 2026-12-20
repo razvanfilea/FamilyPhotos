@@ -1,11 +1,7 @@
-ARG TARGET_ARCH=x86_64-unknown-linux-musl
-
 FROM rust:1.100-alpine AS base
-ARG TARGET_ARCH
 USER root
 
-RUN rustup target add $TARGET_ARCH && \
-    apk add --no-cache musl-dev npm sccache && \
+RUN apk add --no-cache musl-dev npm sccache && \
     cargo install cargo-chef --locked --version 0.1.78
 
 ENV RUSTC_WRAPPER=sccache SCCACHE_DIR=/sccache SQLX_OFFLINE=true
@@ -22,23 +18,23 @@ COPY --from=planner /app/recipe.json recipe.json
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=$SCCACHE_DIR,sharing=locked \
-    cargo chef cook --release --target $TARGET_ARCH --recipe-path recipe.json
+    cargo chef cook --release --recipe-path recipe.json
+COPY package.json package-lock.json* ./
+RUN npm install --ignore-scripts
 COPY . .
-RUN npm install --ignore-scripts && npm run prod
+RUN npm run prod
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=$SCCACHE_DIR,sharing=locked \
-    cargo build --release --target $TARGET_ARCH
+    cargo build --release
 
 FROM alpine:3.25
-
-ARG TARGET_ARCH
 
 RUN apk add --no-cache \
     imagemagick imagemagick-jpeg imagemagick-webp imagemagick-jxl imagemagick-heic imagemagick-raw \
     ffmpeg
 
-COPY --from=builder /app/target/${TARGET_ARCH}/release/familyphotos ./
+COPY --from=builder /app/target/release/familyphotos ./
 COPY --from=builder /app/assets/ ./assets/
 
 ENV SERVER_PORT=80 STORAGE_PATH=/mnt/photos

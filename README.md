@@ -36,7 +36,7 @@ docker compose up -d
 
 The other settings are listed under [Configuration](#configuration).
 
-The image is x86_64 only. If you want to pin a version, every build is also tagged with its full commit SHA.
+The image works on x86_64 and 64-bit ARM, such as a Raspberry Pi with a 64-bit system. If you want to pin a version, every build is also tagged with its full commit SHA.
 
 ### HTTPS
 
