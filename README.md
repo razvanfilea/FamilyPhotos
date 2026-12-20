@@ -1,12 +1,11 @@
 # FamilyPhotos
 
-A self-hosted photo and video library for your family, with a web UI and a native Android app.
+A photo server for the whole family, with a web UI and an Android app that backs up your phone.
 
-- Personal photos for each user, plus a public library shared by the whole family
-- Folders that can be shared with other users or through a link
-- Automatic backup from the Android app
-- Favorites, memories, trash, and tools for finding duplicates and large files
-- Photos are stored as plain files in ordinary folders
+Everyone gets their own library, and there's a public one that everybody shares. Folders can also be shared with specific
+users or through a link. Photos are kept as normal files in normal folders, so you can always get to them without the app.
+
+It also has favorites, memories, trash, and a way to find duplicates and large files.
 
 ![The timeline, with memories from past years above this month's photos](docs/screenshots/timeline.webp)
 
@@ -17,77 +16,70 @@ A self-hosted photo and video library for your family, with a web UI and a nativ
 
 ## Installation
 
-### 1. Start the server
-
-Create a `compose.yaml`, replacing `/path/to/photos/folder/` with the folder where your photos should be stored:
+Create a `compose.yaml` and change `/path/to/photos/folder/` to where you want your photos stored:
 
 ```yaml
 services:
   familyphotos:
-    container_name: familyphotos
     image: ghcr.io/razvanfilea/familyphotos:latest
-    volumes:
-      - /path/to/photos/folder/:/mnt/photos/
+    container_name: familyphotos
     restart: always
     ports:
-      - "8080:3000"
-    environment:
-      SERVER_PORT: 3000
-      STORAGE_PATH: /mnt/photos/
+      - "8080:80"
+    volumes:
+      - /path/to/photos/folder/:/mnt/photos/
 ```
-
-Then start it:
 
 ```shell
 docker compose up -d
 ```
 
-See [Configuration](#configuration) for the other settings.
+The other settings are listed under [Configuration](#configuration).
 
-The image is for x86_64 and is rebuilt when the server changes on `main`. Each build is also tagged with its full
-commit SHA, in case you want to pin a version.
+The image is x86_64 only. If you want to pin a version, every build is also tagged with its full commit SHA.
 
-#### Building from source
+### HTTPS
 
-Instead of using the published image, you can build it yourself:
+You need HTTPS for anything other than `localhost`, otherwise the browser drops the session cookie and you can't stay
+logged in. If you don't have a reverse proxy yet, add [Caddy](https://caddyserver.com) to the same `compose.yaml`, with
+your own domain. It gets the certificate for you:
 
-```shell
-git clone https://github.com/razvanfilea/FamilyPhotos.git
-cd FamilyPhotos
-docker build -t familyphotos server/
+```yaml
+services:
+  familyphotos:
+    # ...
+
+  caddy:
+    image: caddy:2
+    restart: always
+    command: caddy reverse-proxy --from photos.example.com --to familyphotos:80
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+
+volumes:
+  caddy_data:
 ```
 
-Then set `image: familyphotos` in `compose.yaml`.
+Your domain has to point to the server, and ports 80 and 443 have to be open. Run `docker compose up -d` again to start it.
 
-### 2. Set up HTTPS
+If you use another proxy, make sure it forwards the original `Host` header and allows 1 GB request bodies for uploads.
 
-The session cookie is `Secure`: browsers only keep it over HTTPS or on `localhost`, so a plain-HTTP deployment on another host can't stay logged in. Put the server behind an HTTPS proxy.
+### Accounts
 
-With [Caddy](https://caddyserver.com), which gets the certificate by itself, this is the whole `Caddyfile`:
+Open the server in a browser and create the first account. Do it right away, because until then anyone who can reach the
+server can create it.
 
-```
-photos.example.com {
-    reverse_proxy localhost:8080
-}
-```
-
-The domain has to point to your server, with ports 80 and 443 reachable from the internet.
-
-With another proxy, forward the original `Host` header and allow request bodies of up to 1 GB, for uploads.
-
-### 3. Create user accounts
-
-Open the server in a browser and create the first account. Do this as soon as the server is running: until an account
-exists, anyone who can reach the server can create it.
-
-Then run this once for each other member of your family. It asks for their password.
+Add the rest of the family from the command line (it will ask for a password):
 
 ```shell
 docker exec -it familyphotos ./familyphotos users create -u <user_name> -n <display_name>
 ```
 
-Everyone can change their password in the web settings. If someone forgets theirs, set a new one, which also signs them
-out everywhere:
+Everyone can change their own password in the web settings, as long as they know the current one. A forgotten password can
+only be reset from the command line, which also signs the user out everywhere:
 
 ```shell
 docker exec -it familyphotos ./familyphotos users reset-password -u <user_name>
@@ -95,11 +87,8 @@ docker exec -it familyphotos ./familyphotos users reset-password -u <user_name>
 
 ## Backup
 
-Back up the whole `STORAGE_PATH` folder, except `.previews`, which the server can generate again. Besides the photos, it
-contains the database with the accounts, shared folders, favorites and trash. If you set `DATABASE_URL`, back up that
-file too.
-
-Stop the server while copying, so that the database and the photos match:
+Stop the server and copy the whole `STORAGE_PATH` folder. The database is in there too, unless you moved it with
+`DATABASE_URL`, in which case copy that as well. `.previews` can be skipped, it gets regenerated.
 
 ```shell
 docker compose stop
@@ -107,14 +96,14 @@ sudo rsync -a --delete --exclude /.previews /path/to/photos/folder/ /path/to/bac
 docker compose start
 ```
 
-`--delete` also removes photos from the backup if they no longer exist on the server.
+Careful, `--delete` also removes photos from the backup if they're gone from the server.
 
-To restore, stop the server and copy everything back before starting it again. Don't start it with only the database:
-it removes the photos whose files are missing from the database, along with their favorites.
+To restore, copy everything back **before** starting the server. If it starts with the database but without the photos, it
+removes the missing photos from the database, along with their favorites.
 
 ## Updating
 
-Make a [backup](#backup) first. An update can change the database, and older versions may not start with it afterwards.
+Make a [backup](#backup) first, since you may not be able to go back to an older version after the database is updated.
 
 ```shell
 docker compose pull
@@ -123,13 +112,11 @@ docker compose up -d
 
 ## Android app
 
-The app requires Android 11 or newer. Download
-[familyphotos.apk](https://github.com/razvanfilea/FamilyPhotos/releases/latest/download/familyphotos.apk), install it,
-and enter the address of your server on the login screen. The app checks GitHub for new versions and offers to install
-them.
+Download [familyphotos.apk](https://github.com/razvanfilea/FamilyPhotos/releases/latest/download/familyphotos.apk)
+(Android 11+), install it and enter your server's address on the login screen. Updates are offered in the app, from
+GitHub releases.
 
-To build it yourself you need the Android SDK, including the NDK and CMake. This creates a debug APK in
-`android/app/build/outputs/apk/debug/`:
+To build it yourself you need the Android SDK with the NDK and CMake.
 
 ```shell
 cd android
@@ -138,10 +125,11 @@ cd android
 
 ## Configuration
 
-The server is configured through environment variables. Variables in bold **must** be specified.
+The server is configured through environment variables. Variables in bold **must** be specified,
+but the Docker image already sets them.
 
-- **SERVER_PORT**: The port the server should listen on
-- **STORAGE_PATH**: The path to the folder where the photos will be stored
+- **SERVER_PORT**: The port the server should listen on [Docker image: 80]
+- **STORAGE_PATH**: The path to the folder where the photos will be stored [Docker image: /mnt/photos]
 - DATABASE_URL: Alternative path for the database file, e.g. `/path/to/database.db` [default: in ${STORAGE_PATH}/.familyphotos.db]
 - PREVIEWS_PATH: Alternative storage path for photo previews (this, for example is useful when you want to store the
   photos on an HDD but the previews on an SSD) [default: in ${STORAGE_PATH}/.previews]
@@ -176,8 +164,18 @@ The server will generate the following folder structure in the STORAGE_PATH fold
     └───<photo_name> # Photo files
 ```
 
+## Building the server from source
+
+```shell
+git clone https://github.com/razvanfilea/FamilyPhotos.git
+cd FamilyPhotos
+docker build -t familyphotos server/
+```
+
+Then set `image: familyphotos` in `compose.yaml`.
+
 ## License
 
-Copyright 2021 Răzvan Filea
+Copyright 2021-2027 Răzvan Filea
 
 Licensed under the [Apache License 2.0](LICENSE). Bundled third-party code keeps its own license, found next to it.

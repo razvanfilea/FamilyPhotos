@@ -1,7 +1,8 @@
 use jiff::tz::TimeZone;
 use std::env::VarError;
 use std::fmt::Display;
-use std::path::PathBuf;
+use std::os::unix::fs::MetadataExt;
+use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use tracing::warn;
 
@@ -22,6 +23,21 @@ where
             .inspect_err(|e| warn!("Failed to parse {var_name} defaulting to {default_value}: {e}"))
             .unwrap_or(default_value)
     })
+}
+
+fn is_container() -> bool {
+    ["/.dockerenv", "/run/.containerenv"]
+        .iter()
+        .any(|path| Path::new(path).exists())
+}
+
+fn is_on_same_device(path: &Path, other: &Path) -> bool {
+    let device = |path: &Path| {
+        path.ancestors()
+            .find_map(|path| std::fs::metadata(path).ok())
+            .map(|metadata| metadata.dev())
+    };
+    device(path).is_some_and(|dev| device(other) == Some(dev))
 }
 
 pub struct EnvVariables {
@@ -97,6 +113,13 @@ impl EnvVariables {
         let storage_path = PathBuf::from(required_env_var("STORAGE_PATH")?);
         if storage_path.exists() && !storage_path.is_dir() {
             return Err("STORAGE_PATH must be a directory!".to_string());
+        }
+        if is_container() && is_on_same_device(&storage_path, Path::new("/")) {
+            return Err(format!(
+                "{} is not on a volume, so the photos would be lost with the container. \
+                 Mount the folder for your photos there",
+                storage_path.display()
+            ));
         }
 
         let previews_path = std::env::var("PREVIEWS_PATH")

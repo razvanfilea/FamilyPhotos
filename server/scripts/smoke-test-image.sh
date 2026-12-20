@@ -8,8 +8,7 @@ scripts="$(cd "$(dirname "$0")" && pwd)"
 photos="$scripts/../playwright/fixtures/photos"
 
 work="$(mktemp -d)"
-container="$(docker run -d -p 127.0.0.1::3000 -v /mnt/photos \
-    -e SERVER_PORT=3000 -e STORAGE_PATH=/mnt/photos/ "$image")"
+container="$(docker run -d -p 127.0.0.1::80 -v /mnt/photos "$image")"
 cleanup() {
     local status=$?
     if [[ $status -ne 0 ]]; then
@@ -22,7 +21,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-url="http://localhost:$(docker port "$container" 3000/tcp | head -n 1 | sed 's/.*://')"
+url="http://localhost:$(docker port "$container" 80/tcp | head -n 1 | sed 's/.*://')"
 request() { curl -sS --fail-with-body --max-time 30 -b "$work/cookies" -c "$work/cookies" "$@"; }
 
 curl -sS --fail --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null "$url/login" 2>"$work/startup" ||

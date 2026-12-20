@@ -41,4 +41,7 @@ RUN apk add --no-cache \
 COPY --from=builder /app/target/${TARGET_ARCH}/release/familyphotos ./
 COPY --from=builder /app/assets/ ./assets/
 
+ENV SERVER_PORT=80 STORAGE_PATH=/mnt/photos
+EXPOSE 80
+
 ENTRYPOINT ["./familyphotos"]
