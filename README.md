@@ -7,12 +7,15 @@ users or through a link. Photos are kept as normal files in normal folders, so y
 
 It also has favorites, memories, trash, and a way to find duplicates and large files.
 
-![The timeline, with memories from past years above this month's photos](docs/screenshots/timeline.webp)
-
-<p>
-  <img src="docs/screenshots/viewer.webp" height="360" alt="A photo opened in the viewer">
-  <img src="docs/screenshots/phone.webp" height="360" alt="The timeline in a phone's browser">
-</p>
+<table>
+  <tr>
+    <td align="center" colspan="2"><img src="docs/screenshots/timeline.webp" alt="The timeline, with memories from past years above this month's photos"><br>Timeline</td>
+  </tr>
+  <tr>
+    <td align="center" width="75%"><img src="docs/screenshots/viewer.webp" alt="A photo opened in the viewer"><br>Photo viewer</td>
+    <td align="center" width="25%"><img src="docs/screenshots/phone.webp" alt="The timeline in a phone's browser"><br>On a phone</td>
+  </tr>
+</table>
 
 ## Installation
 
@@ -121,6 +124,21 @@ docker compose up -d
 ```
 
 ## Android app
+
+<table>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/android-timeline.webp" alt="Timeline in the Android app"><br>Timeline</td>
+    <td align="center" width="25%"><img src="docs/screenshots/android-viewer.webp" alt="Photo viewer in the Android app"><br>Photo viewer</td>
+    <td align="center" width="25%"><img src="docs/screenshots/android-memory.webp" alt="Memories in the Android app"><br>Memories</td>
+    <td align="center" width="25%"><img src="docs/screenshots/android-search.webp" alt="Search in the Android app"><br>Search</td>
+  </tr>
+  <tr>
+    <td align="center" width="25%"><img src="docs/screenshots/android-folders.webp" alt="Folders in the Android app"><br>Folders</td>
+    <td align="center" width="25%"><img src="docs/screenshots/android-folder.webp" alt="Shared folder in the Android app"><br>Shared folder</td>
+    <td align="center" width="25%"><img src="docs/screenshots/android-backup.webp" alt="Automatic backup in the Android app"><br>Automatic backup</td>
+    <td align="center" width="25%"><img src="docs/screenshots/android-account.webp" alt="Storage and tools in the Android app"><br>Storage and tools</td>
+  </tr>
+</table>
 
 Download [familyphotos.apk](https://github.com/razvanfilea/FamilyPhotos/releases/latest/download/familyphotos.apk)
 (Android 11+), install it and enter your server's address on the login screen. Updates are offered in the app, from
