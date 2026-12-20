@@ -137,6 +137,19 @@ pub(crate) async fn create_share_for(
         return Err(HttpError::NotFound);
     }
 
+    if let Some(grantee_id) = &request.grantee_id {
+        if *grantee_id == user.id {
+            return Err(HttpError::BadRequest(
+                "You can't share a folder with yourself".to_string(),
+            ));
+        }
+        if state.users_repo.get_user(grantee_id).await.is_none() {
+            return Err(HttpError::BadRequest(
+                "This person doesn't exist".to_string(),
+            ));
+        }
+    }
+
     let share = tx
         .create_share(
             folder.id,

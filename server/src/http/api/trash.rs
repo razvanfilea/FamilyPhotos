@@ -31,8 +31,10 @@ async fn trash_photos(
             .await?
             .ok_or(HttpError::NotFound)?;
 
-        photo.trashed_on = Some(now);
-        tx.update_photo(&photo).await?;
+        if photo.trashed_on.is_none() {
+            photo.trashed_on = Some(now);
+            tx.update_photo(&photo).await?;
+        }
         photos.push(photo);
     }
 

@@ -94,6 +94,25 @@ async fn test_delete_folder(pool: SqlitePool) {
 }
 
 #[sqlx::test]
+async fn test_share_grantee_must_be_another_user(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let alice = server.login("alice").await;
+    let folder = create_test_folder(server.pool(), Some("alice"), "mine").await;
+
+    let cases = [
+        ("alice", StatusCode::BAD_REQUEST),
+        ("nobody", StatusCode::BAD_REQUEST),
+        ("bob", StatusCode::OK),
+        ("bob", StatusCode::CONFLICT),
+    ];
+    for (grantee, status) in cases {
+        let body = json!({"folder_id": folder.id, "grantee_id": grantee});
+        let response = alice.post("/api/sharing", body).await;
+        assert_eq!(response.status, status, "{grantee}: {}", response.text());
+    }
+}
+
+#[sqlx::test]
 async fn test_make_public_drops_user_shares(pool: SqlitePool) {
     let server = TestServer::new(pool).await;
     let alice = server.login("alice").await;

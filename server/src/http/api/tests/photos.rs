@@ -72,6 +72,24 @@ async fn test_permission_matrix(pool: SqlitePool) {
 }
 
 #[sqlx::test]
+async fn test_trashing_again_keeps_the_date(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let alice = server.login("alice").await;
+    let trashed_on = 1_700_000_000;
+    let trashed = Photo {
+        trashed_on: Some(OffsetDateTime::from_unix_timestamp(trashed_on).unwrap()),
+        ..photo(Some("alice"), "old.jpg")
+    };
+    let trashed = insert_photo(server.pool(), trashed).await;
+
+    let response = alice.post("/api/trash", json!([trashed.id])).await;
+    let json = response.assert_status(StatusCode::OK).json();
+    assert_eq!(json[0]["trashed_on"], trashed_on);
+    let stored = server.pool().get_photo(trashed.id).await.unwrap();
+    assert_eq!(stored.unwrap().trashed_on, trashed.trashed_on);
+}
+
+#[sqlx::test]
 async fn test_favorites(pool: SqlitePool) {
     let server = TestServer::new(pool).await;
     let alice = server.login("alice").await;
