@@ -25,7 +25,6 @@ pub fn public_router() -> Router<AppStateRef> {
 pub fn protected_router() -> Router<AppStateRef> {
     Router::new()
         .route("/profile", get(profile))
-        .route("/profile/password", post(change_password))
         .route("/members", get(members_list))
 }
 
@@ -159,31 +158,6 @@ async fn profile(auth_session: AuthSession) -> impl IntoResponse {
 const MIN_PASSWORD_LENGTH: usize = 8;
 const MAX_PASSWORD_LENGTH: usize = 1024;
 
-#[derive(Deserialize)]
-struct ChangePasswordRequest {
-    current_password: String,
-    new_password: String,
-}
-
-/// Web only. Other sessions of the user end (axum-login ties a session to the password hash); the
-/// current one is logged in again with the new hash.
-async fn change_password(
-    State(state): State<AppStateRef>,
-    auth: AuthSession,
-    AuthenticatedUser(user): AuthenticatedUser,
-    Json(request): Json<ChangePasswordRequest>,
-) -> HttpResult<impl IntoResponse> {
-    change_password_for(
-        state,
-        &auth,
-        &user,
-        request.current_password,
-        request.new_password,
-    )
-    .await?;
-    Ok(StatusCode::NO_CONTENT)
-}
-
 pub(crate) fn validate_new_password(password: &str) -> Result<(), String> {
     let length = password.chars().count();
     if length < MIN_PASSWORD_LENGTH {
@@ -197,6 +171,8 @@ pub(crate) fn validate_new_password(password: &str) -> Result<(), String> {
     Ok(())
 }
 
+/// Other sessions of the user end (axum-login ties a session to the password hash); the current one
+/// is logged in again with the new hash.
 pub(crate) async fn change_password_for(
     state: AppStateRef,
     auth: &AuthSession,

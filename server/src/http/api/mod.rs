@@ -4,7 +4,6 @@ mod favorite;
 pub(crate) mod folders;
 pub(crate) mod links;
 mod move_photos;
-pub mod photos_info;
 mod photos_misc;
 pub(crate) mod sharing;
 mod stats;
@@ -34,7 +33,6 @@ pub fn router(app_state: AppStateRef) -> Router {
         .nest("/upload", upload::router())
         .merge(photos_misc::router())
         .merge(stats::router())
-        .merge(photos_info::router())
         .merge(download::router())
         .merge(users::protected_router())
         .route_layer(login_required!(UsersRepository));

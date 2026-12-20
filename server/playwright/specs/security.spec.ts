@@ -15,7 +15,6 @@ test.describe('private photos stay private', () => {
                 `/api/preview/${id}`,
                 `/api/screen/${id}`,
                 `/api/download/${id}`,
-                `/api/photos/${id}/info`,
                 `/api/exif/${id}`,
                 `/ui/viewer/info/${id}`,
             ]),

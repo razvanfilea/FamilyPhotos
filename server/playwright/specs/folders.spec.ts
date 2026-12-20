@@ -90,7 +90,7 @@ test.describe('folder management', () => {
         // Remove it again after the test
         const id = Number(new URL(page.url()).pathname.split('/').pop());
         const owner = await folders.as('alice');
-        await owner.delete(`/api/folders/${id}`);
+        await owner.delete(`/ui/folders/${id}`);
     });
 
     test('an existing name opens that folder instead of failing', async ({ alicePage: page, folders }) => {

@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, gotoReady, loginAs, test, type UserId } from '../fixtures/auth';
-import { photoInfo as libraryPhotoInfo, uploadPhoto } from '../fixtures/library';
+import { photoStatus, syncedPhoto, uploadPhoto } from '../fixtures/library';
 import { folderId, getSeed, type SeedPhoto } from '../harness/seed';
 
 // Read-only tests use alice's and bob's seeded photos. Tests that change photos run as heidi, on
@@ -55,7 +55,7 @@ async function heidiPhotos(page: Page, year: number, names = ['a', 'b', 'c']) {
     return ids;
 }
 
-const photoInfo = async (page: Page, id: number) => (await libraryPhotoInfo(page.request, id)).photo;
+const photoInfo = (page: Page, id: number) => syncedPhoto(page.request, id);
 
 test.describe('entering and leaving selection mode', () => {
     test('the check circle selects, a click toggles, Escape and the close button clear', async ({ alicePage: page, isMobile }) => {
@@ -398,8 +398,8 @@ test.describe('changing photos', () => {
 
     test('Move to the Family gallery makes the photos public and removes them from the personal timeline', async ({ page, bobPage }) => {
         const [a, b, c] = await heidiPhotos(page, 2043);
-        const bobInfo = (id: number) => bobPage.request.get(`/api/photos/${id}/info`);
-        expect((await bobInfo(a)).status()).toBe(404);
+        const bobStatus = (id: number) => photoStatus(bobPage.request, id);
+        expect(await bobStatus(a)).toBe(404);
 
         await gotoGrid(page, '/?filter=personal');
         await select(page, a, b);
@@ -411,7 +411,7 @@ test.describe('changing photos', () => {
 
         // Public photos show up in everybody's timeline, and other specs run at the same time:
         // trash them again as soon as bob's access is checked
-        const bobSees = [(await bobInfo(a)).status(), (await bobInfo(b)).status(), (await bobInfo(c)).status()];
+        const bobSees = [await bobStatus(a), await bobStatus(b), await bobStatus(c)];
         expect((await page.request.post('/api/trash', { data: [a, b] })).ok()).toBe(true);
         // A public trashed photo is in everybody's trash: delete them for good
         for (const id of [a, b]) expect((await page.request.delete(`/api/delete/${id}`)).ok()).toBe(true);

@@ -50,8 +50,6 @@ pub struct PhotoInfoRecord {
     pub photo: Photo,
     pub folder_name: Option<String>,
     pub owner_name: Option<String>,
-    pub can_delete: bool,
-    pub is_favorite: bool,
 }
 
 pub const MAX_BOUND_IDS: usize = 500;
@@ -165,9 +163,7 @@ pub trait PhotosRepo<'c>: SqliteExecutor<'c> {
         let row = query!(
             r#"select p.id, p.user_id, p.name, p.created_at as "created_at: OffsetDateTime", p.file_size,
                 p.folder_id, p.thumb_hash, p.trashed_on as "trashed_on: OffsetDateTime",
-                f.name as "folder_name?", u.name as "owner_name?",
-                (p.user_id is null or p.user_id = $2 or coalesce(fp.can_delete, false)) as "can_delete!: bool",
-                exists (select 1 from favorite_photos where photo_id = p.id and user_id = $2) as "is_favorite!: bool"
+                f.name as "folder_name?", u.name as "owner_name?"
             from photos p
             left join folders f on f.id = p.folder_id
             left join users u on u.id = p.user_id
@@ -200,8 +196,6 @@ pub trait PhotosRepo<'c>: SqliteExecutor<'c> {
             },
             folder_name: row.folder_name,
             owner_name: row.owner_name,
-            can_delete: row.can_delete,
-            is_favorite: row.is_favorite,
         }))
     }
 

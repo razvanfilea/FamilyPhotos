@@ -119,10 +119,10 @@ test.describe('change password', () => {
         } finally {
             // Restore the password for the other projects (Firefox) that run this spec
             if (changedPassword) {
-                const restored = await page.request.post('/api/profile/password', {
-                    data: { current_password: changed, new_password: original },
+                const restored = await page.request.post('/ui/settings/password', {
+                    form: { current_password: changed, new_password: original, confirm_password: original },
                 });
-                expect(restored.status()).toBe(204);
+                expect(restored.status()).toBe(200);
             }
             await otherSession.dispose();
         }

@@ -60,51 +60,47 @@ async fn test_delete_folder(pool: SqlitePool) {
     let response = server
         .anonymous()
         .send(
-            Request::delete(format!("/api/folders/{empty}"))
+            Request::delete(format!("/ui/folders/{empty}"))
                 .body(Body::empty())
                 .unwrap(),
         )
         .await;
     assert_eq!(response.status, StatusCode::UNAUTHORIZED);
 
-    let response = alice.delete(&format!("/api/folders/{}", full)).await;
-    assert_eq!(response.status, StatusCode::CONFLICT);
-    assert_eq!(
-        response.text(),
-        "Move or delete the photos in this folder first"
-    );
-    assert_eq!(
-        alice
-            .delete(&format!("/api/folders/{}", trashed_only))
-            .await
-            .status,
-        StatusCode::CONFLICT
-    );
-
-    assert_eq!(
-        bob.delete(&format!("/api/folders/{}", empty)).await.status,
-        StatusCode::NOT_FOUND
-    );
-    assert_eq!(
-        bob.delete(&format!("/api/folders/{}", shared)).await.status,
-        StatusCode::UNAUTHORIZED
-    );
-    assert_eq!(
-        alice
-            .delete(&format!("/api/folders/{}", 99999))
-            .await
-            .status,
-        StatusCode::NOT_FOUND
-    );
-
-    let response = alice.delete(&format!("/api/folders/{}", empty)).await;
+    let response = alice.delete(&format!("/ui/folders/{}", full)).await;
     assert_eq!(response.status, StatusCode::NO_CONTENT);
+    assert!(
+        response
+            .header("hx-trigger")
+            .contains("Move or delete the photos in this folder first")
+    );
+    alice
+        .delete(&format!("/ui/folders/{}", trashed_only))
+        .await
+        .assert_status(StatusCode::NO_CONTENT);
+    for (id, name) in [(full, "full"), (trashed_only, "trashed")] {
+        assert_eq!(folder_name(server.pool(), id).await.as_deref(), Some(name));
+    }
+
+    assert_eq!(
+        bob.delete(&format!("/ui/folders/{}", empty)).await.status,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        bob.delete(&format!("/ui/folders/{}", shared)).await.status,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        alice.delete(&format!("/ui/folders/{}", 99999)).await.status,
+        StatusCode::NOT_FOUND
+    );
+
+    let response = alice.delete(&format!("/ui/folders/{}", empty)).await;
+    assert_eq!(response.status, StatusCode::OK);
+    assert_eq!(response.header("hx-redirect"), "/folders");
     assert!(!directory.exists());
     assert_eq!(
-        alice
-            .delete(&format!("/api/folders/{}", empty))
-            .await
-            .status,
+        alice.delete(&format!("/ui/folders/{}", empty)).await.status,
         StatusCode::NOT_FOUND
     );
     assert_eq!(
@@ -112,8 +108,9 @@ async fn test_delete_folder(pool: SqlitePool) {
         StatusCode::NOT_FOUND
     );
 
-    let response = alice.delete(&format!("/api/folders/{}", shared)).await;
-    assert_eq!(response.status, StatusCode::NO_CONTENT);
+    let response = alice.delete(&format!("/ui/folders/{}", shared)).await;
+    assert_eq!(response.status, StatusCode::OK);
+    assert_eq!(response.header("hx-redirect"), "/folders");
     assert!(
         server
             .pool()
@@ -124,8 +121,8 @@ async fn test_delete_folder(pool: SqlitePool) {
     );
 
     assert_eq!(
-        bob.delete(&format!("/api/folders/{}", family)).await.status,
-        StatusCode::NO_CONTENT
+        bob.delete(&format!("/ui/folders/{}", family)).await.status,
+        StatusCode::OK
     );
 }
 
@@ -135,8 +132,9 @@ async fn test_delete_folder_without_a_directory(pool: SqlitePool) {
     let alice = server.login("alice").await;
     let folder = new_folder(server.pool(), Some("alice"), "never-on-disk").await;
 
-    let response = alice.delete(&format!("/api/folders/{folder}")).await;
-    assert_eq!(response.status, StatusCode::NO_CONTENT);
+    let response = alice.delete(&format!("/ui/folders/{folder}")).await;
+    assert_eq!(response.status, StatusCode::OK);
+    assert_eq!(folder_name(server.pool(), folder).await, None);
 }
 
 #[sqlx::test]

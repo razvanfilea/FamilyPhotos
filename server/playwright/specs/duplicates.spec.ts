@@ -1,6 +1,6 @@
 import type { Page, PlaywrightWorkerArgs } from '@playwright/test';
 import { expect, gotoReady, loginAs, test, reloadReady } from '../fixtures/auth';
-import { apiAs, photoInfo } from '../fixtures/library';
+import { apiAs, syncedPhoto } from '../fixtures/library';
 
 const position = (page: Page) => page.getByTestId('dup-position');
 /** The copies of the group on screen */
@@ -170,8 +170,8 @@ test.describe('duplicates of a user', () => {
 
         await expect(position(page)).toHaveText(/ of 2$/);
         await expect(summary(page)).toContainText('2 groups');
-        expect((await photoInfo(carol, rootCopy)).photo.trashed_on).not.toBeNull();
-        expect((await photoInfo(carol, folderCopy)).photo.trashed_on).toBeNull();
+        expect((await syncedPhoto(carol, rootCopy)).trashed_on).not.toBeNull();
+        expect((await syncedPhoto(carol, folderCopy)).trashed_on).toBeNull();
 
         await reloadReady(page);
         await expect(position(page)).toHaveText('Group 1 of 2');

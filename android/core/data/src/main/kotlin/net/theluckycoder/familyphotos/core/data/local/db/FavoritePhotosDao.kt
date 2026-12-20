@@ -63,7 +63,4 @@ internal interface FavoritePhotosDao {
     """
     )
     fun getMonthSummaries(): Flow<List<MonthSummary>>
-
-    @Query("DELETE FROM favorite_network_photo")
-    suspend fun deleteAll()
 }

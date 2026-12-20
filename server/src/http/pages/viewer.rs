@@ -1,8 +1,8 @@
 use crate::http::AppStateRef;
 use crate::http::api::links::{get_link_photo, user_name};
-use crate::http::api::photos_info::{PhotoInfo, build_photo_info, load_photo_info};
 use crate::http::auth::AuthenticatedUser;
 use crate::http::error::HttpResult;
+use crate::http::pages::photo_info::{PhotoInfo, build_photo_info, load_photo_info};
 use crate::http::template_into_response::TemplateIntoResponse;
 use crate::http::views::{DateStyle, format_bytes, format_date};
 use crate::utils::exif::PhotoDetails;
@@ -79,7 +79,7 @@ pub async fn link_info_panel(
         Some(user_id) => Some(user_name(state, user_id).await),
         None => None,
     };
-    let info = build_photo_info(state, pf.photo, pf.folder_name, owner_name, false, false).await?;
+    let info = build_photo_info(state, pf.photo, pf.folder_name, owner_name).await?;
 
     InfoPanelTemplate {
         info: info_panel_view(info, None),
@@ -256,8 +256,8 @@ fn camera_lines(details: &PhotoDetails) -> Option<(String, Option<String>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::http::api::photos_info::FolderRef;
     use crate::http::api::tests::TestServer;
+    use crate::http::pages::photo_info::FolderRef;
     use crate::model::photo::Photo;
     use crate::model::user::SimpleUser;
     use crate::repo::tests::{Dataset, insert_photo, photo};
@@ -378,9 +378,6 @@ mod tests {
                 user_id: user_id.to_string(),
                 display_name: display_name.to_string(),
             }),
-            is_favorite: false,
-            can_delete: true,
-            can_move: true,
             details,
         }
     }
@@ -493,6 +490,15 @@ mod tests {
             .text();
         assert!(shared.contains(r#"href="/folders/"#), "{shared}");
         assert!(shared.contains("Private · Shared by Bob"), "{shared}");
+
+        let public = insert_photo(server.pool(), photo(None, "clip.mov")).await;
+        let text = alice
+            .get(&format!("/ui/viewer/info/{}", public.id))
+            .await
+            .assert_status(StatusCode::OK)
+            .text();
+        assert!(text.contains("Video (MOV)"), "{text}");
+        assert!(!text.contains("Shared by"), "{text}");
 
         let png = insert_photo(server.pool(), photo(Some("alice"), "wide.png")).await;
         server.write_file(&png, None, &png_header(4032, 3024));

@@ -23,10 +23,4 @@ internal class CoroutineScopeModule {
     fun provideIOCoroutineScope(): IOCoroutineScope = object : IOCoroutineScope {
         override val coroutineContext = SupervisorJob() + Dispatchers.IO
     }
-
-    @Singleton
-    @Provides
-    fun provideMainCoroutineScope(): MainCoroutineScope = object : MainCoroutineScope {
-        override val coroutineContext = SupervisorJob() + Dispatchers.Main
-    }
 }

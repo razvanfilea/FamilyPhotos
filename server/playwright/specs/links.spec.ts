@@ -151,8 +151,8 @@ test.describe('links', () => {
 
         // The photo is kim's: she can delete it forever
         const kim = await folders.as('kim');
-        const photos = await (await kim.get(url!.replace('/s/', '/api/s/'))).json();
-        const photoId = photos.photos[0].id;
+        const { photos } = await (await kim.get('/api/sync/full')).json();
+        const photoId = photos.find((p: { folder_id: number | null }) => p.folder_id === id).id;
         await kim.post('/api/trash', { data: [photoId] });
         expect((await kim.delete(`/api/delete/${photoId}`)).ok()).toBe(true);
         const shares = await (await kim.get(`/api/sharing/folder/${id}`)).json();

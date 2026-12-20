@@ -4,7 +4,7 @@
 use axum::extract::{Multipart, Path, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, header};
 use axum::middleware::{self, Next};
-use axum::response::{IntoResponse, Response};
+use axum::response::Response;
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde::{Deserialize, Serialize};
@@ -14,15 +14,13 @@ use time::serde::timestamp;
 use crate::http::AppStateRef;
 use crate::http::api::download::{DownloadQuery, serve_original, serve_preview, serve_screen};
 use crate::http::api::upload::{UploadedFile, Uploader, store_upload};
-use crate::http::context::PhotoListContext;
 use crate::http::error::{HttpError, HttpResult};
 use crate::model::folder_permission::{LinkShare, LinkToken};
 use crate::model::photo::PhotoWithFolder;
-use crate::repo::{ContextRepo, FolderPermissionsRepo, PhotosRepo};
+use crate::repo::PhotosRepo;
 
 pub fn router() -> Router<AppStateRef> {
     Router::new()
-        .route("/{token}", get(link_folder))
         .route("/{token}/preview/{photo_id}", get(preview_photo))
         .route("/{token}/screen/{photo_id}", get(screen_photo))
         .route("/{token}/download/{photo_id}", get(download_photo))
@@ -60,81 +58,6 @@ pub async fn owner_name(state: AppStateRef, link: &LinkShare) -> Option<String> 
 pub async fn user_name(state: AppStateRef, user_id: &str) -> String {
     let user = state.users_repo.get_user(user_id).await;
     user.map_or_else(|| user_id.to_string(), |user| user.name)
-}
-
-#[derive(Debug, Serialize)]
-struct LinkPhoto {
-    id: i64,
-    name: String,
-    #[serde(with = "timestamp")]
-    created_at: OffsetDateTime,
-    file_size: i64,
-    #[serde(with = "crate::utils::serde_helpers::base64_option")]
-    thumb_hash: Option<Vec<u8>>,
-}
-
-#[derive(Debug, Serialize)]
-struct LinkFolderResponse {
-    folder_name: String,
-    owner_name: Option<String>,
-    #[serde(with = "timestamp::option")]
-    expires_at: Option<OffsetDateTime>,
-    total: i64,
-    photos: Vec<LinkPhoto>,
-}
-
-const LINK_PAGE_SIZE: i64 = 200;
-
-#[derive(Debug, Deserialize)]
-struct LinkFolderQuery {
-    #[serde(default)]
-    offset: i64,
-}
-
-async fn link_folder(
-    State(state): State<AppStateRef>,
-    Path(token): Path<String>,
-    Query(query): Query<LinkFolderQuery>,
-) -> HttpResult<Response> {
-    let token = parse_token(&token)?;
-    let ctx = PhotoListContext::Link(token);
-    if query.offset < 0 {
-        return Err(HttpError::BadRequest("Invalid offset".to_string()));
-    }
-
-    let mut tx = state.read_pool.begin().await?;
-    let link = tx.get_link(token).await?.ok_or(HttpError::NotFound)?;
-    let total = tx.context_count("", &ctx).await?;
-    // Anyone with the link can ask, so a big folder comes a page at a time
-    let photos = tx
-        .context_slice("", &ctx, query.offset, LINK_PAGE_SIZE)
-        .await?
-        .into_iter()
-        .map(|context_photo| {
-            let photo = context_photo.photo;
-            LinkPhoto {
-                id: photo.id,
-                name: photo.name,
-                created_at: photo.created_at,
-                file_size: photo.file_size,
-                thumb_hash: photo.thumb_hash,
-            }
-        })
-        .collect();
-    drop(tx);
-
-    let response = LinkFolderResponse {
-        owner_name: owner_name(state, &link).await,
-        folder_name: link.folder_name,
-        expires_at: link.expires_at,
-        total,
-        photos,
-    };
-    Ok((
-        [(header::CACHE_CONTROL, HeaderValue::from_static("no-store"))],
-        Json(response),
-    )
-        .into_response())
 }
 
 pub async fn get_link_photo(

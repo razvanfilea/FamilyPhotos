@@ -1,10 +1,14 @@
 use super::{Client, PASSWORD, TestServer};
 use axum::body::Body;
-use axum::http::{Request, StatusCode, header};
-use serde_json::json;
+use axum::http::{Method, Request, StatusCode, header};
 use sqlx::SqlitePool;
 
 const NEW_PASSWORD: &str = "a-new-password";
+const PASSWORD_URI: &str = "/ui/settings/password";
+
+fn password_form(current: &str, new: &str) -> String {
+    format!("current_password={current}&new_password={new}&confirm_password={new}")
+}
 
 async fn login_status(server: &TestServer, user_id: &str, password: &str) -> StatusCode {
     server
@@ -27,30 +31,27 @@ async fn test_change_password_validation(pool: SqlitePool) {
         (
             "wrong",
             NEW_PASSWORD,
-            StatusCode::BAD_REQUEST,
+            StatusCode::UNPROCESSABLE_ENTITY,
             "Current password is incorrect",
         ),
         (
             PASSWORD,
             "short",
-            StatusCode::BAD_REQUEST,
+            StatusCode::UNPROCESSABLE_ENTITY,
             "Password must be at least 8 characters",
         ),
         (
             PASSWORD,
-            "pässwör",
-            StatusCode::BAD_REQUEST,
+            "p%C3%A4ssw%C3%B6r",
+            StatusCode::UNPROCESSABLE_ENTITY,
             "Password must be at least 8 characters",
         ),
     ] {
         let response = alice
-            .post(
-                "/api/profile/password",
-                json!({"current_password": current, "new_password": new}),
-            )
+            .form(Method::POST, PASSWORD_URI, &password_form(current, new))
             .await;
         assert_eq!(response.status, status, "{current} {new}");
-        assert_eq!(response.text(), message, "{current} {new}");
+        assert!(response.text().contains(message), "{current} {new}");
     }
 
     assert_eq!(
@@ -60,9 +61,10 @@ async fn test_change_password_validation(pool: SqlitePool) {
 
     let anonymous = server.anonymous();
     anonymous
-        .post(
-            "/api/profile/password",
-            json!({"current_password": PASSWORD, "new_password": NEW_PASSWORD}),
+        .form(
+            Method::POST,
+            PASSWORD_URI,
+            &password_form(PASSWORD, NEW_PASSWORD),
         )
         .await
         .assert_status(StatusCode::UNAUTHORIZED);
@@ -76,12 +78,13 @@ async fn test_change_password(pool: SqlitePool) {
     let bob = server.login("bob").await;
 
     let response = alice
-        .post(
-            "/api/profile/password",
-            json!({"current_password": PASSWORD, "new_password": NEW_PASSWORD}),
+        .form(
+            Method::POST,
+            PASSWORD_URI,
+            &password_form(PASSWORD, NEW_PASSWORD),
         )
         .await
-        .assert_status(StatusCode::NO_CONTENT);
+        .assert_status(StatusCode::OK);
 
     let cookie = response.header(header::SET_COOKIE).split(';').next();
     let renewed = Client {

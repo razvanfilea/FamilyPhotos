@@ -41,9 +41,16 @@ export async function uploadPhoto(
     return photo.id as number;
 }
 
-/** `/api/photos/{id}/info` as JSON */
-export async function photoInfo(request: APIRequestContext, id: number) {
-    const response = await request.get(`/api/photos/${id}/info`);
+/** One of the user's own or public photos, as `/api/sync/full` lists it */
+export async function syncedPhoto(request: APIRequestContext, id: number) {
+    const response = await request.get('/api/sync/full');
     expect(response.ok()).toBe(true);
-    return response.json();
+    const photo = (await response.json()).photos.find((p: { id: number }) => p.id === id);
+    expect(photo, `photo ${id}`).toBeDefined();
+    return photo;
+}
+
+/** 200 if the user can open the photo, 404 if not (or if it doesn't exist) */
+export async function photoStatus(request: APIRequestContext, id: number): Promise<number> {
+    return (await request.get(`/ui/viewer/info/${id}`)).status();
 }

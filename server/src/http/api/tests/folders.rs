@@ -1,6 +1,6 @@
 use super::{TestServer, ids};
 use crate::repo::FolderPermissionsRepo;
-use crate::repo::tests::create_test_folder;
+use crate::repo::tests::{Dataset, create_test_folder};
 use axum::http::StatusCode;
 use serde_json::json;
 use sqlx::SqlitePool;
@@ -69,6 +69,28 @@ async fn test_folder_validation_and_conflicts(pool: SqlitePool) {
         .resolve_folder(Some("alice"), Some("Taken"));
     std::fs::create_dir_all(&taken).unwrap();
     assert_eq!(rename("Taken").await.status, StatusCode::CONFLICT);
+}
+
+#[sqlx::test]
+async fn test_delete_folder(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let data = Dataset::create(server.pool()).await;
+    let alice = server.login("alice").await;
+    let empty = create_test_folder(server.pool(), Some("alice"), "empty").await;
+    let family = create_test_folder(server.pool(), None, "family").await;
+
+    let cases = [
+        (data.own_folder, StatusCode::CONFLICT),
+        (data.shared_folder, StatusCode::UNAUTHORIZED),
+        (data.unshared_folder, StatusCode::NOT_FOUND),
+        (empty.id, StatusCode::NO_CONTENT),
+        (empty.id, StatusCode::NOT_FOUND),
+        (family.id, StatusCode::NO_CONTENT),
+    ];
+    for (id, status) in cases {
+        let response = alice.delete(&format!("/api/folders/{id}")).await;
+        assert_eq!(response.status, status, "{id}: {}", response.text());
+    }
 }
 
 #[sqlx::test]

@@ -4,4 +4,3 @@ import kotlinx.coroutines.CoroutineScope
 
 interface DefaultCoroutineScope : CoroutineScope
 interface IOCoroutineScope : CoroutineScope
-internal interface MainCoroutineScope : CoroutineScope

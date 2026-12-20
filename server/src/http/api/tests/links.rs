@@ -186,15 +186,6 @@ async fn test_link_media(pool: SqlitePool) {
             .await;
         assert_eq!(response.status, StatusCode::METHOD_NOT_ALLOWED, "{method}");
     }
-
-    let json = guest
-        .get(&format!("/api/s/{token}"))
-        .await
-        .assert_status(StatusCode::OK)
-        .json();
-    assert_eq!(json["folder_name"], "shared");
-    assert_eq!(json["total"], 1);
-    assert_eq!(ids(&json["photos"]), [shared.id]);
 }
 
 #[sqlx::test]
@@ -228,40 +219,6 @@ async fn test_link_info_panel(pool: SqlitePool) {
         ))
         .await
         .assert_status(StatusCode::NOT_FOUND);
-}
-
-#[sqlx::test]
-async fn test_link_folder_pages(pool: SqlitePool) {
-    let server = TestServer::new(pool).await;
-    let folder = create_test_folder(server.pool(), Some("bob"), "Big")
-        .await
-        .id;
-    for i in 0..250 {
-        insert_photo(
-            server.pool(),
-            Photo {
-                folder_id: Some(folder),
-                ..photo(Some("bob"), &format!("{i}.jpg"))
-            },
-        )
-        .await;
-    }
-    let token = create_link(server.pool(), folder).await;
-    let guest = server.anonymous();
-
-    for (offset, count) in [(0, 200), (200, 50), (250, 0)] {
-        let json = guest
-            .get(&format!("/api/s/{token}?offset={offset}"))
-            .await
-            .assert_status(StatusCode::OK)
-            .json();
-        assert_eq!(json["total"], 250, "{offset}");
-        assert_eq!(json["photos"].as_array().unwrap().len(), count, "{offset}");
-    }
-    guest
-        .get(&format!("/api/s/{token}?offset=-1"))
-        .await
-        .assert_status(StatusCode::BAD_REQUEST);
 }
 
 #[sqlx::test]

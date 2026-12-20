@@ -207,7 +207,7 @@ test.describe('uploading', () => {
             }
         }
         for (const id of (await Promise.all(created.folders)).filter((id): id is number => id !== undefined)) {
-            expect([200, 204]).toContain((await ivan.delete(`/api/folders/${id}`)).status());
+            expect((await ivan.delete(`/ui/folders/${id}`)).status()).toBe(200);
         }
     });
 

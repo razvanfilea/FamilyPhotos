@@ -33,12 +33,6 @@ internal interface UploadQueueDao {
     @Query("UPDATE upload_queue SET folderId = :folderId, newFolderName = NULL WHERE newFolderName = :folderName")
     suspend fun convertNewFolderToExisting(folderName: String, folderId: Long)
 
-    @Query("DELETE FROM upload_queue WHERE isManualUpload = 1")
-    suspend fun deleteManualUploads()
-
-    @Query("DELETE FROM upload_queue")
-    suspend fun deleteAll()
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertSharedFiles(files: List<SharedUploadFile>)
 
@@ -89,7 +83,4 @@ internal interface UploadQueueDao {
 
     @Query("SELECT COUNT(*) FROM upload_queue WHERE retryCount >= maxRetries")
     fun getFailedCountFlow(): Flow<Int>
-
-    @Query("SELECT * FROM upload_queue ORDER BY createdAt ASC")
-    fun getAllFlow(): Flow<List<UploadQueueEntry>>
 }

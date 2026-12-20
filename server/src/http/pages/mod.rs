@@ -17,6 +17,7 @@ mod folders;
 pub mod grid;
 mod large_files;
 mod link;
+mod photo_info;
 mod settings;
 mod sharing;
 mod shortcuts;

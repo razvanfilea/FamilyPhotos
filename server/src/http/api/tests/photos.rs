@@ -1,7 +1,7 @@
 use super::{TestServer, ids};
 use crate::model::photo::Photo;
 use crate::repo::tests::{Dataset, create_test_folder, insert_photo, photo};
-use crate::repo::{FavoritesRepo, FolderPermissionsRepo, PhotosRepo};
+use crate::repo::{FolderPermissionsRepo, PhotosRepo};
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::SqlitePool;
@@ -29,13 +29,8 @@ async fn test_permission_matrix(pool: SqlitePool) {
     ];
     for (name, read, delete) in cases {
         let id = data.id(name);
-        let info = alice.get(&format!("/api/photos/{id}/info")).await;
+        let info = alice.get(&format!("/ui/viewer/info/{id}")).await;
         assert_eq!(info.status, read, "{name}");
-        if read == OK {
-            let json = info.json();
-            assert_eq!(json["can_delete"], delete == OK, "{name}");
-            assert_eq!(json["can_move"], delete == OK, "{name}");
-        }
 
         let favorite_uri = format!("/api/favorite/{id}");
         let favorite = alice.request(Method::POST, &favorite_uri, &[], None);
@@ -72,51 +67,8 @@ async fn test_permission_matrix(pool: SqlitePool) {
     let ids = json!([data.id("own_1"), data.id("shared_1")]);
     let response = alice.post("/api/trash", ids).await;
     assert_eq!(response.status, NOT_FOUND);
-    let own_1 = alice
-        .get(&format!("/api/photos/{}/info", data.id("own_1")))
-        .await;
-    assert_eq!(own_1.json()["photo"]["trashed_on"], Value::Null);
-}
-
-#[sqlx::test]
-async fn test_photo_info(pool: SqlitePool) {
-    let server = TestServer::new(pool).await;
-    let data = Dataset::create(server.pool()).await;
-    let alice = server.login("alice").await;
-    let public = insert_photo(server.pool(), photo(None, "clip.mov")).await;
-    server
-        .pool()
-        .insert_favorite(public.id, "alice")
-        .await
-        .unwrap();
-
-    let json = alice
-        .get(&format!("/api/photos/{}/info", data.id("shared_1")))
-        .await
-        .json();
-    assert_eq!(json["photo"]["id"], data.id("shared_1"));
-    assert_eq!(
-        json["folder"],
-        json!({"id": data.shared_folder, "name": "shared"})
-    );
-    assert_eq!(
-        json["owner"],
-        json!({"user_id": "bob", "display_name": "Bob"})
-    );
-    assert_eq!(json["is_favorite"], false);
-    assert_eq!(json["details"]["media_label"], "Image");
-    assert_eq!(json["details"]["width"], Value::Null);
-
-    let json = alice
-        .get(&format!("/api/photos/{}/info", public.id))
-        .await
-        .json();
-    assert_eq!(
-        (&json["folder"], &json["owner"]),
-        (&Value::Null, &Value::Null)
-    );
-    assert_eq!(json["is_favorite"], true);
-    assert_eq!(json["details"]["media_label"], "Video (MOV)");
+    let own_1 = server.pool().get_photo(data.id("own_1")).await.unwrap();
+    assert_eq!(own_1.unwrap().trashed_on, None);
 }
 
 #[sqlx::test]

@@ -89,17 +89,6 @@ class PhotoUploadRepository @Inject internal constructor(
         sharedUploadsRepository.delete(listOf(fileName))
     }
 
-    // Shared uploads are always manual
-    suspend fun clearManualUploads() {
-        uploadQueueDao.deleteManualUploads()
-        clearSharedUploads()
-    }
-
-    suspend fun clearQueue() {
-        uploadQueueDao.deleteAll()
-        clearSharedUploads()
-    }
-
     /** Removes queued shared uploads and every copied file, including ones not queued yet */
     suspend fun clearSharedUploads() {
         uploadQueueDao.deleteAllSharedFiles()

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, gotoReady, loginAs, test, type UserId, reloadReady } from '../fixtures/auth';
+import { syncedPhoto } from '../fixtures/library';
 import { folderId, getSeed, photo, type SeedPhoto } from '../harness/seed';
 import { formatDate } from '../../assets/js/core/format.js';
 import { EXTEND_THRESHOLD, WINDOW_AFTER, WINDOW_BEFORE } from '../../assets/js/viewer/source.js';
@@ -356,8 +357,7 @@ test.describe('actions', () => {
         await toast.getByRole('button', { name: 'Undo' }).click();
         expect((await restored).ok()).toBe(true);
         expect((await reloaded).ok()).toBe(true);
-        const info = await (await page.request.get(`/api/photos/${b}/info`)).json();
-        expect(info.photo.trashed_on).toBeNull();
+        expect((await syncedPhoto(page.request, b)).trashed_on).toBeNull();
         // Back in the grid and in the viewer's context
         await expect(tile(page, b)).toHaveCount(1);
         await page.keyboard.press('ArrowLeft');
@@ -489,11 +489,16 @@ test.describe('info panel', () => {
         const panel = page.getByTestId('viewer-info-panel');
         await expect(panel).toBeVisible();
         for (const [index, expected] of [[0, trip[0]], [1, trip[1]]] as const) {
-            const { details } = await (await page.request.get(`/api/photos/${expected.id}/info`)).json();
+            const size = await page.evaluate(async (src) => {
+                const image = new Image();
+                image.src = src;
+                await image.decode();
+                return `${image.naturalWidth} × ${image.naturalHeight}`;
+            }, `/api/download/${expected.id}?inline=1`);
             await expect(panel.getByTestId('viewer-info-name')).toHaveText(expected.name);
             await expect(panel.getByTestId('viewer-info-date')).toHaveText(formatDate(expected.createdAt, 'long'));
             await expect(panel.getByTestId('viewer-info-type')).toContainText('Image (JPG)');
-            await expect(panel.getByTestId('viewer-info-type')).toContainText(`${details.width} × ${details.height}`);
+            await expect(panel.getByTestId('viewer-info-type')).toContainText(size);
             await expect(panel.getByTestId('viewer-info-folder').getByRole('link', { name: 'Family Trip' }))
                 .toHaveAttribute('href', `/folders/${folderId('Family Trip')}`);
             await expect(panel.getByTestId('viewer-info-visibility')).toContainText('Family');

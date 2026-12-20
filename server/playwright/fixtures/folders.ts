@@ -48,7 +48,7 @@ export class TempFolders {
 
     async dispose() {
         for (const { id, owner } of this.created.reverse()) {
-            await (await this.as(owner)).delete(`/api/folders/${id}`);
+            await (await this.as(owner)).delete(`/ui/folders/${id}`);
         }
         for (const context of this.contexts.values()) {
             await context.close();

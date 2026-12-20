@@ -69,8 +69,6 @@ test('the endpoints the Android app uses keep their shapes', async ({ playwright
 
         const rootId = await uploadPhoto(frank, 'root.jpg', 1_700_000_000);
         const inFolderId = await uploadPhoto(frank, 'in-folder.jpg', 1_700_000_100, folder.id);
-        const info = await json(await frank.get(`/api/photos/${inFolderId}/info`));
-        expect(info).toBeTruthy();
 
         const downloaded = await frank.get(`/api/download/${rootId}`);
         expect(downloaded.status()).toBe(200);

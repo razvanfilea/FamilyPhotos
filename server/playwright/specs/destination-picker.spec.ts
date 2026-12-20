@@ -105,7 +105,7 @@ test.describe('destination picker', () => {
         expect(again.folderId).toBe(created);
 
         const alice = await folders.as('alice');
-        expect((await alice.delete(`/api/folders/${created}`)).status()).toBe(204);
+        expect((await alice.delete(`/ui/folders/${created}`)).status()).toBe(200);
     });
 
 });

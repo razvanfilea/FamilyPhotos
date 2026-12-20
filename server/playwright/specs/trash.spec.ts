@@ -1,7 +1,7 @@
 import type { APIRequestContext, Page, PlaywrightWorkerArgs } from '@playwright/test';
 import { expect, gotoReady, loginAs } from '../fixtures/auth';
 import { test } from '../fixtures/folders';
-import { apiAs, photoInfo, uploadPhoto } from '../fixtures/library';
+import { apiAs, photoStatus, syncedPhoto, uploadPhoto } from '../fixtures/library';
 import { photo } from '../harness/seed';
 import { plural } from '../../assets/js/core/format.js';
 
@@ -81,7 +81,7 @@ test.describe('trash actions', () => {
         return { erin, ids };
     }
 
-    const exists = async (erin: APIRequestContext, id: number) => (await erin.get(`/api/photos/${id}/info`)).status() === 200;
+    const exists = async (erin: APIRequestContext, id: number) => (await photoStatus(erin, id)) === 200;
 
     test('Empty trash asks first and deletes the photos for good', async ({ page, playwright, baseURL }) => {
         const { erin, ids } = await trashPhotos(page, playwright, baseURL, 2);
@@ -144,7 +144,7 @@ test.describe('trash actions', () => {
             await expect(tile(page, first)).toHaveCount(0);
             await expect(tile(page, second)).toHaveCount(0);
             await expect(page.getByTestId('trash-count')).toHaveText(plural(before - 2, 'photo'));
-            for (const id of [first, second]) expect((await photoInfo(erin, id)).photo.trashed_on).toBeNull();
+            for (const id of [first, second]) expect((await syncedPhoto(erin, id)).trashed_on).toBeNull();
 
             await select(page, third);
             await page.keyboard.press('Delete');
@@ -152,7 +152,7 @@ test.describe('trash actions', () => {
             await expect(dialog).toContainText('permanently');
             await page.getByTestId('delete-confirm').click();
             await expect(toast(page, '1 photo deleted permanently')).toBeVisible();
-            expect((await erin.get(`/api/photos/${third}/info`)).status()).toBe(404);
+            expect(await photoStatus(erin, third)).toBe(404);
         } finally {
             await erin.post('/api/trash', { data: [first, second] });
             for (const id of ids) await erin.delete(`/api/delete/${id}`);
@@ -186,7 +186,7 @@ test.describe('trash actions', () => {
 
             await page.getByTestId('selection-restore').click();
             await expect(toast(page, '1 photo restored')).toBeVisible();
-            expect((await photoInfo(alice, id)).photo.trashed_on).toBeNull();
+            expect((await syncedPhoto(alice, id)).trashed_on).toBeNull();
         } finally {
             await alice.post('/api/trash', { data: [id] });
             await alice.delete(`/api/delete/${id}`);
