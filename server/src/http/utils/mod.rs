@@ -70,8 +70,7 @@ const FILE_CONTENT_SECURITY_POLICY: &str =
 /// an opaque download, so that a browser never treats it as a page or a script
 fn served_mime(file_name: &str) -> (mime_guess::Mime, bool) {
     let mime = mime_guess::from_path(file_name).first_or_octet_stream();
-    let is_media = matches!(mime.type_().as_str(), "image" | "video" | "audio")
-        || mime.essence_str() == "application/vnd.android.package-archive";
+    let is_media = matches!(mime.type_().as_str(), "image" | "video" | "audio");
     if is_media {
         (mime, true)
     } else {

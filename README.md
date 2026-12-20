@@ -166,11 +166,6 @@ but the Docker image already sets them.
 - ALLOWED_ORIGINS: Comma-separated list of origins allowed by CORS [default: any origin]
 - TZ: Time zone of capture times saved without one (EXIF dates without an offset, dates in file names),
   e.g. `Europe/Bucharest`, also the one the web shows dates in [default: the system's time zone, else UTC]
-- APP_LATEST_VERSION: The `versionCode` of the latest Android app, e.g. `303`. Set it together with `APP_APK_PATH`
-  to offer the update to apps older than 3.2.1 (in the `X-App-Latest-Version` header of the photo sync). Newer apps
-  update from GitHub
-- APP_APK_PATH: Path to the APK of `APP_LATEST_VERSION`. Anyone can download it from `/api/app/download`, without
-  logging in. The version is only announced while this file exists, so the APK can be replaced without a restart
 
 ## Storage layout
 

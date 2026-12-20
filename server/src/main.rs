@@ -60,8 +60,7 @@ async fn main() {
         .await
         .expect("Failed to run schema migration for authentication");
 
-    let app_state =
-        AppState::new(read_pool, write_pool, storage_resolver).with_app_release(vars.app_release);
+    let app_state = AppState::new(read_pool, write_pool, storage_resolver);
     let app_state = Box::leak(Box::new(app_state));
 
     session_store

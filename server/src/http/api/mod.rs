@@ -1,4 +1,3 @@
-mod app;
 mod context;
 pub(crate) mod download;
 mod favorite;
@@ -26,7 +25,7 @@ use crate::repo::users_repo::UsersRepository;
 
 pub fn router(app_state: AppStateRef) -> Router {
     let protected_router = Router::new()
-        .nest("/sync", sync::router(app_state))
+        .nest("/sync", sync::router())
         .nest("/move", move_photos::router())
         .nest("/trash", trash::router())
         .nest("/sharing", sharing::router())
@@ -51,7 +50,6 @@ pub fn router(app_state: AppStateRef) -> Router {
         .merge(context_router)
         .nest("/s", links::router())
         .merge(users::public_router())
-        .merge(app::public_router())
         .fallback(async || StatusCode::NOT_FOUND)
         .with_state(app_state)
 }
