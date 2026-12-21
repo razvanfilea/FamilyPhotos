@@ -323,10 +323,11 @@ test.describe('actions', () => {
         await expect(star).toHaveAttribute('aria-pressed', 'false');
     });
 
-    test('trash moves to the next photo and removes the tile, Undo restores it', async ({ page, isMobile }) => {
+    test('trash moves to the next photo and removes the tile, Undo restores it', async ({ page, isMobile }, testInfo) => {
         test.skip(isMobile, 'Mutates judy\'s photos');
         await loginAs(page, 'judy');
-        const base = Date.UTC(2032, 0, 10) / 1000;
+        // A failed attempt leaves its photos behind: a retry uses newer dates, so they aren't between its own
+        const base = Date.UTC(2032 + testInfo.retry, 0, 10) / 1000;
         const [a, b, c] = await uploadAsCarol(page.request, [
             { fixture: 'public/garden.jpg', name: 'judy-a.jpg', time: base },
             { fixture: 'public/picnic.jpg', name: 'judy-b.jpg', time: base - 86400 },
@@ -351,15 +352,12 @@ test.describe('actions', () => {
         await expect(tile(page, a)).toHaveCount(1);
 
         const restored = page.waitForResponse((r) => r.url().endsWith('/api/trash/restore'));
-        // After the restore, the viewer reloads its window around the current photo
-        const reloaded = page.waitForResponse((r) => r.url().includes('/api/context/neighbors')
-            && new URL(r.url()).searchParams.get('photo_id') === String(c));
         await toast.getByRole('button', { name: 'Undo' }).click();
         expect((await restored).ok()).toBe(true);
-        expect((await reloaded).ok()).toBe(true);
         expect((await syncedPhoto(page.request, b)).trashed_on).toBeNull();
-        // Back in the grid and in the viewer's context
+        // Back in the grid, and in the viewer once it has reloaded its window
         await expect(tile(page, b)).toHaveCount(1);
+        await expect(viewer(page).locator(`[data-testid="viewer-slide"][data-photo-id="${b}"]`)).toHaveCount(1);
         await page.keyboard.press('ArrowLeft');
         await expectShowing(page, b);
     });
