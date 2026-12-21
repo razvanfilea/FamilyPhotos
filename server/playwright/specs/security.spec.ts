@@ -16,6 +16,7 @@ test.describe('private photos stay private', () => {
                 `/api/screen/${id}`,
                 `/api/download/${id}`,
                 `/api/exif/${id}`,
+                `/api/metadata/${id}`,
                 `/ui/viewer/info/${id}`,
             ]),
             `/ui/grid/month?ctx=folder:${privateFolder}&month=2024-01`,

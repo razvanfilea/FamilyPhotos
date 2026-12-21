@@ -40,6 +40,7 @@ async fn test_protected_routes_answer_401(pool: SqlitePool) {
         (Method::POST, "/api/photos/date"),
         (Method::DELETE, "/api/delete/1"),
         (Method::GET, "/api/exif/1"),
+        (Method::GET, "/api/metadata/1"),
         (Method::GET, "/api/download/1"),
         (Method::GET, "/api/preview/1"),
         (Method::GET, "/api/screen/1"),

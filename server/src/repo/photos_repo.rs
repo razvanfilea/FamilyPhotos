@@ -159,6 +159,26 @@ pub trait PhotosRepo<'c>: SqliteExecutor<'c> {
         .await
     }
 
+    async fn get_photos_without_metadata(
+        self,
+        last_id: i64,
+        limit: i64,
+    ) -> sqlx::Result<Vec<PhotoWithFolder>> {
+        query_as!(
+            PhotoWithFolderRow,
+            r#"select p.*, f.name as "folder_name: String"
+            from photos p
+            left join folders f on f.id = p.folder_id
+            where p.id > $1 and not exists (select 1 from photo_metadata m where m.photo_id = p.id)
+            order by p.id limit $2"#,
+            last_id,
+            limit
+        )
+        .map(PhotoWithFolderRow::into_photo_with_folder)
+        .fetch_all(self)
+        .await
+    }
+
     async fn get_photo_info(self, id: i64, user_id: &str) -> sqlx::Result<Option<PhotoInfoRecord>> {
         let row = query!(
             r#"select p.id, p.user_id, p.name, p.created_at as "created_at: OffsetDateTime", p.file_size,

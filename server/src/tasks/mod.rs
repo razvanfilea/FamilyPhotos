@@ -1,5 +1,6 @@
 mod file_scan;
 mod hash;
+mod metadata;
 mod thumb_hash;
 mod timestamp_parsing;
 mod trash;
@@ -16,6 +17,7 @@ use crate::http::AppStateRef;
 use crate::previews::generate_all_previews;
 use crate::repo::{EventLogRepo, FolderEventLogRepo, FolderPermissionsRepo, PhotosRepo};
 pub use crate::tasks::hash::compute_photos_hash;
+pub use crate::tasks::metadata::{load_metadata, read_missing_metadata, save_photo_metadata};
 pub use crate::tasks::thumb_hash::generate_thumb_hashes;
 pub use crate::tasks::timestamp_parsing::{server_time_zone, set_time_zone};
 use crate::tasks::trash::cleanup_trash;
@@ -52,6 +54,10 @@ pub fn start_periodic_tasks(
 
             if let Err(e) = compute_photos_hash(app_state).await {
                 error!("Failed to compute hashes: {e}");
+            }
+
+            if let Err(e) = read_missing_metadata(app_state).await {
+                error!("Failed to read the metadata of photos: {e}");
             }
 
             if let Err(e) = cleanup_trash(app_state).await {

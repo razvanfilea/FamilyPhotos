@@ -1,0 +1,170 @@
+{
+  "db_name": "SQLite",
+  "query": "select p.name, m.width as \"width: u32\", m.height as \"height: u32\", m.camera_make, m.camera_model,\n                m.lens_model, m.f_number as \"f_number: f32\", m.exposure, m.focal_length_mm as \"focal_length_mm: f32\",\n                m.iso as \"iso: u32\", m.latitude, m.longitude, m.duration_secs as \"duration_secs: f32\"\n            from photo_metadata m join photos p on p.id = m.photo_id\n            where m.photo_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "name": "name",
+        "ordinal": 0,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "photos",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "name": "width: u32",
+        "ordinal": 1,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "width"
+          }
+        }
+      },
+      {
+        "name": "height: u32",
+        "ordinal": 2,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "height"
+          }
+        }
+      },
+      {
+        "name": "camera_make",
+        "ordinal": 3,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "camera_make"
+          }
+        }
+      },
+      {
+        "name": "camera_model",
+        "ordinal": 4,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "camera_model"
+          }
+        }
+      },
+      {
+        "name": "lens_model",
+        "ordinal": 5,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "lens_model"
+          }
+        }
+      },
+      {
+        "name": "f_number: f32",
+        "ordinal": 6,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "f_number"
+          }
+        }
+      },
+      {
+        "name": "exposure",
+        "ordinal": 7,
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "exposure"
+          }
+        }
+      },
+      {
+        "name": "focal_length_mm: f32",
+        "ordinal": 8,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "focal_length_mm"
+          }
+        }
+      },
+      {
+        "name": "iso: u32",
+        "ordinal": 9,
+        "type_info": "Integer",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "iso"
+          }
+        }
+      },
+      {
+        "name": "latitude",
+        "ordinal": 10,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "latitude"
+          }
+        }
+      },
+      {
+        "name": "longitude",
+        "ordinal": 11,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "longitude"
+          }
+        }
+      },
+      {
+        "name": "duration_secs: f32",
+        "ordinal": 12,
+        "type_info": "Float",
+        "origin": {
+          "Table": {
+            "table": "photo_metadata",
+            "name": "duration_secs"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Right": 1
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "28971bd07cf0b9c2a1988e5a2267dc8aff70e856f207ab55fbfd665ec953d2ce"
+}

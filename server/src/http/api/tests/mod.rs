@@ -21,6 +21,7 @@ use axum::http::header::AsHeaderName;
 use axum::http::{HeaderMap, HeaderName, Method, Request, StatusCode, header};
 use serde_json::Value;
 use sqlx::SqlitePool;
+use sqlx::sqlite::SqlitePoolOptions;
 use std::fmt::Display;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -45,10 +46,15 @@ impl TestServer {
             storage_dir.path().join("previews"),
         );
 
-        let session_store = SessionStore::new(pool.clone(), pool.clone());
+        let write_pool = SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(pool.connect_options().as_ref().clone())
+            .await
+            .unwrap();
+        let session_store = SessionStore::new(pool.clone(), write_pool.clone());
         session_store.migrate().await.unwrap();
 
-        let state: AppStateRef = Box::leak(Box::new(AppState::new(pool.clone(), pool, storage)));
+        let state: AppStateRef = Box::leak(Box::new(AppState::new(pool, write_pool, storage)));
         for (id, name) in USERS {
             let user = User {
                 password_hash: PASSWORD_HASH.clone(),

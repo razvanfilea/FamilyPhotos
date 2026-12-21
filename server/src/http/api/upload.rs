@@ -15,9 +15,9 @@ use tracing::{error, info};
 
 use crate::http::{AppStateRef, auth::AuthenticatedUser};
 use crate::model::folder_permission::LinkToken;
-use crate::model::photo::Photo;
+use crate::model::photo::{Photo, PhotoWithFolder};
 use crate::repo::{FolderPermissionsRepo, FoldersRepo, PhotosHashRepo, PhotosTransactionRepo};
-use crate::tasks::get_timestamp_for_path;
+use crate::tasks::{get_timestamp_for_path, save_photo_metadata};
 use crate::utils::file_names::{is_safe_path_component, sanitize_file_name};
 use crate::utils::media::is_uploadable;
 use crate::{
@@ -271,14 +271,25 @@ pub(crate) async fn store_upload(
         let photo = tx.insert_photo(&photo).await?;
         tx.insert_hash(PhotoHash { id: photo.id, hash }).await?;
         tx.commit().await?;
-        HttpResult::Ok(photo)
+        Ok(photo)
     }
     .await;
 
-    if result.is_err()
-        && let Err(e) = fs::remove_file(&photo_path).await
-    {
-        error!("Failed to remove uploaded file: {e}");
+    match &result {
+        Ok(photo) => {
+            tokio::spawn(save_photo_metadata(
+                state,
+                PhotoWithFolder {
+                    photo: photo.clone(),
+                    folder_name: folder_name.map(str::to_string),
+                },
+            ));
+        }
+        Err(_) => {
+            if let Err(e) = fs::remove_file(&photo_path).await {
+                error!("Failed to remove uploaded file: {e}");
+            }
+        }
     }
     result
 }

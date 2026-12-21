@@ -6,7 +6,7 @@ use axum::{
     routing::{delete, get, post},
 };
 use time::OffsetDateTime;
-use tokio::{fs, task};
+use tokio::{fs, task::spawn_blocking};
 use tracing::{info, warn};
 
 use crate::http::{AppStateRef, auth::AuthenticatedUser};
@@ -15,7 +15,8 @@ use crate::repo::{PhotoAccess, PhotosHashRepo, PhotosRepo, PhotosTransactionRepo
 use crate::{
     http::error::{HttpError, HttpResult},
     previews,
-    utils::exif::read_exif,
+    tasks::load_metadata,
+    utils::exif::{PhotoDetails, read_exif},
 };
 
 pub fn router() -> Router<AppStateRef> {
@@ -24,6 +25,7 @@ pub fn router() -> Router<AppStateRef> {
         .route("/duplicates", get(get_duplicates))
         .route("/delete/{photo_id}", delete(delete_photo))
         .route("/exif/{photo_id}", get(get_photo_exif))
+        .route("/metadata/{photo_id}", get(get_photo_metadata))
 }
 
 #[derive(serde::Deserialize)]
@@ -151,7 +153,7 @@ async fn get_photo_exif(
         .ok_or(HttpError::NotFound)?;
 
     let path = state.storage.resolve_photo(pf.partial_path());
-    let exif = task::spawn_blocking(move || read_exif(path))
+    let exif = spawn_blocking(move || read_exif(&path))
         .await
         .map_err(|e| HttpError::AnyError(Box::new(e)))?;
 
@@ -159,4 +161,19 @@ async fn get_photo_exif(
         Some(exif) => Ok(Json(exif).into_response()),
         None => Ok((StatusCode::NOT_FOUND, "Exif data not found").into_response()),
     }
+}
+
+async fn get_photo_metadata(
+    State(state): State<AppStateRef>,
+    Path(photo_id): Path<i64>,
+    AuthenticatedUser(user): AuthenticatedUser,
+) -> HttpResult<Json<PhotoDetails>> {
+    let pf = state
+        .read_pool
+        .get_accessible_photo_with_folder(photo_id, &user.id, PhotoAccess::Read)
+        .await?
+        .ok_or(HttpError::NotFound)?;
+
+    let details = load_metadata(state, &pf.photo, pf.folder_name.as_deref()).await?;
+    Ok(Json(details))
 }

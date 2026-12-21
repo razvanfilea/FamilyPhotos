@@ -3,8 +3,8 @@ use crate::http::error::{HttpError, HttpResult};
 use crate::model::photo::Photo;
 use crate::model::user::SimpleUser;
 use crate::repo::PhotosRepo;
-use crate::utils::exif::{PhotoDetails, photo_details};
-use tokio::task;
+use crate::tasks::load_metadata;
+use crate::utils::exif::PhotoDetails;
 
 #[derive(Debug)]
 pub struct FolderRef {
@@ -33,20 +33,13 @@ pub async fn load_photo_info(
     build_photo_info(state, info.photo, info.folder_name, info.owner_name).await
 }
 
-/// `owner_name` is the display name of the photo's owner
 pub async fn build_photo_info(
     state: AppStateRef,
     photo: Photo,
     folder_name: Option<String>,
     owner_name: Option<String>,
 ) -> HttpResult<PhotoInfo> {
-    let path = state
-        .storage
-        .resolve_photo(photo.partial_path(folder_name.as_deref()));
-    let name = photo.name.clone();
-    let details = task::spawn_blocking(move || photo_details(&path, &name))
-        .await
-        .map_err(|e| HttpError::AnyError(Box::new(e)))?;
+    let details = load_metadata(state, &photo, folder_name.as_deref()).await?;
 
     let owner = photo
         .user_id

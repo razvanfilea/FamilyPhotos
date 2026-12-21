@@ -1,7 +1,11 @@
 use super::{TestServer, ids};
 use crate::model::photo::Photo;
 use crate::repo::tests::{Dataset, create_test_folder, insert_photo, photo};
-use crate::repo::{FolderPermissionsRepo, PhotosRepo};
+use crate::repo::{
+    FolderPermissionsRepo, PhotoMetadataRepo, PhotoMetadataTransactionRepo, PhotosRepo,
+};
+use crate::tasks::read_missing_metadata;
+use crate::utils::exif::{GpsLocation, PhotoDetails, test_jpeg};
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::SqlitePool;
@@ -398,4 +402,162 @@ async fn test_update_photos_date_rejects_bad_requests(pool: SqlitePool) {
 
     let after = server.pool().get_photo(own_1).await.unwrap().unwrap();
     assert_eq!(after, before);
+}
+
+async fn store_metadata(pool: &SqlitePool, photo_id: i64, details: PhotoDetails) {
+    let mut tx = pool.begin().await.unwrap();
+    let rows = [(photo_id, details)];
+    assert_eq!(tx.insert_photos_metadata(&rows).await.unwrap(), 1);
+    tx.commit().await.unwrap();
+}
+
+fn tag<'a>(fields: &'a Value, tag: &str) -> Option<&'a str> {
+    let mut fields = fields.as_array().unwrap().iter();
+    fields.find(|f| f["tag"] == tag)?["value"].as_str()
+}
+
+#[sqlx::test]
+async fn test_exif(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let alice = server.login("alice").await;
+    let bran = GpsLocation::new(45.51512, 25.36715).unwrap();
+    let insert = async |name| insert_photo(server.pool(), photo(Some("alice"), name)).await;
+    let exif = async |id| alice.get(&format!("/api/exif/{id}")).await;
+
+    let with_exif = insert("a.jpg").await;
+    server.write_file(&with_exif, None, &test_jpeg(bran));
+    let fields = exif(with_exif.id)
+        .await
+        .assert_status(StatusCode::OK)
+        .json();
+    assert_eq!(tag(&fields, "Model"), Some("Pixel 8"));
+    assert_eq!(tag(&fields, "GPSLatitudeRef"), Some("N"));
+
+    let empty = insert("empty.jpg").await;
+    server.write_file(&empty, None, b"not media");
+    let missing = insert("missing.jpg").await;
+    for id in [empty.id, missing.id] {
+        exif(id).await.assert_status(StatusCode::NOT_FOUND);
+    }
+}
+
+#[sqlx::test]
+async fn test_metadata(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let data = Dataset::create(server.pool()).await;
+    let alice = server.login("alice").await;
+    let bran = GpsLocation::new(45.51512, 25.36715).unwrap();
+    let insert = async |name| insert_photo(server.pool(), photo(Some("alice"), name)).await;
+    let metadata = async |id| alice.get(&format!("/api/metadata/{id}")).await;
+
+    let unread = insert("unread.jpg").await;
+    server.write_file(&unread, None, &test_jpeg(bran));
+    let details = metadata(unread.id)
+        .await
+        .assert_status(StatusCode::OK)
+        .json();
+    assert_eq!(details["camera_model"], "Pixel 8");
+    assert_eq!(details["gps"], json!({"lat": 45.51512, "lon": 25.36715}));
+
+    let stored = insert("stored.mp4").await;
+    let row = PhotoDetails {
+        width: Some(1920),
+        height: Some(1080),
+        megapixels: Some(2.1),
+        duration_secs: Some(12.5),
+        gps: Some(bran),
+        ..PhotoDetails::unread("stored.mp4")
+    };
+    store_metadata(server.pool(), stored.id, row).await;
+    let details = metadata(stored.id)
+        .await
+        .assert_status(StatusCode::OK)
+        .json();
+    assert_eq!(
+        details,
+        json!({
+            "media_label": "Video (MP4)",
+            "width": 1920,
+            "height": 1080,
+            "megapixels": 2.1,
+            "camera_make": null,
+            "camera_model": null,
+            "lens_model": null,
+            "f_number": null,
+            "exposure": null,
+            "focal_length_mm": null,
+            "iso": null,
+            "gps": {"lat": 45.51512, "lon": 25.36715},
+            "duration_secs": 12.5,
+        })
+    );
+
+    let missing = insert("missing.jpg").await;
+    let details = metadata(missing.id)
+        .await
+        .assert_status(StatusCode::OK)
+        .json();
+    assert_eq!(details["media_label"], "Image (JPG)");
+
+    metadata(data.id("shared_1"))
+        .await
+        .assert_status(StatusCode::OK);
+    for name in ["expired_1", "unshared_1", "carol_root"] {
+        assert_eq!(
+            metadata(data.id(name)).await.status,
+            StatusCode::NOT_FOUND,
+            "{name}"
+        );
+    }
+}
+
+#[sqlx::test]
+async fn test_info_panel_uses_stored_metadata(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let alice = server.login("alice").await;
+    let photo = insert_photo(server.pool(), photo(Some("alice"), "a.jpg")).await;
+    let details = PhotoDetails {
+        camera_model: Some("Stored camera".to_string()),
+        ..PhotoDetails::unread("a.jpg")
+    };
+    store_metadata(server.pool(), photo.id, details).await;
+
+    let html = alice
+        .get(&format!("/ui/viewer/info/{}", photo.id))
+        .await
+        .assert_status(StatusCode::OK)
+        .text();
+    assert!(html.contains("Stored camera"), "{html}");
+}
+
+#[sqlx::test]
+async fn test_metadata_is_stored(pool: SqlitePool) {
+    let server = TestServer::new(pool).await;
+    let alice = server.login("alice").await;
+    let bran = GpsLocation::new(45.51512, 25.36715).unwrap();
+
+    let uploaded = alice
+        .upload("", "uploaded.jpg", &test_jpeg(bran))
+        .await
+        .assert_status(StatusCode::OK)
+        .json()["id"]
+        .as_i64()
+        .unwrap();
+    let stored = async |id| server.pool().get_photo_metadata(id).await.unwrap();
+    let saved = tokio::time::timeout(std::time::Duration::from_secs(10), async {
+        loop {
+            if let Some(metadata) = stored(uploaded).await {
+                break metadata;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+        }
+    });
+    assert_eq!(saved.await.unwrap().gps, Some(bran));
+
+    let scanned = insert_photo(server.pool(), photo(Some("alice"), "scanned.jpg")).await;
+    server.write_file(&scanned, None, &test_jpeg(bran));
+    let missing = insert_photo(server.pool(), photo(Some("alice"), "missing.jpg")).await;
+    read_missing_metadata(server.state).await.unwrap();
+    assert_eq!(stored(scanned.id).await.unwrap().gps, Some(bran));
+    assert_eq!(stored(missing.id).await, None);
 }
