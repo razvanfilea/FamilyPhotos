@@ -45,6 +45,8 @@ jobs:
           sqlx migrate run
       - run: cargo sqlx prepare --check
       - run: cargo clippy --all-targets -- -D warnings
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: cargo test --all-features
 
   e2e:

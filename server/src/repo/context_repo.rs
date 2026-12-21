@@ -373,7 +373,7 @@ mod tests {
     use super::*;
     use crate::http::error::HttpError;
     use crate::model::photo_filter::PhotoFilter;
-    use crate::repo::tests::{Dataset, insert_photo, insert_users, photo};
+    use crate::repo::tests::{Dataset, insert_photo, insert_users, photo, system_local_time};
     use crate::repo::{FavoritesRepo, FolderPermissionsRepo, PhotosRepo};
     use sqlx::SqlitePool;
     use std::collections::HashMap;
@@ -555,13 +555,14 @@ mod tests {
     async fn test_month_edges(pool: SqlitePool) {
         insert_users(&pool).await;
         let times = [
-            datetime!(2024-05-31 23:59:59.999 UTC),
-            datetime!(2024-06-01 00:00:00 UTC),
-            datetime!(2024-06-30 23:59:59 UTC),
-            datetime!(2024-07-01 00:00:00 UTC),
-            datetime!(2024-12-31 23:59:59 UTC),
-            datetime!(2025-01-01 00:00:00 UTC),
-        ];
+            datetime!(2024-05-31 23:59:59.999),
+            datetime!(2024-06-01 00:00:00),
+            datetime!(2024-06-30 23:59:59),
+            datetime!(2024-07-01 00:00:00),
+            datetime!(2024-12-31 23:59:59),
+            datetime!(2025-01-01 00:00:00),
+        ]
+        .map(system_local_time);
         for (index, created_at) in times.into_iter().enumerate() {
             let photo = Photo {
                 created_at,

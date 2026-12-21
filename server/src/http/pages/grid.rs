@@ -254,7 +254,7 @@ mod tests {
     use crate::http::api::tests::TestServer;
     use crate::model::photo_filter::PhotoFilter;
     use crate::repo::PhotosTransactionRepo;
-    use crate::repo::tests::{create_test_folder, photo};
+    use crate::repo::tests::{create_test_folder, photo, system_local_time};
     use axum::body::Body;
     use axum::http::{Request, StatusCode};
     use sqlx::SqlitePool;
@@ -285,14 +285,16 @@ mod tests {
     }
 
     fn sample_times() -> Vec<OffsetDateTime> {
-        vec![
-            datetime!(2024-06-08 14:03:29 UTC),
-            datetime!(2024-06-08 14:03:29 UTC),
-            datetime!(2024-06-01 09:00:00 UTC),
-            datetime!(2024-05-31 23:59:59 UTC),
-            datetime!(2022-12-25 12:00:00 UTC),
-            datetime!(2022-12-24 12:00:00 UTC),
+        [
+            datetime!(2024-06-08 14:03:29),
+            datetime!(2024-06-08 14:03:29),
+            datetime!(2024-06-01 09:00:00),
+            datetime!(2024-05-31 23:59:59),
+            datetime!(2022-12-25 12:00:00),
+            datetime!(2022-12-24 12:00:00),
         ]
+        .map(system_local_time)
+        .to_vec()
     }
 
     #[sqlx::test]

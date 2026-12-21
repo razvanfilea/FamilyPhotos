@@ -5,13 +5,28 @@ use crate::repo::{FolderPermissionsRepo, FoldersRepo, LARGE_FILE_MIN_SIZE, Photo
 use sqlx::SqlitePool;
 use std::collections::HashMap;
 use time::macros::datetime;
-use time::{Duration, OffsetDateTime};
+use time::{Duration, OffsetDateTime, PrimitiveDateTime};
 
 /// `t - by`, clamped to midnight so the result stays on the same UTC day as `t`.
 /// Same-day comparisons are where mixing RFC 3339 and SQLite datetime text breaks.
 pub fn earlier_same_utc_day(t: OffsetDateTime, by: Duration) -> OffsetDateTime {
     let t = t.to_offset(time::UtcOffset::UTC);
     (t - by).max(t.replace_time(time::Time::MIDNIGHT))
+}
+
+pub fn system_local_time(wall_clock: PrimitiveDateTime) -> OffsetDateTime {
+    let civil = jiff::civil::DateTime::new(
+        wall_clock.year() as i16,
+        u8::from(wall_clock.month()) as i8,
+        wall_clock.day() as i8,
+        wall_clock.hour() as i8,
+        wall_clock.minute() as i8,
+        wall_clock.second() as i8,
+        wall_clock.nanosecond() as i32,
+    )
+    .unwrap();
+    let timestamp = jiff::tz::TimeZone::system().to_timestamp(civil).unwrap();
+    OffsetDateTime::from_unix_timestamp_nanos(timestamp.as_nanosecond()).unwrap()
 }
 
 pub const USERS: [(&str, &str); 3] = [("alice", "Alice"), ("bob", "Bob"), ("carol", "Carol")];
