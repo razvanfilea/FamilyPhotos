@@ -95,7 +95,6 @@ dependencies {
     implementation(libs.kotlin.collections)
 
     // AndroidX
-    implementation(libs.androidx.exif)
 
     // Media 3
     implementation(libs.media.exoplayer)

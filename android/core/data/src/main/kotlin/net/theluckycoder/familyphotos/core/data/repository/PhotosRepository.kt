@@ -16,9 +16,9 @@ import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
 import net.theluckycoder.familyphotos.core.data.local.db.FavoritePhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.LocalPhotosDao
 import net.theluckycoder.familyphotos.core.data.local.db.NetworkPhotosDao
-import net.theluckycoder.familyphotos.core.data.model.ExifData
 import net.theluckycoder.familyphotos.core.data.model.Memory
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
+import net.theluckycoder.familyphotos.core.data.model.PhotoMetadata
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.mostMemorable
 import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
@@ -163,8 +163,8 @@ class PhotosRepository @Inject internal constructor(
         return successful
     }
 
-    suspend fun getExifData(photo: NetworkPhoto): ExifData? =
-        photosService.get().getPhotoExif(photo.id).body()?.let { ExifData(it) }
+    suspend fun getPhotoMetadata(photo: NetworkPhoto): PhotoMetadata? =
+        photosService.get().getPhotoMetadata(photo.id).body()
 
     /** @return how many photos the server moved (it skips those it can't move), or null if the request failed */
     suspend fun movePhotos(photos: List<NetworkPhoto>, uploadChoice: UploadChoice): Int? {

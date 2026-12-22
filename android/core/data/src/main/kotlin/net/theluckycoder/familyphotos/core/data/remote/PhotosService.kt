@@ -1,8 +1,8 @@
 package net.theluckycoder.familyphotos.core.data.remote
 
+import net.theluckycoder.familyphotos.core.data.model.PhotoMetadata
 import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesRequest
 import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesResponse
-import net.theluckycoder.familyphotos.core.data.model.network.ExifFieldDto
 import net.theluckycoder.familyphotos.core.data.model.network.NetworkPhotoDto
 import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
 import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
@@ -27,10 +27,10 @@ internal interface PhotosService {
         @Path("id") id: Long
     ): ResponseBody?
 
-    @GET("/api/exif/{id}")
-    suspend fun getPhotoExif(
+    @GET("/api/metadata/{id}")
+    suspend fun getPhotoMetadata(
         @Path("id") id: Long
-    ): Response<List<ExifFieldDto>>
+    ): Response<PhotoMetadata>
 
     @GET("/api/duplicates")
     suspend fun getDuplicates(): Response<List<List<Long>>>

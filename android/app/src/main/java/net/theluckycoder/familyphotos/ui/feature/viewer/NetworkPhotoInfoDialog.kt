@@ -2,7 +2,6 @@ package net.theluckycoder.familyphotos.ui.feature.viewer
 
 import android.content.Intent
 import android.text.format.Formatter
-import android.util.Log
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -47,28 +46,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import androidx.exifinterface.media.ExifInterface.TAG_EXPOSURE_TIME
-import androidx.exifinterface.media.ExifInterface.TAG_FOCAL_LENGTH
-import androidx.exifinterface.media.ExifInterface.TAG_F_NUMBER
-import androidx.exifinterface.media.ExifInterface.TAG_GPS_LATITUDE
-import androidx.exifinterface.media.ExifInterface.TAG_GPS_LATITUDE_REF
-import androidx.exifinterface.media.ExifInterface.TAG_GPS_LONGITUDE
-import androidx.exifinterface.media.ExifInterface.TAG_GPS_LONGITUDE_REF
-import androidx.exifinterface.media.ExifInterface.TAG_IMAGE_LENGTH
-import androidx.exifinterface.media.ExifInterface.TAG_IMAGE_WIDTH
-import androidx.exifinterface.media.ExifInterface.TAG_LENS_MODEL
-import androidx.exifinterface.media.ExifInterface.TAG_MODEL
-import androidx.exifinterface.media.ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.filterNotNull
 import net.theluckycoder.familyphotos.R
-import net.theluckycoder.familyphotos.core.data.model.ExifData
+import net.theluckycoder.familyphotos.core.data.model.GpsLocation
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
+import net.theluckycoder.familyphotos.core.data.model.PhotoMetadata
 import net.theluckycoder.familyphotos.core.data.model.canChangeDate
 import net.theluckycoder.familyphotos.core.data.model.isPublic
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.utils.photoDateText
-import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -120,16 +107,12 @@ private fun NetworkPhotoInfoDialogContent(
         viewModel.getNetworkPhotoFlow(initialPhoto.id).filterNotNull()
     }.collectAsState(initialPhoto)
     val currentUser by viewModel.currentUser.collectAsState()
-    var exif by remember { mutableStateOf(ExifData()) }
+    var metadata by remember { mutableStateOf(PhotoMetadata()) }
     var folderName by remember { mutableStateOf<String?>(null) }
     var showChangeDateDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(photo.id) {
-        exif = viewModel.getExifData(photo) ?: ExifData()
-        Log.d(
-            "NetworkPhotoInfoDialog",
-            "Loaded EXIF tags for photo ${photo.id}: ${exif.keys}"
-        )
+        metadata = viewModel.getPhotoMetadata(photo) ?: PhotoMetadata()
         folderName = photo.folderId?.let { viewModel.getFolderName(it) }
     }
 
@@ -175,7 +158,7 @@ private fun NetworkPhotoInfoDialogContent(
 
         Spacer(Modifier.height(8.dp))
 
-        LocationInfoCard(exif)
+        metadata.gps?.let { LocationInfoCard(it) }
 
         Text(
             text = stringResource(R.string.photo_detail_title_details),
@@ -193,7 +176,7 @@ private fun NetworkPhotoInfoDialogContent(
             Column {
                 // 1. Format / Extension & Resolution
                 val (typeText, typeIcon) = getMediaTypeDetails(photo)
-                val resolutionText = getResolutionText(exif)
+                val resolutionText = getResolutionText(metadata)
 
                 DetailItem(
                     title = typeText,
@@ -202,7 +185,7 @@ private fun NetworkPhotoInfoDialogContent(
                 )
 
                 // 2. Camera EXIF Settings (if available)
-                val cameraDetails = getCameraDetails(exif)
+                val cameraDetails = getCameraDetails(metadata)
                 if (cameraDetails != null) {
                     DetailItem(
                         title = cameraDetails.first,
@@ -260,19 +243,8 @@ private fun NetworkPhotoInfoDialogContent(
 }
 
 @Composable
-private fun LocationInfoCard(exifData: ExifData) {
-    val (latitude, longitude) = remember(exifData) {
-        val latRef = if (exifData[TAG_GPS_LATITUDE_REF] == "S") -1.0 else 1.0
-        val longRef = if (exifData[TAG_GPS_LONGITUDE_REF] == "W") -1.0 else 1.0
-        Pair(
-            exifData[TAG_GPS_LATITUDE]?.let(::parseGpsStringToDouble)?.let { it * latRef },
-            exifData[TAG_GPS_LONGITUDE]?.let(::parseGpsStringToDouble)?.let { it * longRef },
-        )
-    }
-    if (longitude == null || latitude == null) {
-        return
-    }
-
+private fun LocationInfoCard(location: GpsLocation) {
+    val (latitude, longitude) = location
     val ctx = LocalContext.current
 
     Text(
@@ -319,35 +291,6 @@ private fun LocationInfoCard(exifData: ExifData) {
     }
 }
 
-private fun parseGpsStringToDouble(gpsString: String): Double? {
-    val parts = gpsString.split(",")
-    if (parts.size != 3) return null
-
-    val fractions = parts.map { part ->
-        val nums = part.split("/")
-        if (nums.size != 2) return null
-        val numerator = nums[0].toDouble()
-        val denominator = nums[1].toDouble()
-        if (denominator == 0.0) return null
-        numerator / denominator
-    }
-
-    val (degrees, minutes, seconds) = fractions
-    return degrees + (minutes / 60) + (seconds / 3600)
-}
-
-private fun formatExposureTime(exposureTimeStr: String?): String? {
-    if (exposureTimeStr.isNullOrBlank()) return null
-    if (exposureTimeStr.contains("/")) return exposureTimeStr + "s"
-    val value = exposureTimeStr.toDoubleOrNull() ?: return null
-    return if (value >= 1.0) {
-        "${value.toInt()}s"
-    } else {
-        val denom = (1.0 / value).roundToInt()
-        "1/${denom}s"
-    }
-}
-
 private fun getMediaTypeDetails(photo: NetworkPhoto): Pair<String, Int> {
     val extension = photo.name.substringAfterLast('.', "").uppercase()
     val typeText = if (photo.isVideo) {
@@ -359,90 +302,26 @@ private fun getMediaTypeDetails(photo: NetworkPhoto): Pair<String, Int> {
     return Pair(typeText, typeIcon)
 }
 
-private fun getResolutionText(exif: ExifData): String? {
-    val width = exif.findValue(
-        TAG_IMAGE_WIDTH,
-        "Width",
-        "width",
-        "VideoWidth",
-        "Video Width",
-        "Image Width",
-        "ImageWidth"
-    )
-    val height = exif.findValue(
-        TAG_IMAGE_LENGTH,
-        "Height",
-        "height",
-        "VideoHeight",
-        "Video Height",
-        "Image Height",
-        "ImageHeight",
-        "ImageLength"
-    )
-    return if (width != null && height != null) {
-        val w = width.toIntOrNull()
-        val h = height.toIntOrNull()
-        if (w != null && h != null) {
-            val mp = (w * h) / 1_000_000.0
-            "$w x $h (%.1f MP)".format(mp)
-        } else {
-            "$width x $height"
-        }
-    } else {
-        null
-    }
+private fun getResolutionText(metadata: PhotoMetadata): String? {
+    val width = metadata.width ?: return null
+    val height = metadata.height ?: return null
+    val megapixels = metadata.megapixels ?: return "$width x $height"
+    return "$width x $height (%.1f MP)".format(megapixels)
 }
 
-private fun getCameraDetails(exif: ExifData): Pair<String, String>? {
-    if (!exif.isNotEmpty) return null
+private fun getCameraDetails(metadata: PhotoMetadata): Pair<String, String>? {
+    val headline = metadata.cameraModel?.let { camera ->
+        metadata.lensModel?.let { "$camera ($it)" } ?: camera
+    } ?: metadata.lensModel
 
-    val cameraName =
-        exif[TAG_MODEL].orEmpty().trim('"').trim()
-    val lensName = exif[TAG_LENS_MODEL]?.trim('"')?.trim()
+    val settings = listOfNotNull(
+        metadata.fNumber?.let { "f/$it" },
+        metadata.exposure,
+        metadata.focalLengthMm?.let { "${it.toInt()}mm" },
+        metadata.iso?.let { "ISO $it" },
+    ).joinToString(" ・ ")
 
-    val cameraHeadline = if (cameraName.isNotEmpty() && !lensName.isNullOrBlank()) {
-        "$cameraName ($lensName)"
-    } else cameraName.ifEmpty {
-        lensName.orEmpty()
-    }
+    if (headline == null && settings.isEmpty()) return null
 
-    val cameraInfoParts = mutableListOf<String>()
-    val fNumber = exif[TAG_F_NUMBER]
-    if (!fNumber.isNullOrBlank()) cameraInfoParts.add("f/$fNumber")
-    val exposureTime = formatExposureTime(exif[TAG_EXPOSURE_TIME])
-    if (!exposureTime.isNullOrBlank()) cameraInfoParts.add(exposureTime)
-    val focalLength = exif[TAG_FOCAL_LENGTH]
-    if (!focalLength.isNullOrBlank()) {
-        val fl = focalLength.toDoubleOrNull()?.toInt() ?: focalLength
-        cameraInfoParts.add("${fl}mm")
-    }
-    val iso = exif[TAG_PHOTOGRAPHIC_SENSITIVITY]
-    if (!iso.isNullOrBlank()) cameraInfoParts.add("ISO $iso")
-
-    val cameraSettingsSummary = cameraInfoParts.joinToString(" ・ ")
-
-    if (cameraHeadline.isEmpty() && cameraSettingsSummary.isEmpty()) return null
-
-    return Pair(cameraHeadline.ifEmpty { "Camera" }, cameraSettingsSummary)
+    return Pair(headline ?: "Camera", settings)
 }
-
-private fun ExifData.findValue(vararg keys: String): String? {
-    for (key in keys) {
-        val value = this[key]
-        if (!value.isNullOrBlank()) {
-            return value
-        }
-    }
-    val lowercaseKeys = keys.map { it.lowercase() }.toSet()
-    for (actualKey in this.keys) {
-        if (actualKey.lowercase() in lowercaseKeys) {
-            val value = this[actualKey]
-            if (!value.isNullOrBlank()) {
-                return value
-            }
-        }
-    }
-    return null
-}
-
-

@@ -15,9 +15,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.local.datastore.UserDataStore
-import net.theluckycoder.familyphotos.core.data.model.ExifData
 import net.theluckycoder.familyphotos.core.data.model.LocalPhoto
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
+import net.theluckycoder.familyphotos.core.data.model.PhotoMetadata
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.repository.FoldersRepository
 import net.theluckycoder.familyphotos.core.data.repository.PhotosRepository
@@ -89,8 +89,8 @@ class PhotoViewerViewModel @Inject constructor(
     suspend fun getEquivalentLocalUri(photoId: Long): Uri? =
         photosRepository.getLocalPhotoFromNetwork(photoId)?.uri
 
-    suspend fun getExifData(photo: NetworkPhoto): ExifData? = withContext(Dispatchers.IO) {
-        photosRepository.getExifData(photo)
+    suspend fun getPhotoMetadata(photo: NetworkPhoto): PhotoMetadata? = withContext(Dispatchers.IO) {
+        photosRepository.getPhotoMetadata(photo)
     }
 
     suspend fun getFolderName(folderId: Long): String? = withContext(Dispatchers.IO) {
