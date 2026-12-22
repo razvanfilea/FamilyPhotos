@@ -138,9 +138,7 @@ for (const user of USERS) {
     cli(['users', 'create', '-u', user.id, '-n', user.name], user.password);
 }
 cli(['photos', 'scan-photos']);
-cli(['photos', 'generate-previews']);
-cli(['photos', 'generate-thumb-hashes']);
-cli(['photos', 'compute-hashes']);
+cli(['photos', 'process-photos']);
 writeFileSync(join(runDir, 'server.json'), JSON.stringify({ storagePath, previewsPath, databasePath, port }));
 
 log(`Starting the server on port ${port}`);

@@ -37,6 +37,11 @@ RUN apk add --no-cache \
 COPY --from=builder /app/target/release/familyphotos ./
 COPY --from=builder /app/assets/ ./assets/
 
+RUN printf '#!/bin/sh\nexec /familyphotos "${0##*/}" "$@"\n' > /usr/local/bin/photos && \
+    chmod +x /usr/local/bin/photos && \
+    ln -s photos /usr/local/bin/users && \
+    ln -s /familyphotos /usr/local/bin/familyphotos
+
 ENV SERVER_PORT=80 STORAGE_PATH=/mnt/photos
 EXPOSE 80
 

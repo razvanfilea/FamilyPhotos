@@ -59,10 +59,8 @@ pub enum PhotosCommand {
         /// Check first that the storage is mounted
         remove_missing: bool,
     },
-    /// Trigger a manual generation of previews
-    GeneratePreviews,
-    GenerateThumbHashes,
-    ComputeHashes,
+    /// Generate the missing hashes, metadata, previews and thumb hashes of photos
+    ProcessPhotos,
 }
 
 #[derive(Subcommand)]
@@ -216,22 +214,43 @@ async fn photos_commands(state: AppStateRef, command: PhotosCommand) {
     match command {
         PhotosCommand::ScanPhotos { remove_missing } => {
             if let Err(e) = tasks::scan_new_files(state, remove_missing).await {
-                eprintln!("Failed to scan new photos: {}", e);
+                eprintln!("Failed to scan new photos: {e}");
+                std::process::exit(1);
             }
         }
-        PhotosCommand::GeneratePreviews => match previews::generate_all_previews(state).await {
-            Ok(_) => println!("Preview generation finished"),
-            Err(e) => eprintln!("Preview generation failed: {e}"),
-        },
-        PhotosCommand::GenerateThumbHashes => match tasks::generate_thumb_hashes(state).await {
-            Ok(_) => println!("Thumb hash generation finished"),
-            Err(e) => eprintln!("Thumb hash generation failed: {e}"),
-        },
-        PhotosCommand::ComputeHashes => match tasks::compute_photos_hash(state).await {
-            Ok(_) => println!("Hash computation finished"),
-            Err(e) => eprintln!("Hash computation failed: {e}"),
-        },
+        PhotosCommand::ProcessPhotos => {
+            if !process_photos(state).await {
+                std::process::exit(1);
+            }
+            println!("Photo processing finished");
+        }
     }
+}
+
+async fn process_photos(state: AppStateRef) -> bool {
+    let mut succeeded = true;
+    let mut report = |step: &str, result: sqlx::Result<()>| {
+        if let Err(e) = result {
+            eprintln!("{step} failed: {e}");
+            succeeded = false;
+        }
+    };
+
+    report("Hash computation", tasks::compute_photos_hash(state).await);
+    report(
+        "Metadata reading",
+        tasks::read_missing_metadata(state).await,
+    );
+    report(
+        "Preview generation",
+        previews::generate_all_previews(state).await,
+    );
+    report(
+        "Thumb hash generation",
+        tasks::generate_thumb_hashes(state).await,
+    );
+
+    succeeded
 }
 
 #[cfg(test)]

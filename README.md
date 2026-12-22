@@ -78,14 +78,14 @@ server can create it.
 Add the rest of the family from the command line (it will ask for a password):
 
 ```shell
-docker exec -it familyphotos ./familyphotos users create -u <user_name> -n <display_name>
+docker exec -it familyphotos users create -u <user_name> -n <display_name>
 ```
 
 Everyone can change their own password in the web settings, as long as they know the current one. A forgotten password can
 only be reset from the command line, which also signs the user out everywhere:
 
 ```shell
-docker exec -it familyphotos ./familyphotos users reset-password -u <user_name>
+docker exec -it familyphotos users reset-password -u <user_name>
 ```
 
 ## Backup
@@ -111,7 +111,17 @@ more than half of someone's photos disappear at once (and at least 20), or their
 in the library, in case a drive isn't mounted. If you really deleted them, run:
 
 ```shell
-docker exec familyphotos ./familyphotos photos scan-photos --remove-missing
+docker exec familyphotos photos scan-photos --remove-missing
+```
+
+## Adding photos outside the app
+
+New files in the storage folder are picked up every 2 hours. To add them right away, scan for them, then generate their
+previews and read their metadata:
+
+```shell
+docker exec familyphotos photos scan-photos
+docker exec familyphotos photos process-photos
 ```
 
 ## Updating
