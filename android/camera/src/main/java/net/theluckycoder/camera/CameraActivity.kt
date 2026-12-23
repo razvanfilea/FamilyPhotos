@@ -4,11 +4,14 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.view.KeyEvent
 import android.view.OrientationEventListener
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -20,6 +23,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -36,6 +40,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import coil3.ImageLoader
+import kotlinx.coroutines.flow.MutableSharedFlow
 import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
 
 class CameraActivity : ComponentActivity() {
@@ -47,6 +52,8 @@ class CameraActivity : ComponentActivity() {
             .build()
     }
 
+    private val shutterRequests = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
     private var hasCameraPermission by mutableStateOf(false)
 
     private val permissionLauncher = registerForActivityResult(
@@ -56,7 +63,10 @@ class CameraActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
 
         // Lock to portrait. Note: On SDK 36+ large screens (tablets/foldables),
@@ -101,7 +111,7 @@ class CameraActivity : ComponentActivity() {
                         LocalImageLoader provides imageLoader
                     ) {
                         if (hasCameraPermission) {
-                            CameraUi()
+                            CameraUi(shutterRequests)
                         } else {
                             PermissionDeniedScreen(
                                 onRequestPermission = {
@@ -122,6 +132,15 @@ class CameraActivity : ComponentActivity() {
         }
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val isVolumeKey =
+            keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+        if (!isVolumeKey || !hasCameraPermission) return super.onKeyDown(keyCode, event)
+
+        if (event.repeatCount == 0) shutterRequests.tryEmit(Unit)
+        return true
+    }
+
     override fun onResume() {
         super.onResume()
         // Re-check permission when returning from settings
@@ -135,7 +154,7 @@ class CameraActivity : ComponentActivity() {
 private fun PermissionDeniedScreen(
     onRequestPermission: () -> Unit,
     onOpenSettings: () -> Unit
-) {
+) = Surface(Modifier.fillMaxSize()) {
     Column(
         modifier = Modifier
             .fillMaxSize()
