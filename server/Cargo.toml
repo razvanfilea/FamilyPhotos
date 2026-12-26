@@ -55,7 +55,7 @@ fast-thumbhash = "0.2"
 rustix = { version = "1", features = ["fs"] }
 mimalloc = "3.0"
 qrcodegen = "1.8"
-rpassword = "7.5.5"
+rpassword = "8.0.0"
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
