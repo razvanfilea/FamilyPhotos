@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Creates a migrated SQLite database full of synthetic rows, for measuring queries and DOM size.
 # Usage: scripts/seed-large-db.sh <output.db> [photo_count=200000]
-# Half of the rows keep the old `YYYY-MM-DD HH:MM:SS` format (a state only a pre-migration DB has).
 # Users: alice, bob, carol, test. There are no files, so previews fail and the thumbhash shows.
 set -euo pipefail
 out="${1:?usage: seed-large-db.sh <output.db> [photo_count]}"

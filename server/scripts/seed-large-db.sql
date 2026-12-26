@@ -7,7 +7,7 @@ with recursive n(i) as (select 1 union all select i+1 from n where i<300)
 insert into folders (id, owner_id, name, created_at)
 select i, case when i<=100 then null when i<=200 then 'alice' when i<=250 then 'bob' else 'carol' end,
   'folder ' || i, '2024-01-01 00:00:00' from n;
--- photos (:count rows over 15 years; half of the created_at values use the old 'YYYY-MM-DD HH:MM:SS' form)
+-- photos (:count rows over 15 years)
 with recursive n(i) as (select 1 union all select i+1 from n where i<:count),
 r as (select i, (i*37) % 100 as u, (i*53 + i/100) % 100 as f, (i*2654435761) % (15*365*86400) as s from n)
 insert into photos (id, user_id, name, created_at, file_size, folder_id, thumb_hash, trashed_on)
@@ -15,8 +15,7 @@ select i,
   case when u<40 then null when u<80 then 'alice' when u<90 then 'bob' else 'carol' end,
   'IMG_' || i || case when i % 50 = 0 then '.mp4' else '.jpg' end,
   case when i % 1000 = 3 then strftime('%Y-%m-%dT%H:%M:%S', 1320000000 + s, 'unixepoch') || '.250Z'
-       when i % 2 = 0 then strftime('%Y-%m-%dT%H:%M:%SZ', 1320000000 + s, 'unixepoch')
-       else strftime('%Y-%m-%d %H:%M:%S', 1320000000 + s, 'unixepoch') end,
+       else strftime('%Y-%m-%dT%H:%M:%SZ', 1320000000 + s, 'unixepoch') end,
   case when i % 100 = 0 then 60000000 + i else 2000000 + (i*7919) % 6000000 end,
   case when f < 70 then (case when u<40 then 1 + i % 100 when u<80 then 101 + i % 100 when u<90 then 201 + i % 50 else 251 + i % 50 end) else null end,
   randomblob(21),

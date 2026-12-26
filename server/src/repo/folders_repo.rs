@@ -143,7 +143,7 @@ pub trait FoldersRepo<'c>: SqliteExecutor<'c> {
             r#"insert into folders (owner_id, name)
             values ($1, $2)
             on conflict (COALESCE(owner_id, ''), name) do update set name = excluded.name
-            returning id"#,
+            returning id as "id!""#,
             owner_id,
             name
         )

@@ -364,7 +364,7 @@ impl<'c> PhotosTransactionRepo<'c> for SqliteTransaction<'c> {
         let created_at = utc(photo.created_at);
         let photo = query_as!(
             Photo,
-            "insert into photos (user_id, name, created_at, file_size, folder_id, trashed_on) values ($1, $2, $3, $4, $5, $6) returning id, user_id as \"user_id?\", name, created_at, file_size, folder_id as \"folder_id?\", thumb_hash, trashed_on",
+            "insert into photos (user_id, name, created_at, file_size, folder_id, trashed_on) values ($1, $2, $3, $4, $5, $6) returning id as \"id!\", user_id as \"user_id?\", name as \"name!\", created_at as \"created_at!\", file_size as \"file_size!\", folder_id as \"folder_id?\", thumb_hash as \"thumb_hash?\", trashed_on as \"trashed_on?\"",
             photo.user_id,
             photo.name,
             created_at,

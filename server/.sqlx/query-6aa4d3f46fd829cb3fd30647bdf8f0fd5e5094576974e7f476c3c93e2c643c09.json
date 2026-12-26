@@ -1,10 +1,10 @@
 {
   "db_name": "SQLite",
-  "query": "insert into folders (owner_id, name)\n            values ($1, $2)\n            on conflict (COALESCE(owner_id, ''), name) do update set name = excluded.name\n            returning id",
+  "query": "insert into folders (owner_id, name)\n            values ($1, $2)\n            on conflict (COALESCE(owner_id, ''), name) do update set name = excluded.name\n            returning id as \"id!\"",
   "describe": {
     "columns": [
       {
-        "name": "id",
+        "name": "id!",
         "ordinal": 0,
         "type_info": "Integer",
         "origin": {
@@ -19,8 +19,8 @@
       "Right": 2
     },
     "nullable": [
-      false
+      null
     ]
   },
-  "hash": "c093a415d6e471ccecac9cfa0678e1188cff694bb4926bc38a82dde02dc0a685"
+  "hash": "6aa4d3f46fd829cb3fd30647bdf8f0fd5e5094576974e7f476c3c93e2c643c09"
 }
