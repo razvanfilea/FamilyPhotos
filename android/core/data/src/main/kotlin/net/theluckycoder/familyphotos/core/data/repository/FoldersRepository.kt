@@ -39,6 +39,7 @@ import net.theluckycoder.familyphotos.core.data.model.network.CreateFolderReques
 import net.theluckycoder.familyphotos.core.data.model.network.FolderSyncDto
 import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 import net.theluckycoder.familyphotos.core.data.remote.FolderService
+import java.io.IOException
 import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.ExperimentalTime
@@ -159,8 +160,12 @@ class FoldersRepository @Inject internal constructor(
         }
 
     suspend fun renameFolder(folderId: Long, newName: String, isPublic: Boolean): Boolean {
-        val response =
+        val response = try {
             folderService.get().updateFolder(folderId, CreateFolderRequest(newName, isPublic))
+        } catch (e: IOException) {
+            Log.e("FoldersRepository", "Failed to rename folder", e)
+            return false
+        }
         if (!response.isSuccessful) return false
         val dto = response.body() ?: return false
         insertFolder(dto)

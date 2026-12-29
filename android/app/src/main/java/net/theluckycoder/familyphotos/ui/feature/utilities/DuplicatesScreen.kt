@@ -263,6 +263,14 @@ fun DuplicatesScreen(
                     }
                 }
             }
+
+            // The last choice can be undone too
+            if (groups.isEmpty()) {
+                TypedSnackbarHost(
+                    undoSnackbarHostState,
+                    modifier = Modifier.align(Alignment.TopCenter)
+                )
+            }
         }
     }
 
