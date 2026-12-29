@@ -40,7 +40,9 @@ import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
 import net.theluckycoder.familyphotos.core.ui.LocalOpeningPhotoId
 import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.core.ui.LocalSharedTransitionScope
+import net.theluckycoder.familyphotos.core.ui.LocalSnackbarAnchors
 import net.theluckycoder.familyphotos.core.ui.LocalSnackbarHostState
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarAnchors
 import net.theluckycoder.familyphotos.core.ui.message.SnackbarManager
 import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
 import net.theluckycoder.familyphotos.core.ui.theme.StatusBarScrim
@@ -173,6 +175,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val backStack = rememberNavBackStack(HomeNav)
             val snackbarHostState = remember { SnackbarHostState() }
+            val snackbarAnchors = remember { SnackbarAnchors() }
             val openingPhotoId = remember { mutableStateOf<Long?>(null) }
 
             Box(Modifier.fillMaxSize()) {
@@ -218,6 +221,7 @@ class MainActivity : ComponentActivity() {
                         CompositionLocalProvider(
                             LocalImageLoader provides imageLoaderLazy,
                             LocalSnackbarHostState provides snackbarHostState,
+                            LocalSnackbarAnchors provides snackbarAnchors,
                             LocalSharedTransitionScope provides this@SharedTransitionLayout,
                             LocalNavBackStack provides backStack,
                             LocalSettingsDataStore provides settingsDataStore,

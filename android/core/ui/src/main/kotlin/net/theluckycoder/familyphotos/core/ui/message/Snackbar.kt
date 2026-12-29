@@ -1,7 +1,13 @@
 package net.theluckycoder.familyphotos.core.ui.message
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -16,7 +22,10 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.unit.IntOffset
+import net.theluckycoder.familyphotos.core.ui.LocalSnackbarAnchors
 import net.theluckycoder.familyphotos.core.ui.LocalSnackbarHostState
 
 class TypedSnackbarVisuals(
@@ -70,6 +79,38 @@ fun BoxScope.TypedSnackbar(snackbarManager: SnackbarManager) {
     CollectUiMessages(snackbarManager)
 
     val snackbarHostState = LocalSnackbarHostState.current
+    val clearance = maxOf(
+        LocalSnackbarAnchors.current.clearance,
+        WindowInsets.navigationBars.getBottom(LocalDensity.current),
+    )
+    val animatedClearance = animateIntAsState(
+        targetValue = clearance,
+        // Only a visible snackbar moves, a new one starts in its place
+        animationSpec = if (snackbarHostState.currentSnackbarData == null) snap() else spring(),
+        label = "snackbarClearance",
+    )
+
+    SwipeableSnackbarHost(
+        modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .offset { IntOffset(0, -animatedClearance.value) }
+    )
+}
+
+/**
+ * Shows the global messages inside a bottom sheet: the sheet has its own window, which covers
+ * the app's [TypedSnackbar].
+ */
+@Composable
+fun BoxScope.SheetSnackbar() = SwipeableSnackbarHost(
+    Modifier
+        .align(Alignment.BottomCenter)
+        .navigationBarsPadding()
+)
+
+@Composable
+private fun SwipeableSnackbarHost(modifier: Modifier) {
+    val snackbarHostState = LocalSnackbarHostState.current
     val dismissBoxState = rememberSwipeToDismissBoxState()
 
     LaunchedEffect(dismissBoxState.currentValue) {
@@ -82,9 +123,7 @@ fun BoxScope.TypedSnackbar(snackbarManager: SnackbarManager) {
     SwipeToDismissBox(
         state = dismissBoxState,
         backgroundContent = {},
-        modifier = Modifier
-            .align(Alignment.BottomCenter)
-            .navigationBarsPadding()
+        modifier = modifier
     ) {
         TypedSnackbarHost(snackbarHostState)
     }

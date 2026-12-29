@@ -75,6 +75,7 @@ import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSetti
 import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSettings.Cutoff
 import net.theluckycoder.familyphotos.core.data.model.utilities.FreeUpSpaceSettings.KeepMediaType
 import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.core.ui.photos.PhotoListItem
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.navigation.PhotoViewerListNav
@@ -212,7 +213,10 @@ private fun BottomButtons(
     onPrimary: () -> Unit,
     primaryEnabled: Boolean = true,
     onBack: (() -> Unit)? = null,
-) = Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
+) = Surface(
+    modifier = Modifier.snackbarAnchor(),
+    color = MaterialTheme.colorScheme.surfaceContainer,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

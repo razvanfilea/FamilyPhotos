@@ -58,6 +58,7 @@ import net.theluckycoder.familyphotos.core.data.model.db.isPublic
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
 import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderAccess
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.core.ui.photos.selectionBarPadding
@@ -89,6 +90,7 @@ fun FolderScreen(
         floatingActionButton = {
             AnimatedVisibility(
                 visible = source is FolderNav.Source.Network && selectedPhotoIds.isEmpty(),
+                modifier = Modifier.snackbarAnchor(),
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
             ) {

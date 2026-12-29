@@ -91,6 +91,7 @@ import net.theluckycoder.familyphotos.core.data.model.isNetwork
 import net.theluckycoder.familyphotos.core.data.model.isVideo
 import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
 import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.core.ui.theme.FavoriteColor
@@ -291,6 +292,7 @@ fun StoryPlayer(
                 onGoToPhoto = { onGoToPhoto(photo) },
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .snackbarAnchor()
                     .graphicsLayer { alpha = chromeAlpha },
             )
         }

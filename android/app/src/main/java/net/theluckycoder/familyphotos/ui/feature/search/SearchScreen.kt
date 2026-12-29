@@ -71,6 +71,7 @@ import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkFolder
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
 import net.theluckycoder.familyphotos.core.ui.photos.selectionBarPadding
@@ -121,7 +122,8 @@ fun SearchScreen(
                 visible = selectedPhotoIds.isEmpty(),
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
-                    .padding(bottom = 16.dp),
+                    .padding(bottom = 16.dp)
+                    .snackbarAnchor(),
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
             ) {

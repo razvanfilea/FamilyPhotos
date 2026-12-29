@@ -71,6 +71,7 @@ import net.theluckycoder.familyphotos.core.ui.common.IconButtonText
 import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
 import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
 import net.theluckycoder.familyphotos.core.ui.image.thumbHashPainter
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
@@ -259,6 +260,7 @@ private fun PhotoViewerScaffold(
             if (currentPhoto != null) {
                 AnimatedVisibility(
                     visible = showUi,
+                    modifier = Modifier.snackbarAnchor(),
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {

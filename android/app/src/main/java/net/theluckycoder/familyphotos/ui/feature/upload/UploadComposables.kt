@@ -59,6 +59,7 @@ import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
 import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
 import net.theluckycoder.familyphotos.core.ui.common.PhotoTypeChips
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.core.ui.photos.CoilPhoto
 import net.theluckycoder.familyphotos.core.ui.photos.photoSharedBounds
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersGridList
@@ -152,6 +153,7 @@ fun UploadPhotosLayout(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .snackbarAnchor()
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .navigationBarsPadding()
                     .imePadding()

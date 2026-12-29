@@ -67,6 +67,7 @@ import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
 import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbarHost
 import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbarVisuals
 import net.theluckycoder.familyphotos.core.ui.message.UiMessageType
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.ui.feature.viewer.NetworkPhotoInfoDialog
 import net.theluckycoder.familyphotos.ui.feature.viewer.ZoomableImage
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
@@ -390,6 +391,7 @@ private fun PagerContent(
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .snackbarAnchor()
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)

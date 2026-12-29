@@ -47,6 +47,7 @@ import androidx.paging.compose.LazyPagingItems
 import androidx.window.core.layout.WindowSizeClass
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhotoThumbnail
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.folders.DeviceTab
 import net.theluckycoder.familyphotos.ui.feature.folders.FoldersTabViewModel
@@ -155,7 +156,9 @@ fun HomeScreen(
 
             AnimatedVisibility(
                 visible = useFloatingToolbar && !isSelecting,
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .snackbarAnchor(),
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
             ) {

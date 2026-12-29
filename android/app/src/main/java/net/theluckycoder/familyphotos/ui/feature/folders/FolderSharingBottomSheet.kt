@@ -93,6 +93,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
+import net.theluckycoder.familyphotos.core.ui.message.SheetSnackbar
 
 private enum class ExpandedCreationMenu {
     None,
@@ -171,123 +172,127 @@ fun FolderSharingBottomSheet(
         expandedCreationMenu = if (expandedCreationMenu == menu) ExpandedCreationMenu.None else menu
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxWidth()
-            .fillMaxHeight(0.85f),
-        contentPadding = PaddingValues(
-            start = 12.dp,
-            end = 12.dp,
-            bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
-        ),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        item(key = "title") {
-            Text(
-                text = stringResource(R.string.sharing_manage),
-                modifier = Modifier.animateItem().then(SectionPadding),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-            )
-        }
+    Box {
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(0.85f),
+            contentPadding = PaddingValues(
+                start = 12.dp,
+                end = 12.dp,
+                bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+            ),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            item(key = "title") {
+                Text(
+                    text = stringResource(R.string.sharing_manage),
+                    modifier = Modifier.animateItem().then(SectionPadding),
+                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                )
+            }
 
-        item(key = "members_header") {
-            SectionHeader(R.string.sharing_members, Modifier.animateItem())
-        }
+            item(key = "members_header") {
+                SectionHeader(R.string.sharing_members, Modifier.animateItem())
+            }
 
-        item(key = "add_member") {
-            Column(Modifier.animateItem()) {
-                AnimatedVisibility(canAddMembers && expandedCreationMenu != ExpandedCreationMenu.Members) {
-                    AddItem(R.string.sharing_add_member, R.drawable.ic_person_add) {
-                        toggleMenu(ExpandedCreationMenu.Members)
+            item(key = "add_member") {
+                Column(Modifier.animateItem()) {
+                    AnimatedVisibility(canAddMembers && expandedCreationMenu != ExpandedCreationMenu.Members) {
+                        AddItem(R.string.sharing_add_member, R.drawable.ic_person_add) {
+                            toggleMenu(ExpandedCreationMenu.Members)
+                        }
+                    }
+
+                    AnimatedVisibility(expandedCreationMenu == ExpandedCreationMenu.Members) {
+                        AddMembersPicker(
+                            folder = folder,
+                            folderShares = folderShares,
+                            onAddMember = { user, expiresAt ->
+                                onAddMember(user, expiresAt)
+                                expandedCreationMenu = ExpandedCreationMenu.None
+                            },
+                            onCancel = { expandedCreationMenu = ExpandedCreationMenu.None }
+                        )
                     }
                 }
+            }
 
-                AnimatedVisibility(expandedCreationMenu == ExpandedCreationMenu.Members) {
-                    AddMembersPicker(
-                        folder = folder,
-                        folderShares = folderShares,
-                        onAddMember = { user, expiresAt ->
-                            onAddMember(user, expiresAt)
-                            expandedCreationMenu = ExpandedCreationMenu.None
-                        },
-                        onCancel = { expandedCreationMenu = ExpandedCreationMenu.None }
+            item(key = "owner") {
+                OwnerItem(folder, folderShares, currentUser, Modifier.animateItem())
+            }
+
+            items(folderShares.sharedWith, key = { it.shareId }) { member ->
+                FolderMemberItem(
+                    member = member,
+                    canModify = canModifyMembers,
+                    onPermissionChange = {
+                        onUpdatePermissions(
+                            member.shareId,
+                            it.canUpload,
+                            it.canDelete
+                        )
+                    },
+                    onRemove = { onDeleteShare(member.shareId) },
+                    modifier = Modifier.animateItem()
+                )
+            }
+
+            if (!canViewAndModifyLinks) {
+                return@LazyColumn
+            }
+
+            item(key = "links_header") {
+                Column(Modifier.animateItem()) {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                    SectionHeader(R.string.sharing_links)
+                }
+            }
+
+            if (folderShares.links.isEmpty()) {
+                item(key = "links_desc") {
+                    Text(
+                        text = stringResource(R.string.sharing_links_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.animateItem().then(SectionPadding),
                     )
                 }
             }
-        }
 
-        item(key = "owner") {
-            OwnerItem(folder, folderShares, currentUser, Modifier.animateItem())
-        }
+            item(key = "create_link") {
+                Column(Modifier.animateItem()) {
+                    val isCreatingLink = expandedCreationMenu == ExpandedCreationMenu.Links
 
-        items(folderShares.sharedWith, key = { it.shareId }) { member ->
-            FolderMemberItem(
-                member = member,
-                canModify = canModifyMembers,
-                onPermissionChange = {
-                    onUpdatePermissions(
-                        member.shareId,
-                        it.canUpload,
-                        it.canDelete
-                    )
-                },
-                onRemove = { onDeleteShare(member.shareId) },
-                modifier = Modifier.animateItem()
-            )
-        }
+                    AnimatedVisibility(!isCreatingLink) {
+                        AddItem(R.string.sharing_create_link, R.drawable.ic_action_create_link) {
+                            toggleMenu(ExpandedCreationMenu.Links)
+                        }
+                    }
 
-        if (!canViewAndModifyLinks) {
-            return@LazyColumn
-        }
-
-        item(key = "links_header") {
-            Column(Modifier.animateItem()) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                SectionHeader(R.string.sharing_links)
+                    AnimatedVisibility(isCreatingLink) {
+                        LinkCreationCard(
+                            onCreate = { canUpload, expiresAt ->
+                                onCreateLink(canUpload, expiresAt)
+                                expandedCreationMenu = ExpandedCreationMenu.None
+                            },
+                            onCancel = { expandedCreationMenu = ExpandedCreationMenu.None },
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
+                }
             }
-        }
 
-        if (folderShares.links.isEmpty()) {
-            item(key = "links_desc") {
-                Text(
-                    text = stringResource(R.string.sharing_links_desc),
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.animateItem().then(SectionPadding),
+            items(folderShares.links, key = { it.sharedId }) { link ->
+                FolderShareLink(
+                    link = link,
+                    serverAddress = serverAddress,
+                    onDelete = { onDeleteShare(link.sharedId) },
+                    modifier = Modifier.animateItem()
                 )
             }
         }
 
-        item(key = "create_link") {
-            Column(Modifier.animateItem()) {
-                val isCreatingLink = expandedCreationMenu == ExpandedCreationMenu.Links
-
-                AnimatedVisibility(!isCreatingLink) {
-                    AddItem(R.string.sharing_create_link, R.drawable.ic_action_create_link) {
-                        toggleMenu(ExpandedCreationMenu.Links)
-                    }
-                }
-
-                AnimatedVisibility(isCreatingLink) {
-                    LinkCreationCard(
-                        onCreate = { canUpload, expiresAt ->
-                            onCreateLink(canUpload, expiresAt)
-                            expandedCreationMenu = ExpandedCreationMenu.None
-                        },
-                        onCancel = { expandedCreationMenu = ExpandedCreationMenu.None },
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                    )
-                }
-            }
-        }
-
-        items(folderShares.links, key = { it.sharedId }) { link ->
-            FolderShareLink(
-                link = link,
-                serverAddress = serverAddress,
-                onDelete = { onDeleteShare(link.sharedId) },
-                modifier = Modifier.animateItem()
-            )
-        }
+        SheetSnackbar()
     }
 }
 

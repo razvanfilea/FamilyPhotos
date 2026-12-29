@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import net.theluckycoder.familyphotos.core.ui.R
+import net.theluckycoder.familyphotos.core.ui.message.snackbarAnchor
 
 private val SelectionActionsHeight = 64.dp
 
@@ -60,7 +61,8 @@ fun BoxScope.PhotosSelectionBar(
             .align(Alignment.BottomCenter)
             .navigationBarsPadding()
             .padding(horizontal = 16.dp)
-            .padding(bottom = FloatingToolbarDefaults.ScreenOffset),
+            .padding(bottom = FloatingToolbarDefaults.ScreenOffset)
+            .snackbarAnchor(),
         visible = selectedPhotoIds.isNotEmpty(),
         enter = slideInVertically { it } + fadeIn(),
         exit = slideOutVertically { it } + fadeOut(),

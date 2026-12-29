@@ -7,12 +7,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import coil3.ImageLoader
 import dagger.Lazy
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarAnchors
 
 val LocalImageLoader =
     staticCompositionLocalOf<Lazy<ImageLoader>> { error("No ImageLoader found!") }
 
 val LocalSnackbarHostState =
     staticCompositionLocalOf<SnackbarHostState> { error("No SnackbarHostState found!") }
+
+val LocalSnackbarAnchors =
+    staticCompositionLocalOf<SnackbarAnchors> { error("No SnackbarAnchors found!") }
 
 val LocalSettingsDataStore = staticCompositionLocalOf<SettingsDataStore> {
     error("No SettingsDataStore found!")

@@ -34,7 +34,9 @@ import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.local.datastore.SettingsDataStore
 import net.theluckycoder.familyphotos.core.ui.LocalImageLoader
 import net.theluckycoder.familyphotos.core.ui.LocalSettingsDataStore
+import net.theluckycoder.familyphotos.core.ui.LocalSnackbarAnchors
 import net.theluckycoder.familyphotos.core.ui.LocalSnackbarHostState
+import net.theluckycoder.familyphotos.core.ui.message.SnackbarAnchors
 import net.theluckycoder.familyphotos.core.ui.message.TypedSnackbar
 import net.theluckycoder.familyphotos.core.ui.theme.AppTheme
 import net.theluckycoder.familyphotos.core.ui.theme.StatusBarScrim
@@ -75,11 +77,13 @@ class ShareActivity : ComponentActivity() {
 
         setContent {
             val snackbarHostState = remember { SnackbarHostState() }
+            val snackbarAnchors = remember { SnackbarAnchors() }
 
             AppTheme {
                 CompositionLocalProvider(
                     LocalImageLoader provides imageLoaderLazy,
                     LocalSnackbarHostState provides snackbarHostState,
+                    LocalSnackbarAnchors provides snackbarAnchors,
                     LocalSettingsDataStore provides settingsDataStore,
                 ) {
                     Content()

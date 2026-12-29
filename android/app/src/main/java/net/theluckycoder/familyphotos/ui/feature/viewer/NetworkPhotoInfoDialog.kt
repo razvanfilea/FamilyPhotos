@@ -3,6 +3,7 @@ package net.theluckycoder.familyphotos.ui.feature.viewer
 import android.content.Intent
 import android.text.format.Formatter
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +56,7 @@ import net.theluckycoder.familyphotos.core.data.model.PhotoMetadata
 import net.theluckycoder.familyphotos.core.data.model.canChangeDate
 import net.theluckycoder.familyphotos.core.data.model.isPublic
 import net.theluckycoder.familyphotos.core.data.model.isVideo
+import net.theluckycoder.familyphotos.core.ui.message.SheetSnackbar
 import net.theluckycoder.familyphotos.utils.photoDateText
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -67,7 +69,10 @@ fun NetworkPhotoInfoDialog(
         onDismissRequest = onDismissRequest,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
-        NetworkPhotoInfoDialogContent(photo)
+        Box {
+            NetworkPhotoInfoDialogContent(photo)
+            SheetSnackbar()
+        }
     }
 }
 
