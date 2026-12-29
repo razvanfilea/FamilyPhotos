@@ -113,7 +113,7 @@ fun HomeScreen(
     ) {
         val isRefreshing by timelineViewModel.isRefreshing.collectAsState()
         var isSelecting by remember { mutableStateOf(false) }
-        val toolbarPadding = if (useFloatingToolbar) {
+        val toolbarPadding = if (useFloatingToolbar || isSelecting) {
             FloatingToolbarDefaults.ContainerSize + FloatingToolbarDefaults.ScreenOffset * 2
         } else {
             0.dp

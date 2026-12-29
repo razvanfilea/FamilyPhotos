@@ -73,6 +73,7 @@ import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.getFolderType
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
+import net.theluckycoder.familyphotos.core.ui.photos.selectionBarPadding
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.folders.GridFolderPreviewItem
 import net.theluckycoder.familyphotos.ui.feature.utilities.PhotoUtilitiesActions
@@ -192,7 +193,10 @@ fun SearchScreen(
                         gridState = gridState,
                         timelineLayout = timelineLayout,
                         selectedPhotoIds = selectedPhotoIds,
-                        contentPadding = PaddingValues(bottom = padding.calculateBottomPadding()),
+                        contentPadding = PaddingValues(
+                            bottom = padding.calculateBottomPadding() +
+                                    selectionBarPadding(selectedPhotoIds)
+                        ),
                         headerContent = {
                             CapturedAnimatedVisibility(
                                 visible = folders.isNotEmpty(),
@@ -221,12 +225,10 @@ fun SearchScreen(
         }
     }
 
-    PhotosSelectionBar(
-        selectedPhotoIds = selectedPhotoIds,
-        modifier = Modifier.align(Alignment.BottomCenter)
-    ) {
+    PhotosSelectionBar(selectedPhotoIds) {
         PhotoUtilitiesActions(
             isLocalPhoto = false,
+            isFavorites = favoritesOnly,
             selectedItems = selectedPhotoIds,
             mainViewModel = mainViewModel
         )

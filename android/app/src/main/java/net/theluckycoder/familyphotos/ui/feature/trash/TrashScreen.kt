@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -23,7 +22,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -47,10 +45,12 @@ import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.Photo
+import net.theluckycoder.familyphotos.core.ui.common.IconButtonText
 import net.theluckycoder.familyphotos.core.ui.common.NavBackTopAppBar
 import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.core.ui.photos.PhotoListItem
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
+import net.theluckycoder.familyphotos.core.ui.photos.selectionBarPadding
 import net.theluckycoder.familyphotos.core.ui.photos.TimelineLayout
 import net.theluckycoder.familyphotos.core.ui.photos.photoGridDrag
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
@@ -89,7 +89,10 @@ fun TrashScreen() = Scaffold { paddingValues ->
                 ),
             state = gridState,
             columns = GridCells.Fixed(columnCount),
-            contentPadding = PaddingValues(bottom = paddingValues.calculateBottomPadding())
+            contentPadding = PaddingValues(
+                bottom = paddingValues.calculateBottomPadding() +
+                        selectionBarPadding(selectedPhotoIds)
+            )
         ) {
             item(
                 key = "header",
@@ -154,7 +157,7 @@ fun TrashScreen() = Scaffold { paddingValues ->
                 }
             }
 
-            items(trashedPhotos, key = { it.id }) { photo ->
+            items(trashedPhotos, key = { "photo_${it.id}" }) { photo ->
                 Box {
                     PhotoListItem(
                         modifier = Modifier
@@ -195,32 +198,28 @@ fun TrashScreen() = Scaffold { paddingValues ->
             }
         }
 
-        PhotosSelectionBar(
-            selectedPhotoIds = selectedPhotoIds,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-                .padding(top = 8.dp)
-        ) {
-            IconButton(onClick = {
-                trashViewModel.restorePhotos(selectedPhotoIds.toLongArray())
-                selectedPhotoIds.clear()
-            }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_restore),
-                    contentDescription = stringResource(R.string.action_restore),
-                )
+        PhotosSelectionBar(selectedPhotoIds) {
+            IconButtonText(
+                onClick = {
+                    trashViewModel.restorePhotos(selectedPhotoIds.toLongArray())
+                    selectedPhotoIds.clear()
+                },
+                text = stringResource(R.string.action_restore),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(painterResource(R.drawable.ic_restore), contentDescription = null)
             }
-            IconButton(onClick = {
-                scope.launch {
-                    val photos = trashViewModel.getNetworkPhotos(selectedPhotoIds.toLongArray())
-                    showDeleteDialogForPhotos = photos
-                }
-            }) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_delete_forever),
-                    contentDescription = stringResource(R.string.confirm_permanent_delete),
-                )
+            IconButtonText(
+                onClick = {
+                    scope.launch {
+                        val photos = trashViewModel.getNetworkPhotos(selectedPhotoIds.toLongArray())
+                        showDeleteDialogForPhotos = photos
+                    }
+                },
+                text = stringResource(R.string.action_delete),
+                modifier = Modifier.weight(1f),
+            ) {
+                Icon(painterResource(R.drawable.ic_delete_forever), contentDescription = null)
             }
         }
     }

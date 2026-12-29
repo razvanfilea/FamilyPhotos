@@ -41,8 +41,11 @@
     <string name="action_upload_photos">Încarcă pozele</string>
     <string name="action_move">Mută</string>
     <string name="action_download">Descarcă</string>
+    <string name="action_favorite">Favorite</string>
+    <string name="action_unfavorite">Scoate</string>
+    <string name="action_more">Mai multe</string>
     <string name="action_remove_from_favorites">Scoate din favorite</string>
-    <string name="action_change_date">Schimbă data</string>
+    <string name="action_change_date">Schimbă data și ora</string>
     <string name="action_ok">OK</string>
     <string name="action_move_photos">Schimbă locația</string>
     <string name="action_rename_folder">Redenumește folderul</string>
@@ -252,6 +255,46 @@
     <string name="error_date_change_failed">Nu s-a putut schimba data</string>
     <string name="error_date_change_not_allowed">Nu poți schimba data acestei poze</string>
     <string name="error_trash_failed">Nu s-au putut muta pozele în coșul de gunoi</string>
+    <plurals name="status_photos_favorited">
+        <item quantity="one">%d poză adăugată la favorite</item>
+        <item quantity="few">%d poze adăugate la favorite</item>
+        <item quantity="other">%d de poze adăugate la favorite</item>
+    </plurals>
+    <plurals name="error_photos_favorite_failed">
+        <item quantity="one">Nu s-a putut adăuga %d poză la favorite</item>
+        <item quantity="few">Nu s-au putut adăuga %d poze la favorite</item>
+        <item quantity="other">Nu s-au putut adăuga %d de poze la favorite</item>
+    </plurals>
+    <plurals name="status_photos_date_changed">
+        <item quantity="one">Data a fost schimbată pentru %d poză</item>
+        <item quantity="few">Data a fost schimbată pentru %d poze</item>
+        <item quantity="other">Data a fost schimbată pentru %d de poze</item>
+    </plurals>
+    <plurals name="error_photos_date_change_failed">
+        <item quantity="one">Nu s-a putut schimba data pentru %d poză</item>
+        <item quantity="few">Nu s-a putut schimba data pentru %d poze</item>
+        <item quantity="other">Nu s-a putut schimba data pentru %d de poze</item>
+    </plurals>
+    <plurals name="error_photos_date_change_not_allowed">
+        <item quantity="one">Nu poți schimba data pentru %d poză</item>
+        <item quantity="few">Nu poți schimba data pentru aceste %d poze</item>
+        <item quantity="other">Nu poți schimba data pentru aceste %d de poze</item>
+    </plurals>
+    <plurals name="error_photos_date_change_partly_not_allowed">
+        <item quantity="one">Data a fost schimbată pentru %1$d din %2$d poză. Pe celelalte nu le poți modifica</item>
+        <item quantity="few">Data a fost schimbată pentru %1$d din %2$d poze. Pe celelalte nu le poți modifica</item>
+        <item quantity="other">Data a fost schimbată pentru %1$d din %2$d de poze. Pe celelalte nu le poți modifica</item>
+    </plurals>
+    <plurals name="error_photos_date_change_partly_failed">
+        <item quantity="one">Data a fost schimbată pentru %1$d din %2$d poză. Pentru celelalte nu s-a putut schimba</item>
+        <item quantity="few">Data a fost schimbată pentru %1$d din %2$d poze. Pentru celelalte nu s-a putut schimba</item>
+        <item quantity="other">Data a fost schimbată pentru %1$d din %2$d de poze. Pentru celelalte nu s-a putut schimba</item>
+    </plurals>
+    <plurals name="change_date_applies_to">
+        <item quantity="one">%d poză va primi această dată și oră</item>
+        <item quantity="few">Toate cele %d poze vor primi aceeași dată și oră</item>
+        <item quantity="other">Toate cele %d de poze vor primi aceeași dată și oră</item>
+    </plurals>
     <plurals name="status_photos_unfavorited">
         <item quantity="one">%d poză scoasă din favorite</item>
         <item quantity="few">%d poze scoase din favorite</item>
@@ -349,11 +392,6 @@
         <item quantity="one">%d poză</item>
         <item quantity="few">%d poze</item>
         <item quantity="other">%d de poze</item>
-    </plurals>
-    <plurals name="items_selected">
-        <item quantity="one">%d selectat</item>
-        <item quantity="few">%d selectate</item>
-        <item quantity="other">%d selectate</item>
     </plurals>
     <string name="action_close">Închide</string>
     <string name="memory_replay">Redă din nou</string>

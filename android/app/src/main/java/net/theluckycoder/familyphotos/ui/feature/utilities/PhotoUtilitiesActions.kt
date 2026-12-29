@@ -1,9 +1,12 @@
 package net.theluckycoder.familyphotos.ui.feature.utilities
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,14 +17,14 @@ import androidx.compose.runtime.snapshots.SnapshotStateSet
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.Photo
+import net.theluckycoder.familyphotos.core.ui.common.IconButtonText
 import net.theluckycoder.familyphotos.core.ui.common.SharePhotoIconButton
 import net.theluckycoder.familyphotos.core.ui.photos.DeletePhotosDialog
 import net.theluckycoder.familyphotos.ui.MainViewModel
+import net.theluckycoder.familyphotos.ui.feature.viewer.ChangeDateDialog
 import net.theluckycoder.familyphotos.ui.navigation.LocalNavBackStack
 import net.theluckycoder.familyphotos.ui.navigation.MovePhotosNav
 import net.theluckycoder.familyphotos.ui.navigation.SlideshowNav
@@ -33,32 +36,23 @@ fun RowScope.PhotoUtilitiesActions(
     isFavorites: Boolean = false,
     selectedItems: SnapshotStateSet<Long>,
     mainViewModel: MainViewModel,
-    modifier: Modifier = Modifier,
-    iconSize: Dp = 24.dp,
 ) {
     val backStack = LocalNavBackStack.current
     val scope = rememberCoroutineScope()
     var showDeleteDialogForPhotos by remember { mutableStateOf<List<Photo>?>(null) }
+    var showChangeDateDialogForPhotos by remember { mutableStateOf<List<Photo>?>(null) }
+
+    val startSlideshow = {
+        // Copied: the selection can change while the slideshow plays
+        val selectionId = mainViewModel.addSlideshowSelection(selectedItems.toList())
+        backStack.add(SlideshowNav(SlideshowNav.Source.Selection(selectionId, isLocalPhoto)))
+        Unit
+    }
 
     if (selectedItems.isNotEmpty()) {
-        if (isFavorites) {
-            IconButton(
-                onClick = {
-                    mainViewModel.removeFavorites(selectedItems.toLongArray())
-                    selectedItems.clear()
-                }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_heart_filled),
-                    contentDescription = stringResource(R.string.action_remove_from_favorites),
-                    modifier = Modifier.size(iconSize),
-                )
-            }
-        }
-
         SharePhotoIconButton(
-            subtitle = false,
-            iconSize = iconSize,
+            subtitle = true,
+            modifier = Modifier.weight(1f),
             getPhotosUris = {
                 val photoIds = selectedItems.toLongArray()
                 if (isLocalPhoto) {
@@ -70,80 +64,70 @@ fun RowScope.PhotoUtilitiesActions(
         )
 
         if (isLocalPhoto) {
-            IconButton(
-                onClick = { backStack.add(UploadPhotosNav(selectedItems.toLongArray())) }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_cloud_upload_outline),
-                    contentDescription = stringResource(R.string.action_upload),
-                    modifier = Modifier.size(iconSize),
-                )
-            }
+            SelectionAction(
+                text = stringResource(R.string.action_upload),
+                icon = R.drawable.ic_cloud_upload_outline,
+                onClick = { backStack.add(UploadPhotosNav(selectedItems.toLongArray())) },
+            )
         } else {
-            IconButton(
+            SelectionAction(
+                text = stringResource(
+                    if (isFavorites) R.string.action_unfavorite else R.string.action_favorite
+                ),
+                icon = if (isFavorites) R.drawable.ic_heart_minus else R.drawable.ic_heart_outline,
+                contentDescription = if (isFavorites) {
+                    stringResource(R.string.action_remove_from_favorites)
+                } else {
+                    null
+                },
                 onClick = {
-                    mainViewModel.downloadNetworkPhotos(selectedItems.toLongArray())
+                    mainViewModel.updateFavorites(selectedItems.toLongArray(), add = !isFavorites)
                     selectedItems.clear()
-                }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_cloud_download_outline),
-                    contentDescription = stringResource(R.string.action_download),
-                    modifier = Modifier.size(iconSize),
-                )
-            }
-
-            IconButton(
-                onClick = { backStack.add(MovePhotosNav(selectedItems.toLongArray())) }
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_move_folder),
-                    contentDescription = stringResource(R.string.action_move),
-                    modifier = Modifier.size(iconSize),
-                )
-            }
-        }
-
-        IconButton(
-            onClick = {
-                // Copied: the selection can change while the slideshow plays
-                val selectionId = mainViewModel.addSlideshowSelection(selectedItems.toList())
-                backStack.add(
-                    SlideshowNav(
-                        SlideshowNav.Source.Selection(
-                            selectionId,
-                            isLocalPhoto
-                        )
-                    )
-                )
-            }
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_slideshow),
-                contentDescription = stringResource(R.string.action_slideshow),
-                modifier = Modifier.size(iconSize),
+                },
+            )
+            SelectionAction(
+                text = stringResource(R.string.action_move),
+                icon = R.drawable.ic_move_folder,
+                onClick = { backStack.add(MovePhotosNav(selectedItems.toLongArray())) },
             )
         }
 
-        IconButton(
+        SelectionAction(
+            text = stringResource(R.string.action_trash),
+            icon = R.drawable.ic_action_delete,
             onClick = {
-                scope.launch {
-                    @Suppress("UNCHECKED_CAST")
-                    if (isLocalPhoto) {
-                        mainViewModel.deleteLocalPhotos(selectedItems.toLongArray())
-                        selectedItems.clear()
-                    } else {
-                        val photos = mainViewModel.getNetworkPhotos(selectedItems.toLongArray())
-                        showDeleteDialogForPhotos = photos
+                if (isLocalPhoto) {
+                    mainViewModel.deleteLocalPhotos(selectedItems.toLongArray())
+                    selectedItems.clear()
+                } else {
+                    scope.launch {
+                        showDeleteDialogForPhotos =
+                            mainViewModel.getNetworkPhotos(selectedItems.toLongArray())
                     }
                 }
             },
-            modifier = modifier
-        ) {
-            Icon(
-                painter = painterResource(R.drawable.ic_action_delete),
-                contentDescription = stringResource(R.string.action_delete),
-                modifier = Modifier.size(iconSize),
+        )
+
+        if (isLocalPhoto) {
+            SelectionAction(
+                text = stringResource(R.string.action_slideshow),
+                icon = R.drawable.ic_slideshow,
+                onClick = startSlideshow,
+            )
+        } else {
+            MoreActions(
+                onDownload = {
+                    mainViewModel.downloadNetworkPhotos(selectedItems.toLongArray())
+                    selectedItems.clear()
+                },
+                onSlideshow = startSlideshow,
+                onChangeDate = {
+                    scope.launch {
+                        showChangeDateDialogForPhotos =
+                            mainViewModel.getNetworkPhotos(selectedItems.toLongArray())
+                                .takeIf { it.isNotEmpty() }
+                    }
+                },
             )
         }
     }
@@ -159,5 +143,72 @@ fun RowScope.PhotoUtilitiesActions(
             onPhotosDeleted = { selectedItems.clear() }
         )
     }
+
+    showChangeDateDialogForPhotos?.let { photos ->
+        ChangeDateDialog(
+            initialEpochSeconds = photos.minOf { it.timeCreated },
+            photoCount = photos.size,
+            onDismissRequest = { showChangeDateDialogForPhotos = null },
+            onConfirm = { epochSeconds ->
+                showChangeDateDialogForPhotos = null
+                mainViewModel.updatePhotosDate(
+                    photos.map { it.id }.toLongArray(),
+                    epochSeconds
+                )
+                selectedItems.clear()
+            },
+        )
+    }
 }
 
+@Composable
+private fun RowScope.SelectionAction(
+    text: String,
+    icon: Int,
+    onClick: () -> Unit,
+    contentDescription: String? = null,
+) = IconButtonText(
+    onClick = onClick,
+    text = text,
+    modifier = Modifier.weight(1f),
+    contentDescription = contentDescription,
+) {
+    Icon(painterResource(icon), contentDescription = null)
+}
+
+@Composable
+private fun RowScope.MoreActions(
+    onDownload: () -> Unit,
+    onSlideshow: () -> Unit,
+    onChangeDate: () -> Unit,
+) = Box(Modifier.weight(1f)) {
+    var expanded by remember { mutableStateOf(false) }
+
+    IconButtonText(
+        onClick = { expanded = true },
+        text = stringResource(R.string.action_more),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Icon(painterResource(R.drawable.ic_more_options_vertical), contentDescription = null)
+    }
+
+    DropdownMenu(
+        expanded = expanded,
+        onDismissRequest = { expanded = false }
+    ) {
+        listOf(
+            Triple(R.string.action_download, R.drawable.ic_cloud_download_outline, onDownload),
+            Triple(R.string.action_slideshow, R.drawable.ic_slideshow, onSlideshow),
+            Triple(R.string.action_change_date, R.drawable.ic_calendar, onChangeDate),
+        ).forEach { [label, icon, onClick] ->
+            DropdownMenuItem(
+                text = { Text(stringResource(label)) },
+                leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onClick()
+                }
+            )
+        }
+    }
+}

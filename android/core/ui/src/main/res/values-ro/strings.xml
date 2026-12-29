@@ -1,9 +1,11 @@
 <resources>
-    <string name="confirm_delete">Șterge pozele?</string>
-    <string name="confirm_delete_detail">Ești sigur că vrei să ștergi aceste poze?</string>
+    <string name="confirm_trash">Muți în coș?</string>
+    <string name="confirm_trash_detail">Poți restaura aceste poze din coș timp de 30 de zile.</string>
     <string name="confirm_permanent_delete">Șterge permanent</string>
     <string name="confirm_permanent_delete_detail">Aceste poze vor fi șterse permanent și nu pot fi recuperate.</string>
     <string name="action_delete">Șterge</string>
+    <string name="action_trash">La coș</string>
+    <string name="action_move_to_trash">Mută în coș</string>
     <string name="action_cancel">Anulează</string>
     <string name="action_add">Adaugă</string>
     <string name="cd_select_all">Selectează tot</string>
@@ -15,4 +17,9 @@
     <string name="action_share">Partajează</string>
     <string name="send_to">Trimite la:</string>
     <string name="failed_download_image">Nu s-a putut descărca imaginea</string>
+    <plurals name="items_selected">
+        <item quantity="one">%d selectat</item>
+        <item quantity="few">%d selectate</item>
+        <item quantity="other">%d selectate</item>
+    </plurals>
 </resources>

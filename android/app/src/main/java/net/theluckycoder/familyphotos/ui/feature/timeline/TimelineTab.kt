@@ -140,10 +140,7 @@ fun TimelineTab(
             },
         )
 
-        PhotosSelectionBar(
-            selectedPhotoIds = selectedPhotoIds,
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
+        PhotosSelectionBar(selectedPhotoIds) {
             PhotoUtilitiesActions(
                 isLocalPhoto = false,
                 selectedItems = selectedPhotoIds,

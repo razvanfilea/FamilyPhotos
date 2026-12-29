@@ -428,7 +428,7 @@ private fun BottomBar(
                     showDeleteDialogForPhotos = listOf(photo)
                 }
             },
-            text = stringResource(id = R.string.action_delete),
+            text = stringResource(id = R.string.action_trash),
         ) {
             Icon(
                 painter = painterResource(id = R.drawable.ic_action_delete),

@@ -72,7 +72,7 @@ fun DeletePhotosDialog(
         },
         title = {
             Text(
-                text = stringResource(if (isPermanent) R.string.confirm_permanent_delete else R.string.confirm_delete),
+                text = stringResource(if (isPermanent) R.string.confirm_permanent_delete else R.string.confirm_trash),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
@@ -85,7 +85,7 @@ fun DeletePhotosDialog(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(
-                    text = stringResource(if (isPermanent) R.string.confirm_permanent_delete_detail else R.string.confirm_delete_detail),
+                    text = stringResource(if (isPermanent) R.string.confirm_permanent_delete_detail else R.string.confirm_trash_detail),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -148,7 +148,7 @@ fun DeletePhotosDialog(
                     )
                 } else {
                     Text(
-                        text = stringResource(if (isPermanent) R.string.confirm_permanent_delete else R.string.action_delete),
+                        text = stringResource(if (isPermanent) R.string.confirm_permanent_delete else R.string.action_move_to_trash),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
                 }

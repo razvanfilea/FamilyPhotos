@@ -1,6 +1,8 @@
 package net.theluckycoder.familyphotos.ui.feature.viewer
 
 import android.text.format.DateFormat
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -15,8 +17,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import net.theluckycoder.familyphotos.R
 import net.theluckycoder.familyphotos.core.data.model.PhotoDate
 import java.time.Instant
@@ -28,6 +33,7 @@ fun ChangeDateDialog(
     initialEpochSeconds: Long,
     onDismissRequest: () -> Unit,
     onConfirm: (epochSeconds: Long) -> Unit,
+    photoCount: Int = 1,
 ) {
     val initial = remember(initialEpochSeconds) { PhotoDate.toLocalDateTime(initialEpochSeconds) }
     var pickedDate by remember { mutableStateOf<LocalDate?>(null) }
@@ -68,7 +74,21 @@ fun ChangeDateDialog(
         AlertDialog(
             onDismissRequest = onDismissRequest,
             title = { Text(stringResource(R.string.title_select_time)) },
-            text = { TimePicker(state = timeState) },
+            text = {
+                Column {
+                    if (photoCount > 1) {
+                        Text(
+                            text = pluralStringResource(
+                                R.plurals.change_date_applies_to,
+                                photoCount,
+                                photoCount
+                            ),
+                            modifier = Modifier.padding(bottom = 16.dp),
+                        )
+                    }
+                    TimePicker(state = timeState)
+                }
+            },
             confirmButton = {
                 TextButton(
                     onClick = {

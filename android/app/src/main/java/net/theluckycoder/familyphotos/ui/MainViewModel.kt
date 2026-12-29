@@ -93,20 +93,66 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun removeFavorites(photoIds: LongArray) {
+    fun updateFavorites(photoIds: LongArray, add: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
             val failed = photoIds.size -
-                    photosRepository.updateFavorites(photoIds.toList(), favorite = false)
+                    photosRepository.updateFavorites(photoIds.toList(), favorite = add)
             if (failed == 0) {
                 snackbarManager.showPluralMessage(
-                    R.plurals.status_photos_unfavorited,
+                    if (add) R.plurals.status_photos_favorited else R.plurals.status_photos_unfavorited,
                     photoIds.size,
                     UiMessageType.Success
                 )
             } else {
                 snackbarManager.showPluralMessage(
-                    R.plurals.error_photos_unfavorite_failed,
+                    if (add) R.plurals.error_photos_favorite_failed else R.plurals.error_photos_unfavorite_failed,
                     failed,
+                    UiMessageType.Error
+                )
+            }
+        }
+    }
+
+    fun updatePhotosDate(photoIds: LongArray, epochSeconds: Long) {
+        viewModelScope.launch(Dispatchers.IO) {
+            var changed = 0
+            var requestFailed = false
+            for (ids in photoIds.toList().chunked(MAX_DATE_UPDATE_PHOTOS)) {
+                val count = photosRepository.updatePhotosDate(ids, epochSeconds)
+                if (count == null) {
+                    requestFailed = true
+                    break
+                }
+                changed += count
+            }
+
+            val total = photoIds.size
+            when {
+                changed == total -> snackbarManager.showPluralMessage(
+                    R.plurals.status_photos_date_changed,
+                    total,
+                    UiMessageType.Success
+                )
+
+                changed > 0 -> snackbarManager.showPluralMessage(
+                    if (requestFailed) {
+                        R.plurals.error_photos_date_change_partly_failed
+                    } else {
+                        R.plurals.error_photos_date_change_partly_not_allowed
+                    },
+                    total,
+                    UiMessageType.Error,
+                    changed,
+                    total
+                )
+
+                else -> snackbarManager.showPluralMessage(
+                    if (requestFailed) {
+                        R.plurals.error_photos_date_change_failed
+                    } else {
+                        R.plurals.error_photos_date_change_not_allowed
+                    },
+                    total,
                     UiMessageType.Error
                 )
             }
@@ -134,5 +180,9 @@ class MainViewModel @Inject constructor(
             val photos = photoIds.map { photosRepository.getLocalPhoto(it) }.filterNotNull()
             _localPhotosToDelete.send(photos)
         }
+    }
+
+    private companion object {
+        const val MAX_DATE_UPDATE_PHOTOS = 1000
     }
 }

@@ -60,6 +60,7 @@ import net.theluckycoder.familyphotos.core.data.model.network.UserDto
 import net.theluckycoder.familyphotos.core.data.model.sharing.SharedFolderAccess
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosList
 import net.theluckycoder.familyphotos.core.ui.photos.PhotosSelectionBar
+import net.theluckycoder.familyphotos.core.ui.photos.selectionBarPadding
 import net.theluckycoder.familyphotos.ui.MainViewModel
 import net.theluckycoder.familyphotos.ui.feature.upload.FolderNameDialog
 import net.theluckycoder.familyphotos.ui.feature.upload.LocalPhotoPickerSheet
@@ -137,7 +138,10 @@ fun FolderScreen(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
                     bottom = contentPadding.calculateBottomPadding() +
-                            if (fabHeight > 0.dp) fabHeight + 16.dp else 0.dp
+                            maxOf(
+                                if (fabHeight > 0.dp) fabHeight + 16.dp else 0.dp,
+                                selectionBarPadding(selectedPhotoIds),
+                            )
                 ),
                 openPhoto = { index, _ ->
                     val viewerSource = when (source) {
@@ -188,10 +192,7 @@ fun FolderScreen(
                 },
             )
 
-            PhotosSelectionBar(
-                selectedPhotoIds = selectedPhotoIds,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
+            PhotosSelectionBar(selectedPhotoIds) {
                 PhotoUtilitiesActions(
                     isLocalPhoto = source is FolderNav.Source.Local,
                     isFavorites = source is FolderNav.Source.Favorites,
