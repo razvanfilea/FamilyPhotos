@@ -12,6 +12,7 @@ import { ApiError, api, postJson } from '../core/api.js';
 import { confirm } from '../core/dialog.js';
 import { EVENTS, emit } from '../core/events.js';
 import { shareFiles } from '../core/share.js';
+import { t } from '../core/strings.js';
 import { toast } from '../core/toast.js';
 import { openDeleteDialog } from '../viewer/delete-dialog.js';
 import { openMoveDialog } from './move-dialog.js';
@@ -25,7 +26,6 @@ import {
     staysInContext,
 } from './math.js';
 
-const FAVORITE_CONCURRENCY = 6;
 const DELETE_CONCURRENCY = 4;
 const DOWNLOAD_SPACING = 300;
 
@@ -165,15 +165,19 @@ async function move(selection, userId) {
 
 async function unfavorite(selection) {
     const ids = selection.ids();
-    const outcomes = await runPool(ids, FAVORITE_CONCURRENCY, (id) =>
-        api(`/api/favorite/${id}`, { method: 'DELETE', silent: true }));
-    const done = ids.filter((_id, i) => outcomes[i].ok);
+    const done = [];
+    let failure = null;
+    for (const part of chunk(ids, BULK_CHUNK)) {
+        try {
+            done.push(...await postJson('/api/favorite', { photo_ids: part, favorite: false }, { silent: true }));
+        } catch (error) {
+            failure = error;
+            break;
+        }
+    }
 
     if (done.length > 0) report(done.length, ids.length, 'unfavorited', 'unfavoritedPartial');
-    if (done.length < ids.length) {
-        const failure = outcomes.find((outcome) => !outcome.ok);
-        toast(failure.error.message, { type: 'error' });
-    }
+    if (done.length < ids.length) toast(failure?.message ?? t('genericError'), { type: 'error' });
     if (done.length > 0) removed(done, 'favorites');
 }
 

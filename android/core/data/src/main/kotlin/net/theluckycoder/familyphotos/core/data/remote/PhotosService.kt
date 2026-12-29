@@ -5,6 +5,7 @@ import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesRequest
 import net.theluckycoder.familyphotos.core.data.model.network.CheckHashesResponse
 import net.theluckycoder.familyphotos.core.data.model.network.NetworkPhotoDto
 import net.theluckycoder.familyphotos.core.data.model.network.StorageStatisticsDto
+import net.theluckycoder.familyphotos.core.data.model.network.UpdateFavoritesRequest
 import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
@@ -80,11 +81,10 @@ internal interface PhotosService {
     @GET("/api/favorite")
     suspend fun getFavorites(): Response<List<Long>>
 
-    @POST("/api/favorite/{photo_id}")
-    suspend fun addFavorite(@Path("photo_id") photoId: Long): Response<Void>
-
-    @DELETE("/api/favorite/{photo_id}")
-    suspend fun removeFavorite(@Path("photo_id") photoId: Long): Response<Void>
+    @POST("/api/favorite")
+    suspend fun updateFavorites(
+        @Body request: UpdateFavoritesRequest,
+    ): Response<List<Long>>
 
     @GET("/api/stats")
     suspend fun getStorageStatistics(): Response<StorageStatisticsDto>

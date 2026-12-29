@@ -95,10 +95,8 @@ class MainViewModel @Inject constructor(
 
     fun removeFavorites(photoIds: LongArray) {
         viewModelScope.launch(Dispatchers.IO) {
-            val failed = photoIds.count { id ->
-                val photo = photosRepository.getNetworkPhoto(id)
-                photo == null || !photosRepository.updateFavorite(photo, add = false)
-            }
+            val failed = photoIds.size -
+                    photosRepository.updateFavorites(photoIds.toList(), favorite = false)
             if (failed == 0) {
                 snackbarManager.showPluralMessage(
                     R.plurals.status_photos_unfavorited,

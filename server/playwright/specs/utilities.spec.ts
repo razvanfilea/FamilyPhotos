@@ -39,9 +39,7 @@ test.describe('favorites', () => {
         const time = Date.UTC(2035, 0, 1) / 1000;
         const first = await uploadPhoto(grace, 'grace-fav-a.jpg', time);
         const second = await uploadPhoto(grace, 'grace-fav-b.jpg', time - 86400);
-        for (const id of [first, second]) {
-            expect((await grace.post(`/api/favorite/${id}`)).ok()).toBe(true);
-        }
+        expect((await grace.post('/api/favorite', { data: { photo_ids: [first, second], favorite: true } })).ok()).toBe(true);
 
         await gotoGrid(page, '/favorites');
         await expect(tile(page, first)).toBeVisible();
@@ -83,7 +81,7 @@ test.describe('selection on the grid pages', () => {
         const time = Date.UTC(2036, 0, 1) / 1000;
         const ids = [await uploadPhoto(hank, 'hank-fav-a.jpg', time), await uploadPhoto(hank, 'hank-fav-b.jpg', time - 86400)];
         try {
-            for (const id of ids) expect((await hank.post(`/api/favorite/${id}`)).ok()).toBe(true);
+            expect((await hank.post('/api/favorite', { data: { photo_ids: ids, favorite: true } })).ok()).toBe(true);
             await gotoGrid(page, '/favorites');
             await select(page, ...ids);
 

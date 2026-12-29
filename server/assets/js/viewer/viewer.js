@@ -747,7 +747,11 @@ register('viewer', (root) => {
         const photo = current();
         if (!photo || isTrash() || isLink()) return;
         const favorite = !photo.is_favorite;
-        await api(`/api/favorite/${photo.id}`, { method: favorite ? 'POST' : 'DELETE' });
+        const updated = await postJson('/api/favorite', { photo_ids: [photo.id], favorite });
+        if (!updated.includes(photo.id)) {
+            toast(strings.photoNotFound, { type: 'error' });
+            return;
+        }
         source?.update(photo.id, { is_favorite: favorite });
         if (photo.id === currentId) syncChrome(photo, currentIndex());
         emit(root, EVENTS.photosChanged, { photos: [{ ...photo }] });

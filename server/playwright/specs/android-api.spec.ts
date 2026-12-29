@@ -106,9 +106,10 @@ test('the endpoints the Android app uses keep their shapes', async ({ playwright
         expect(dated[0].created_at).toBe(1_700_002_000);
         expectShape(dated[0], PHOTO);
         expect((await frank.post('/api/photos/date', { data: { photo_ids: [rootId] } })).status()).toBe(400);
-        expect((await frank.post(`/api/favorite/${rootId}`)).status()).toBe(200);
+        const favorite = (value: boolean) => frank.post('/api/favorite', { data: { photo_ids: [rootId, 999_999_999], favorite: value } });
+        expect(await json(await favorite(true))).toEqual([rootId]);
         expect(await json(await frank.get('/api/favorite'))).toEqual([rootId]);
-        expect((await frank.delete(`/api/favorite/${rootId}`)).status()).toBe(200);
+        expect(await json(await favorite(false))).toEqual([rootId]);
         expect(await json(await frank.get('/api/favorite'))).toEqual([]);
         expect(Array.isArray(await json(await frank.get('/api/duplicates')))).toBe(true);
 

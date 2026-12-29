@@ -4,7 +4,7 @@ import { zonedParts } from '../core/time-zone.js';
 
 /** Photos per `GET /api/context/neighbors?start&limit` request when resolving a range */
 const RESOLVE_CHUNK = 100;
-/** Ids per `POST /api/trash` / `/api/trash/restore` request */
+/** Ids per `POST /api/trash` / `/api/trash/restore` / `/api/favorite` request */
 export const BULK_CHUNK = 500;
 /** The auto-scroll zone at the viewport's top and bottom while drag-selecting, in px */
 const AUTO_SCROLL_ZONE = 40;

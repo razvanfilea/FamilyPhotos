@@ -136,7 +136,7 @@ class FreeUpSpaceQueryTest {
             listOf(network(10), network(11)),
             listOf(local(1, networkPhotoId = 10), local(2, networkPhotoId = 11))
         )
-        runBlocking { db.favoritePhotosDao().addFavorite(10) }
+        runBlocking { db.favoritePhotosDao().insertExisting(listOf(10)) }
 
         assertEquals(listOf(2L), query(keepFavorites = true).map { it.photo.id })
         assertEquals(

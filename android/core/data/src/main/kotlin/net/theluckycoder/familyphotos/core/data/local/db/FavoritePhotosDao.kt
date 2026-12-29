@@ -27,12 +27,6 @@ internal interface FavoritePhotosDao {
     @Query(FAVORITE_PHOTOS_QUERY)
     suspend fun getFavoritePhotos(): List<NetworkPhotoThumbnail>
 
-    @Query("INSERT INTO favorite_network_photo VALUES (:photoId)")
-    suspend fun addFavorite(photoId: Long)
-
-    @Query("DELETE FROM favorite_network_photo WHERE photoId = :photoId")
-    suspend fun removeFavorite(photoId: Long)
-
     @Query("SELECT photoId FROM favorite_network_photo")
     suspend fun getAllIds(): List<Long>
 

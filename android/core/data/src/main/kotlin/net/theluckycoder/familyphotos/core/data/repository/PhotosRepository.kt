@@ -21,6 +21,7 @@ import net.theluckycoder.familyphotos.core.data.model.NetworkPhoto
 import net.theluckycoder.familyphotos.core.data.model.PhotoMetadata
 import net.theluckycoder.familyphotos.core.data.model.PhotoType
 import net.theluckycoder.familyphotos.core.data.model.mostMemorable
+import net.theluckycoder.familyphotos.core.data.model.network.UpdateFavoritesRequest
 import net.theluckycoder.familyphotos.core.data.model.network.UpdatePhotosDateRequest
 import net.theluckycoder.familyphotos.core.data.model.network.toEntity
 import net.theluckycoder.familyphotos.core.data.model.upload.UploadChoice
@@ -209,22 +210,34 @@ class PhotosRepository @Inject internal constructor(
         return changedPhotos.size
     }
 
-    suspend fun updateFavorite(photo: NetworkPhoto, add: Boolean): Boolean {
-        val response = if (add) {
-            photosService.get().addFavorite(photo.id)
-        } else {
-            photosService.get().removeFavorite(photo.id)
-        }
+    /** @return how many photos were updated: the server skips those the user can't see */
+    suspend fun updateFavorites(photoIds: List<Long>, favorite: Boolean): Int {
+        var updatedCount = 0
+        for (ids in photoIds.chunked(MAX_QUERY_IDS)) {
+            val response = try {
+                photosService.get().updateFavorites(UpdateFavoritesRequest(ids, favorite))
+            } catch (e: IOException) {
+                Log.e(TAG, "Failed to update the favorites", e)
+                break
+            }
+            val updatedIds = response.body()
+            if (!response.isSuccessful || updatedIds == null) {
+                Log.e(
+                    TAG,
+                    "Failed to update the favorites: code=${response.code()}, error=${
+                        response.errorBody()?.string()
+                    }"
+                )
+                break
+            }
 
-        if (response.isSuccessful) {
-            if (add)
-                favoritePhotosDao.addFavorite(photo.id)
+            if (favorite)
+                favoritePhotosDao.insertExisting(updatedIds)
             else
-                favoritePhotosDao.removeFavorite(photo.id)
-        } else {
-            Log.e(TAG, "Failed to add/remove favorite: " + response.errorBody()?.string())
+                favoritePhotosDao.deleteAll(updatedIds)
+            updatedCount += updatedIds.size
         }
-        return response.isSuccessful
+        return updatedCount
     }
 
     suspend fun getDuplicates(): List<List<NetworkPhoto>>? {

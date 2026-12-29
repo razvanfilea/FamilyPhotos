@@ -36,9 +36,15 @@ async fn test_permission_matrix(pool: SqlitePool) {
         let info = alice.get(&format!("/ui/viewer/info/{id}")).await;
         assert_eq!(info.status, read, "{name}");
 
-        let favorite_uri = format!("/api/favorite/{id}");
-        let favorite = alice.request(Method::POST, &favorite_uri, &[], None);
-        assert_eq!(favorite.await.status, read, "favorite {name}");
+        let favorite = alice
+            .post(
+                "/api/favorite",
+                json!({"photo_ids": [id], "favorite": true}),
+            )
+            .await
+            .assert_status(OK);
+        let favorited = if read == OK { json!([id]) } else { json!([]) };
+        assert_eq!(favorite.json(), favorited, "favorite {name}");
 
         let trashed = alice.post("/api/trash", json!([id])).await;
         assert_eq!(trashed.status, delete, "trash {name}");
@@ -97,18 +103,62 @@ async fn test_trashing_again_keeps_the_date(pool: SqlitePool) {
 async fn test_favorites(pool: SqlitePool) {
     let server = TestServer::new(pool).await;
     let alice = server.login("alice").await;
-    let photo = insert_photo(server.pool(), photo(Some("alice"), "a.jpg")).await;
-    let uri = format!("/api/favorite/{}", photo.id);
+    let mut photo_ids = Vec::new();
+    for name in ["a.jpg", "b.jpg"] {
+        photo_ids.push(
+            insert_photo(server.pool(), photo(Some("alice"), name))
+                .await
+                .id,
+        );
+    }
+    let bobs = insert_photo(server.pool(), photo(Some("bob"), "bob.jpg")).await;
+    let update = async |ids: &[i64], favorite: bool| {
+        alice
+            .post(
+                "/api/favorite",
+                json!({"photo_ids": ids, "favorite": favorite}),
+            )
+            .await
+            .assert_status(StatusCode::OK)
+            .json()
+    };
+    let favorites = async || {
+        let mut ids: Vec<i64> =
+            serde_json::from_value(alice.get("/api/favorite").await.json()).unwrap();
+        ids.sort_unstable();
+        ids
+    };
+    let [a, b] = photo_ids[..] else {
+        unreachable!()
+    };
 
     for _ in 0..2 {
-        let response = alice.request(Method::POST, &uri, &[], None).await;
-        assert_eq!(response.status, StatusCode::OK);
+        assert_eq!(
+            update(&[b, a, a, bobs.id, 999_999], true).await,
+            json!([a, b])
+        );
+        assert_eq!(favorites().await, [a, b]);
     }
-    assert_eq!(alice.get("/api/favorite").await.json(), json!([photo.id]));
+    assert_eq!(update(&[], true).await, json!([]));
 
-    let response = alice.request(Method::DELETE, &uri, &[], None).await;
-    assert_eq!(response.status, StatusCode::OK);
-    assert_eq!(alice.get("/api/favorite").await.json(), json!([]));
+    for _ in 0..2 {
+        assert_eq!(update(&[a, bobs.id], false).await, json!([a]));
+        assert_eq!(favorites().await, [b]);
+    }
+
+    for (body, why) in [
+        (json!({"photo_ids": [a]}), "no favorite"),
+        (json!({"favorite": true}), "no ids"),
+        (json!([a]), "not an object"),
+        (
+            json!({"photo_ids": vec![a; 1001], "favorite": true}),
+            "too many ids",
+        ),
+    ] {
+        let response = alice.post("/api/favorite", body).await;
+        assert_eq!(response.status, StatusCode::BAD_REQUEST, "{why}");
+    }
+    assert_eq!(favorites().await, [b]);
 }
 
 #[sqlx::test]

@@ -306,7 +306,7 @@ test.describe('actions', () => {
         const star = page.getByTestId('viewer-favorite');
         await expect(star).toHaveAttribute('aria-pressed', 'false');
 
-        const favorited = page.waitForResponse((r) => r.url().endsWith(`/api/favorite/${id}`) && r.request().method() === 'POST');
+        const favorited = page.waitForResponse((r) => r.url().endsWith('/api/favorite') && r.request().method() === 'POST');
         await star.click();
         expect((await favorited).ok()).toBe(true);
         await expect(star).toHaveAttribute('aria-pressed', 'true');

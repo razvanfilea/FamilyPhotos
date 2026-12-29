@@ -57,8 +57,7 @@ class PhotoViewerViewModel @Inject constructor(
 
     fun updateFavorite(photoId: Long, add: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {
-            val photo = photosRepository.getNetworkPhoto(photoId) ?: return@launch
-            photosRepository.updateFavorite(photo, add)
+            photosRepository.updateFavorites(listOf(photoId), add)
         }
     }
 

@@ -81,9 +81,9 @@ export default async function globalSetup(config: FullConfig) {
     }
 
     const aliceFavorites = ['alice/alice-a.jpg', 'public/lake.jpg'];
-    for (const path of aliceFavorites) {
-        await ok(await alice.post(`/api/favorite/${photos[path].id}`));
-    }
+    await ok(await alice.post('/api/favorite', {
+        data: { photo_ids: aliceFavorites.map((path) => photos[path].id), favorite: true },
+    }));
 
     const trashed = ['alice/alice-f.jpg'];
     await ok(await alice.post('/api/trash', { data: trashed.map((path) => photos[path].id) }));
